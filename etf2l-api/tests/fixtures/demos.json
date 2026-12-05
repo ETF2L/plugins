@@ -1,0 +1,15 @@
+{
+  "demos": {
+    "current_page": 1,
+    "data": [
+      {"id": 7002, "time": 1794790000, "match": 9001, "download_url": "https://etf2l.org/demos/7002", "stv": false, "first_person": true, "downloads": 3, "owner": 5001, "owner_name": "kaiser", "pruned": false, "file": "6aef3b87c4681", "extension": "zip"},
+      {"id": 7001, "time": 1794780000, "match": 9001, "download_url": "https://etf2l.org/demos/7001", "stv": true, "first_person": false, "downloads": 12, "owner": 5001, "owner_name": "kaiser", "pruned": true, "file": "6aef3b6267b56", "extension": "dem"}
+    ],
+    "from": 1,
+    "last_page": 1,
+    "per_page": 20,
+    "to": 2,
+    "total": 2
+  },
+  "status": {"code": 200, "message": "OK"}
+}

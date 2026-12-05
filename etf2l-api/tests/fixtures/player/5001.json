@@ -1,0 +1,53 @@
+{
+  "player": {
+    "bans": null,
+    "classes": ["Scout", "Medic"],
+    "country": "Germany",
+    "id": 5001,
+    "name": "kaiser",
+    "registered": 1500000000,
+    "steam": {
+      "avatar": "https://avatars.example.org/kaiser_full.jpg",
+      "id": "STEAM_1:1:0",
+      "id3": "[U:1:1]",
+      "id64": "76561197960265729"
+    },
+    "teams": [
+      {
+        "competitions": {
+          "1001": {"category": "6v6 Season", "competition": "6v6 Season 50", "division": {"name": "Division 2", "skill_contrib": 15, "tier": 2}, "url": "http://api.etf2l.org/competition/1001"},
+          "1053": {"category": "6v6 Season", "competition": "6v6 Season 53", "division": {"name": "Division 1", "skill_contrib": 20, "tier": 1}, "url": "http://api.etf2l.org/competition/1053"},
+          "1060": {"category": "6v6 Cup", "competition": "6v6 Fun Cup", "division": {"name": null, "skill_contrib": null, "tier": null}, "url": "http://api.etf2l.org/competition/1060"}
+        },
+        "country": "Germany",
+        "homepage": "https://8bh.example.org",
+        "id": 4242,
+        "irc": {"channel": "#8bh", "network": "QuakeNet"},
+        "name": "Eight Bit Heroes",
+        "server": "play.8bh.example.org:27015",
+        "steam": {"avatar": "https://avatars.example.org/8bh.png", "steam_group": "https://steamcommunity.com/groups/8bh"},
+        "tag": "8BH",
+        "type": "6v6",
+        "urls": {"self": "http://api.etf2l.org/team/4242"}
+      },
+      {
+        "competitions": {
+          "1047": {"category": "Highlander Season", "competition": "Highlander Season 36", "division": {"name": "Low", "skill_contrib": 9, "tier": 3}, "url": "http://api.etf2l.org/competition/1047"}
+        },
+        "country": "Germany",
+        "homepage": null,
+        "id": 4343,
+        "irc": {"channel": null, "network": null},
+        "name": "Nine Bit Heroes",
+        "server": null,
+        "steam": {"avatar": "https://avatars.example.org/9bh.png", "steam_group": null},
+        "tag": "9BH",
+        "type": "Highlander",
+        "urls": {"self": "http://api.etf2l.org/team/4343"}
+      }
+    ],
+    "title": "Player",
+    "urls": {"self": "http://api.etf2l.org/player/5001"}
+  },
+  "status": {"code": 200, "message": "OK"}
+}

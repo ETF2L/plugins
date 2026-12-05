@@ -1,0 +1,89 @@
+{
+ "player": {
+  "bans": null,
+  "classes": [
+   "Scout"
+  ],
+  "country": "Germany",
+  "id": 999002,
+  "name": "kaiser",
+  "registered": 1236902400,
+  "steam": {
+   "avatar": "https://avatars.steamstatic.com/0000000000000000000000000000000000999002_full.jpg",
+   "id": "STEAM_1:1:6",
+   "id3": "[U:1:13]",
+   "id64": "76561197960265741"
+  },
+  "teams": [
+   {
+    "competitions": {
+     "40": {
+      "category": "Fun Cup",
+      "competition": "King of the Hill 4on4 Cup powered by n1ping",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/40"
+     }
+    },
+    "country": "Germany",
+    "homepage": "https://team70005.example.org",
+    "id": 70005,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "Paper Rockets [KOTH]",
+    "server": "192.0.2.1:27015",
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": "https://steamcommunity.com/groups/team70005"
+    },
+    "tag": "T70005",
+    "type": "6v6 Fun Team",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70005/matches",
+     "results": "http://api-v2.etf2l.org/team/70005/results",
+     "self": "http://api-v2.etf2l.org/team/70005",
+     "transfers": "http://api-v2.etf2l.org/team/70005/transfers"
+    }
+   },
+   {
+    "competitions": {},
+    "country": "Azerbaijan",
+    "homepage": "",
+    "id": 70006,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "Tea Time Highlander (and Friends)",
+    "server": "",
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": null
+    },
+    "tag": "T70006",
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70006/matches",
+     "results": "http://api-v2.etf2l.org/team/70006/results",
+     "self": "http://api-v2.etf2l.org/team/70006",
+     "transfers": "http://api-v2.etf2l.org/team/70006/transfers"
+    }
+   }
+  ],
+  "title": "Player",
+  "urls": {
+   "results": "http://api-v2.etf2l.org/player/999002/results",
+   "self": "http://api-v2.etf2l.org/player/999002",
+   "transfers": "http://api-v2.etf2l.org/player/999002/transfers"
+  }
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

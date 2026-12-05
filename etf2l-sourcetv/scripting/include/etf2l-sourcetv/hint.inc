@@ -1,0 +1,129 @@
+/**
+ * Copyright 2026 ETF2L Contributors, davenonymous
+ *
+ * The upload hint of a finished manual recording, which is never uploaded on
+ * its own: to its starter, or to the online admins when the starter left or
+ * was the server console. A recording that a map change ended has its hint
+ * held for the next map, until the starter is back or
+ * HINT_STARTER_WAIT_SECONDS passed; then the online admins get it, or the
+ * first admin joining on that map. A held hint ends with that map.
+ */
+
+#if defined _etf2l_sourcetv_hint_included
+#endinput
+#endif
+#define _etf2l_sourcetv_hint_included
+
+#define HINT_STARTER_WAIT_SECONDS 60.0
+
+char g_sPendingHintDemo[PLATFORM_MAX_PATH];
+char g_sPendingHintAuth[32]; // empty when the server console started it
+// The held hint waits for the next map to start; false once it has.
+bool g_bPendingHintForNextMap = false;
+bool g_bPendingHintToAdmins = false;
+Handle g_hPendingHintTimer = null;
+
+// Tells the starter (by user id and SteamID, 0 and empty for the server
+// console) how to upload the demo of their finished manual recording;
+// atMapEnd holds the hint for the next map.
+void Hint_ManualRecordingFinished(const char[] demo, int starterUserId, const char[] starterAuth, bool atMapEnd) {
+	if (atMapEnd) {
+		HoldHintForNextMap(demo, starterAuth);
+		return;
+	}
+	int starter = GetClientOfUserId(starterUserId);
+	if (starter > 0) {
+		PrintUploadHint(starter, demo);
+		return;
+	}
+	PrintUploadHintToAdmins(demo);
+}
+
+static void PrintUploadHint(int client, const char[] demo) {
+	char shownDemo[SHOWN_PATH_LENGTH];
+	ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
+	ETF2L_PrintToChat(client, "{admin}%t", "Upload hint", shownDemo);
+}
+
+// Tells the online admins how to upload the demo; false when none is online.
+static bool PrintUploadHintToAdmins(const char[] demo) {
+	bool anyAdmin = false;
+	for (int client = 1; client <= MaxClients; client++) {
+		if (!IsAdminInGame(client)) {
+			continue;
+		}
+		PrintUploadHint(client, demo);
+		anyAdmin = true;
+	}
+	if (!anyAdmin) {
+		char shownDemo[SHOWN_PATH_LENGTH];
+		ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
+		ETF2L_LogInfo("No admin online to upload %s", shownDemo);
+	}
+	return anyAdmin;
+}
+
+// Replaces a hint still held on the ending map.
+static void HoldHintForNextMap(const char[] demo, const char[] starterAuth) {
+	delete g_hPendingHintTimer;
+	strcopy(g_sPendingHintDemo, sizeof(g_sPendingHintDemo), demo);
+	strcopy(g_sPendingHintAuth, sizeof(g_sPendingHintAuth), starterAuth);
+	g_bPendingHintForNextMap = true;
+	g_bPendingHintToAdmins = false;
+}
+
+void Hint_OnMapStart() {
+	if (!g_bPendingHintForNextMap) {
+		return;
+	}
+	g_bPendingHintForNextMap = false;
+	g_bPendingHintToAdmins = g_sPendingHintAuth[0] == '\0';
+	g_hPendingHintTimer = CreateTimer(HINT_STARTER_WAIT_SECONDS, Timer_PendingHintToAdmins, _, TIMER_FLAG_NO_MAPCHANGE);
+}
+
+// A hint held for this map ends with it; one held for the next map, whether
+// before or after this call, stays.
+void Hint_OnMapEnd() {
+	// TIMER_FLAG_NO_MAPCHANGE kills it.
+	g_hPendingHintTimer = null;
+	if (!g_bPendingHintForNextMap) {
+		ClearPendingHint();
+	}
+}
+
+void Hint_OnClientPostAdminCheck(int client) {
+	if (g_sPendingHintDemo[0] == '\0' || g_bPendingHintForNextMap || IsFakeClient(client)) {
+		return;
+	}
+
+	char auth[32];
+	bool isStarter = g_sPendingHintAuth[0] != '\0'
+		&& GetClientAuthId(client, AuthId_Steam2, auth, sizeof(auth))
+		&& StrEqual(auth, g_sPendingHintAuth);
+	bool isHintedAdmin = g_bPendingHintToAdmins && IsRecordAdmin(client);
+	if (!isStarter && !isHintedAdmin) {
+		return;
+	}
+
+	PrintUploadHint(client, g_sPendingHintDemo);
+	delete g_hPendingHintTimer;
+	ClearPendingHint();
+}
+
+public Action Timer_PendingHintToAdmins(Handle timer) {
+	g_hPendingHintTimer = null;
+	if (PrintUploadHintToAdmins(g_sPendingHintDemo)) {
+		ClearPendingHint();
+		return Plugin_Stop;
+	}
+	// Nobody to tell yet: the first admin joining on this map gets it.
+	g_bPendingHintToAdmins = true;
+	return Plugin_Stop;
+}
+
+static void ClearPendingHint() {
+	g_sPendingHintDemo[0] = '\0';
+	g_sPendingHintAuth[0] = '\0';
+	g_bPendingHintForNextMap = false;
+	g_bPendingHintToAdmins = false;
+}

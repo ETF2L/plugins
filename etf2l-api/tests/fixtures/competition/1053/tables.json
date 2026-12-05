@@ -1,0 +1,11 @@
+{
+  "tables": {
+    "Division 1": [
+      {"id": 4242, "drop": false, "division_id": 3001, "division_name": "Division 1", "country": "Germany", "name": "Eight Bit Heroes", "maps_played": 10, "maps_won": 9, "gc_won": 1, "gc_lost": 0, "maps_lost": 1, "penalty_points": 0, "score": 19, "ach": 1, "byes": 0, "seeded_points": 2},
+      {"id": 4444, "drop": true, "division_id": 3001, "division_name": "Division 1", "country": "France", "name": "Pixel Pirates", "maps_played": 10, "maps_won": 2, "gc_won": 0, "gc_lost": 1, "maps_lost": 8, "penalty_points": 3, "score": 1, "ach": null, "byes": 1, "seeded_points": 0}
+    ],
+    "Division 2": [
+      {"id": 4646, "drop": false, "division_id": 3002, "division_name": "Division 2", "country": "Spain", "name": "Retro Rockets", "maps_played": 8, "maps_won": 7, "gc_won": 0, "gc_lost": 0, "maps_lost": 1, "penalty_points": 0, "score": 15, "ach": null, "byes": 0, "seeded_points": 0}
+    ]
+  }
+}

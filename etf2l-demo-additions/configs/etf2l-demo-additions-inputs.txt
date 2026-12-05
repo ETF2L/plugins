@@ -1,0 +1,14 @@
+// The console commands of clients that the etf2l-demo-additions-inputs plugin writes into
+// SourceTV demos, with their arguments: one command per line. Everything
+// else a client sends is left out. Read at every map start.
+voicemenu
+joinclass
+jointeam
+kill
+explode
+dropitem
+taunt
+build
+destroy
+disguise
+lastdisguise

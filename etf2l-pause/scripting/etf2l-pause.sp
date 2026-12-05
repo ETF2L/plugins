@@ -1,0 +1,163 @@
+/**
+ * Copyright 2026 ETF2L Contributors, davenonymous
+ *
+ * ETF2L Pause: makes the game's pause usable in a match. While the game is
+ * paused the players are frozen as they are (ubercharge, cloak and other
+ * meters stop), chat works without the one message limit, and the game is
+ * unpaused after a countdown in chat, and players can join a paused game.
+ * In a live match the teams' pauses can be limited in number and length, a
+ * team without one can ask its opponents, a team missing a player can be
+ * paused for automatically and the unpause can wait for everyone's ready.
+ * The pause panel (sm_pause, and an entry of the ETF2L menu when the etf2l
+ * plugin runs) shows all of it and is forced open during every pause.
+ * Linux servers only: the game and engine functions are found by their
+ * symbols.
+ */
+
+#include <sourcemod>
+#include <sdktools>
+#include <dhooks>
+#include <clientprefs>
+
+#undef REQUIRE_PLUGIN
+#include <etf2l>
+#define REQUIRE_PLUGIN
+
+#pragma semicolon 1
+#pragma newdecls required
+
+#define GAMEDATA "etf2l-pause.games"
+
+#include "etf2l-pause/clock.inc"
+#include "etf2l-pause/detour.inc"
+#include "etf2l-pause/engine.inc"
+#include "etf2l-pause/match.inc"
+#include "etf2l-pause/budget.inc"
+#include "etf2l-pause/freeze.inc"
+#include "etf2l-pause/chat.inc"
+#include "etf2l-pause/pause.inc"
+#include "etf2l-pause/agree.inc"
+#include "etf2l-pause/ready.inc"
+#include "etf2l-pause/auto.inc"
+#include "etf2l-pause/join.inc"
+#include "etf2l-pause/panel.inc"
+
+// The release version: CI passes ETF2L_VERSION to spcomp from the VERSION file.
+#if !defined ETF2L_VERSION
+#define ETF2L_VERSION "dev"
+#endif
+
+public Plugin myinfo = {
+	name = "ETF2L Pause",
+	author = "ETF2L Contributors, davenonymous",
+	description =
+		"Freezes players, keeps chat working and counts down the unpause while the game is paused, "
+		... "with pause rules for matches",
+	version = ETF2L_VERSION,
+	url = ""
+};
+
+public void OnPluginStart() {
+	LoadTranslations("etf2l-pause.phrases");
+	ETF2L_SetTag("Pause");
+
+	GameData gamedata = new GameData(GAMEDATA);
+	if (gamedata == null) {
+		SetFailState("Cannot load gamedata/%s.txt", GAMEDATA);
+	}
+	Engine_Init(gamedata);
+	Freeze_Init(gamedata);
+	Chat_Init(gamedata);
+	Join_Init(gamedata);
+	delete gamedata;
+
+	Match_Init();
+	Budget_Init();
+	Pause_Init();
+	Agree_Init();
+	Ready_Init();
+	Auto_Init();
+	Panel_Init();
+	AutoExecConfig(true, "etf2l-pause");
+}
+
+public void OnAllPluginsLoaded() {
+	if (LibraryExists("etf2l")) {
+		Panel_AddMenuEntry();
+	}
+}
+
+public void OnLibraryAdded(const char[] name) {
+	if (StrEqual(name, "etf2l")) {
+		Panel_AddMenuEntry();
+	}
+}
+
+public void OnPluginEnd() {
+	Chat_OnUnpaused();
+}
+
+public void OnMapStart() {
+	Match_OnMapStart();
+	Budget_Reset();
+	Agree_OnMapStart();
+	Auto_OnMapStart();
+}
+
+public void OnMapEnd() {
+	Match_OnMapEnd();
+	Pause_OnMapEnd();
+	Budget_OnMapEnd();
+	Ready_Reset();
+	Panel_OnMapEnd();
+}
+
+public void OnGameFrame() {
+	Engine_OnGameFrame();
+	Pause_OnGameFrame();
+	Agree_OnGameFrame();
+	Ready_OnGameFrame();
+	Auto_OnGameFrame();
+	Join_OnGameFrame();
+	Panel_OnGameFrame();
+}
+
+public void OnClientConnected(int client) {
+	Auto_OnClientConnected(client);
+}
+
+public void OnClientCookiesCached(int client) {
+	Auto_OnClientCookiesCached(client);
+}
+
+public void OnClientPutInServer(int client) {
+	Join_OnClientPutInServer(client);
+}
+
+// The game got paused: by the plugin for the team (TEAM_NONE for nobody's)
+// with a pause of the kind, or by something else for nobody.
+void OnGamePaused(int team, PauseKind kind) {
+	if (team != TEAM_NONE) {
+		Budget_StartTeamPause(team, kind);
+	}
+	Chat_OnPaused();
+	Panel_OnPaused();
+}
+
+// The game got unpaused, whoever unpaused it, after the pause of the team
+// (TEAM_NONE for nobody's), which was for a missing player of it or not.
+void OnGameUnpaused(int team, bool forMissingPlayer) {
+	Budget_EndTeamPause();
+	Auto_OnUnpaused(team, forMissingPlayer);
+	Ready_Reset();
+	Chat_OnUnpaused();
+	Panel_OnUnpaused();
+}
+
+public void OnClientDisconnect(int client) {
+	Join_OnClientDisconnect(client);
+	Agree_OnClientDisconnect(client);
+	Ready_OnClientDisconnect(client);
+	Auto_OnClientDisconnect(client);
+	Panel_OnClientDisconnect(client);
+}

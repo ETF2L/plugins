@@ -1,0 +1,5 @@
+server/demos/*
+!server/demos/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
+__pycache__/

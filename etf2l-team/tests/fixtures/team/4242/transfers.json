@@ -1,0 +1,63 @@
+{
+ "data": [
+  {
+   "who": {
+    "country": "Germany",
+    "id": 1005,
+    "name": "Zed",
+    "steam": {
+     "avatar": "",
+     "id": "STEAM_1:1:2",
+     "id3": "[U:1:5]",
+     "id64": "76561197960265733"
+    },
+    "url": ""
+   },
+   "by": null,
+   "team": {
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "type": "6v6"
+   },
+   "time": 1795550400,
+   "type": "joined"
+  },
+  {
+   "who": {
+    "country": "Germany",
+    "id": 1007,
+    "name": "Gone",
+    "steam": {
+     "avatar": "",
+     "id": "STEAM_1:1:3",
+     "id3": "[U:1:7]",
+     "id64": "76561197960265735"
+    },
+    "url": ""
+   },
+   "by": null,
+   "team": {
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "type": "6v6"
+   },
+   "time": 1795464000,
+   "type": "left"
+  }
+ ],
+ "links": {},
+ "meta": {
+  "current_page": 1,
+  "last_page": 1,
+  "per_page": 40,
+  "total": 2
+ }
+}

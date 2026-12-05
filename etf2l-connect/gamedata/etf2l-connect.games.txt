@@ -1,0 +1,79 @@
+// Copyright 2026 ETF2L Contributors, davenonymous
+//
+// Gamedata for the etf2l-connect plugin, Linux only. The engine keeps the fake
+// IP and the two fake ports (game, SourceTV) Steam allocated for
+// -enablefakeip in two globals, read directly; the engine's status command
+// callback is detoured to add the SDR clients after its output. The symbols
+// are looked up in engine_srv.so, which ships with them, under the same
+// names and sizes in the 32-bit and the 64-bit build. DHooks keeps the
+// "Functions" of all gamedata files in one table by name, so the detour
+// carries a "etf2l-connect::" prefix to stay clear of other plugins.
+"Games"
+{
+	"tf"
+	{
+		"Addresses"
+		{
+			"etf2l-connect::g_nFakeIP"
+			{
+				"linux"
+				{
+					"signature"	"g_nFakeIP"
+				}
+				"linux64"
+				{
+					"signature"	"g_nFakeIP"
+				}
+			}
+			"etf2l-connect::g_arFakePorts"
+			{
+				"linux"
+				{
+					"signature"	"g_arFakePorts"
+				}
+				"linux64"
+				{
+					"signature"	"g_arFakePorts"
+				}
+			}
+		}
+		"Signatures"
+		{
+			"g_nFakeIP"
+			{
+				"library"	"engine"
+				"linux"		"@g_nFakeIP"
+				"linux64"	"@g_nFakeIP"
+			}
+			"g_arFakePorts"
+			{
+				"library"	"engine"
+				"linux"		"@g_arFakePorts"
+				"linux64"	"@g_arFakePorts"
+			}
+			"status"
+			{
+				"library"	"engine"
+				"linux"		"@_ZL6statusRK8CCommand"
+				"linux64"	"@_ZL6statusRK8CCommand"
+			}
+		}
+		"Functions"
+		{
+			"etf2l-connect::status"
+			{
+				"signature"	"status"
+				"callconv"	"cdecl"
+				"return"	"void"
+				"this"		"ignore"
+				"arguments"
+				{
+					"args"
+					{
+						"type"	"objectptr"
+					}
+				}
+			}
+		}
+	}
+}

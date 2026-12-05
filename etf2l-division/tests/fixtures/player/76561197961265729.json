@@ -1,0 +1,240 @@
+{
+ "player": {
+  "bans": null,
+  "classes": [
+   "Soldier"
+  ],
+  "country": "UnitedKingdom",
+  "id": 999001,
+  "name": "100%s %d",
+  "registered": 1273276800,
+  "steam": {
+   "avatar": "https://avatars.steamstatic.com/0000000000000000000000000000000000999001_full.jpg",
+   "id": "STEAM_1:1:500000",
+   "id3": "[U:1:1000001]",
+   "id64": "76561197961265729"
+  },
+  "teams": [
+   {
+    "competitions": {
+     "166": {
+      "category": "MGE Cup",
+      "competition": "AVerMedia MGE Cup",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/166"
+     },
+     "205": {
+      "category": "MGE Cup",
+      "competition": "AVerMedia MGE Monthly Cup: Soldier April 2013 - Qualifying Bracket #1",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/205"
+     },
+     "206": {
+      "category": "MGE Cup",
+      "competition": "AVerMedia MGE Monthly Cup: Soldier April 2013 - Qualifying Bracket #2",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/206"
+     },
+     "207": {
+      "category": "MGE Cup",
+      "competition": "AVerMedia MGE Monthly Cup: Soldier April 2013 - Monthly Final",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/207"
+     }
+    },
+    "country": "England",
+    "homepage": null,
+    "id": 70001,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "Some No-Brain Duo",
+    "server": null,
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": null
+    },
+    "tag": "T70001",
+    "type": "1v1",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70001/matches",
+     "results": "http://api-v2.etf2l.org/team/70001/results",
+     "self": "http://api-v2.etf2l.org/team/70001",
+     "transfers": "http://api-v2.etf2l.org/team/70001/transfers"
+    }
+   },
+   {
+    "competitions": {
+     "171": {
+      "category": "Basketball Cup",
+      "competition": "Basketball 2on2 Cup #5 powered by Tt eSPORTS - Group Stage",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/171"
+     },
+     "181": {
+      "category": "Basketball Cup",
+      "competition": "Basketball 2on2 Cup #5 powered by Tt eSPORTS",
+      "division": {
+       "name": null,
+       "skill_contrib": null,
+       "tier": null
+      },
+      "url": "http://api-v2.etf2l.org/competition/181"
+     }
+    },
+    "country": "England",
+    "homepage": "",
+    "id": 70002,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "L4ZYM3D",
+    "server": "",
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": null
+    },
+    "tag": "T70002",
+    "type": "2v2",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70002/matches",
+     "results": "http://api-v2.etf2l.org/team/70002/results",
+     "self": "http://api-v2.etf2l.org/team/70002",
+     "transfers": "http://api-v2.etf2l.org/team/70002/transfers"
+    }
+   },
+   {
+    "competitions": {
+     "331": {
+      "category": "Highlander Season",
+      "competition": "Highlander Season 8 powered by Tt eSPORTS",
+      "division": {
+       "name": "High",
+       "skill_contrib": 22,
+       "tier": 1
+      },
+      "url": "http://api-v2.etf2l.org/competition/331"
+     },
+     "366": {
+      "category": "Highlander Season",
+      "competition": "Highlander Season 9 powered by marketplace.tf",
+      "division": {
+       "name": "Mid",
+       "skill_contrib": 15,
+       "tier": 2
+      },
+      "url": "http://api-v2.etf2l.org/competition/366"
+     }
+    },
+    "country": "UnitedKingdom",
+    "homepage": null,
+    "id": 70003,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "WHEREISTHECART",
+    "server": null,
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": "https://steamcommunity.com/groups/team70003"
+    },
+    "tag": "T70003",
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70003/matches",
+     "results": "http://api-v2.etf2l.org/team/70003/results",
+     "self": "http://api-v2.etf2l.org/team/70003",
+     "transfers": "http://api-v2.etf2l.org/team/70003/transfers"
+    }
+   },
+   {
+    "competitions": {
+     "355": {
+      "category": "6v6 Season",
+      "competition": "Season 22 powered by saloon.tf: Premiership Tier",
+      "division": {
+       "name": "Premiership",
+       "skill_contrib": 28,
+       "tier": 0
+      },
+      "url": "http://api-v2.etf2l.org/competition/355"
+     },
+     "386": {
+      "category": "6v6 Season",
+      "competition": "Season 23 powered by Tt eSPORTS: Premiership Tier",
+      "division": {
+       "name": "Premiership",
+       "skill_contrib": 28,
+       "tier": 0
+      },
+      "url": "http://api-v2.etf2l.org/competition/386"
+     },
+     "411": {
+      "category": "6v6 Season",
+      "competition": "Season 24 powered by Tt eSPORTS: Premiership Tier",
+      "division": {
+       "name": "Prem %i",
+       "skill_contrib": 28,
+       "tier": 0
+      },
+      "url": "http://api-v2.etf2l.org/competition/411"
+     }
+    },
+    "country": "European",
+    "homepage": null,
+    "id": 70004,
+    "irc": {
+     "channel": null,
+     "network": null
+    },
+    "name": "Quiet %s Thunder %d",
+    "server": null,
+    "steam": {
+     "avatar": "https://etf2l.org/wp-content/uploads/avatars/",
+     "steam_group": null
+    },
+    "tag": "T70004",
+    "type": "6v6",
+    "urls": {
+     "matches": "http://api-v2.etf2l.org/team/70004/matches",
+     "results": "http://api-v2.etf2l.org/team/70004/results",
+     "self": "http://api-v2.etf2l.org/team/70004",
+     "transfers": "http://api-v2.etf2l.org/team/70004/transfers"
+    }
+   }
+  ],
+  "title": "%N %t %%",
+  "urls": {
+   "results": "http://api-v2.etf2l.org/player/999001/results",
+   "self": "http://api-v2.etf2l.org/player/999001",
+   "transfers": "http://api-v2.etf2l.org/player/999001/transfers"
+  }
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

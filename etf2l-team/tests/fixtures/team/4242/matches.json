@@ -1,0 +1,189 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "matches": {
+  "current_page": 1,
+  "data": [
+   {
+    "id": 30,
+    "clan1": {
+     "country": "Germany",
+     "drop": false,
+     "id": 4242,
+     "name": "Test Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "clan2": {
+     "country": "Germany",
+     "drop": false,
+     "id": 5030,
+     "name": "Later Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "competition": {
+     "category": "6v6 Season",
+     "id": 1053,
+     "name": "6v6 Season 53 (Autumn 2026)",
+     "type": "6v6",
+     "url": ""
+    },
+    "defaultwin": false,
+    "division": {
+     "id": 1,
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "maps": [],
+    "round": "Week 1",
+    "time": 1796500800,
+    "week": 1,
+    "urls": {}
+   },
+   {
+    "id": 31,
+    "clan1": {
+     "country": "Germany",
+     "drop": false,
+     "id": 4242,
+     "name": "Test Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "clan2": null,
+    "competition": {
+     "category": "6v6 Season",
+     "id": 1053,
+     "name": "6v6 Season 53 (Autumn 2026)",
+     "type": "6v6",
+     "url": ""
+    },
+    "defaultwin": false,
+    "division": {
+     "id": 1,
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "maps": [],
+    "round": "Week 1",
+    "time": 0,
+    "week": 1,
+    "urls": {}
+   },
+   {
+    "id": 32,
+    "clan1": {
+     "country": "Germany",
+     "drop": false,
+     "id": 5032,
+     "name": "Next Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "clan2": {
+     "country": "Germany",
+     "drop": false,
+     "id": 4242,
+     "name": "Test Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "competition": {
+     "category": "6v6 Season",
+     "id": 1053,
+     "name": "6v6 Season 53 (Autumn 2026)",
+     "type": "6v6",
+     "url": ""
+    },
+    "defaultwin": false,
+    "division": {
+     "id": 1,
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "maps": [
+     "cp_process_f12",
+     "koth_product_final"
+    ],
+    "round": "Week 1",
+    "time": 1795910400,
+    "week": 1,
+    "urls": {}
+   },
+   {
+    "id": 33,
+    "clan1": {
+     "country": "Germany",
+     "drop": false,
+     "id": 4242,
+     "name": "Test Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "clan2": {
+     "country": "Germany",
+     "drop": false,
+     "id": 5033,
+     "name": "Played Team",
+     "steam": {
+      "avatar": "",
+      "group": null
+     },
+     "url": ""
+    },
+    "competition": {
+     "category": "6v6 Season",
+     "id": 1053,
+     "name": "6v6 Season 53 (Autumn 2026)",
+     "type": "6v6",
+     "url": ""
+    },
+    "defaultwin": false,
+    "division": {
+     "id": 1,
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "maps": [
+     "cp_process_f12"
+    ],
+    "r1": 3,
+    "r2": 1,
+    "round": "Week 0",
+    "time": 1795305600,
+    "week": 0,
+    "urls": {}
+   }
+  ],
+  "from": 1,
+  "last_page": 1,
+  "per_page": 40,
+  "to": 4,
+  "total": 4
+ }
+}

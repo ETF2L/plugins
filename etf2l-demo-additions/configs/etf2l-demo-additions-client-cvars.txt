@@ -1,0 +1,28 @@
+// The client cvars that the etf2l-demo-additions-client-cvars plugin asks every player
+// for and writes into SourceTV demos: one cvar per line, at most 64. Read at
+// every map start. A cvar a client does not have is written as "notfound".
+cl_interp
+cl_interp_ratio
+cl_updaterate
+cl_cmdrate
+rate
+cl_lagcompensation
+cl_predict
+cl_interpolate
+cl_smooth
+fov_desired
+viewmodel_fov
+r_drawothermodels
+r_drawviewmodel
+mat_wireframe
+mat_fullbright
+sv_cheats
+host_timescale
+net_fakelag
+net_fakeloss
+net_fakejitter
+cl_yawspeed
+cl_pitchspeed
+m_yaw
+m_pitch
+sensitivity

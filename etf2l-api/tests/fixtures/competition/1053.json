@@ -1,0 +1,14 @@
+{
+  "competition": {
+    "category": "6v6 Season",
+    "description": "6v6 Season 53 (Autumn 2026)",
+    "id": 1053,
+    "name": "6v6 Season 53",
+    "pool": ["cp_process_f12", "cp_sunshine", "koth_product_final"],
+    "archived": false,
+    "type": "6v6",
+    "teams": {"max": 64, "signedup": 56},
+    "urls": {"self": "http://api.etf2l.org/competition/1053"}
+  },
+  "status": {"code": 200, "message": "OK"}
+}

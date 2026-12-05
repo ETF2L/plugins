@@ -1,0 +1,218 @@
+{
+ "competitions": {
+  "current_page": 1,
+  "data": [
+   {
+    "category": "Ultiduo Cup",
+    "description": "Test fixture, not from ETF2L",
+    "id": 9001,
+    "name": "Ultiduo Test Cup",
+    "archived": false,
+    "type": "Ultiduo",
+    "urls": {}
+   },
+   {
+    "category": "Fun Cup",
+    "description": "Crit or Treat! Highlander One-Night-Cup",
+    "id": 1061,
+    "name": "Crit or Treat! Highlander One-Night-Cup (Fun teams)",
+    "archived": false,
+    "type": "Highlander Fun Team",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1061/matches",
+     "results": "http://api.etf2l.org/competition/1061/results",
+     "self": "http://api.etf2l.org/competition/1061",
+     "teams": "http://api.etf2l.org/competition/1061/teams"
+    }
+   },
+   {
+    "category": "Fun Cup",
+    "description": "Crit or Treat! Highlander One-Night-Cup",
+    "id": 1060,
+    "name": "Crit or Treat! Highlander One-Night-Cup",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1060/matches",
+     "results": "http://api.etf2l.org/competition/1060/results",
+     "self": "http://api.etf2l.org/competition/1060",
+     "teams": "http://api.etf2l.org/competition/1060/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1059,
+    "name": "Highlander Season 36 (Autumn 2026): Open 3rd Place",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1059/matches",
+     "results": "http://api.etf2l.org/competition/1059/results",
+     "self": "http://api.etf2l.org/competition/1059",
+     "teams": "http://api.etf2l.org/competition/1059/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1058,
+    "name": "Highlander Season 36 (Autumn 2026): Open Playoffs",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1058/matches",
+     "results": "http://api.etf2l.org/competition/1058/results",
+     "self": "http://api.etf2l.org/competition/1058",
+     "teams": "http://api.etf2l.org/competition/1058/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1057,
+    "name": "Highlander Season 36 (Autumn 2026): Low 3rd Place",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1057/matches",
+     "results": "http://api.etf2l.org/competition/1057/results",
+     "self": "http://api.etf2l.org/competition/1057",
+     "teams": "http://api.etf2l.org/competition/1057/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1056,
+    "name": "Highlander Season 36 (Autumn 2026): Low Playoffs",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1056/matches",
+     "results": "http://api.etf2l.org/competition/1056/results",
+     "self": "http://api.etf2l.org/competition/1056",
+     "teams": "http://api.etf2l.org/competition/1056/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1055,
+    "name": "Highlander Season 36 (Autumn 2026): Mid 3rd Place",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1055/matches",
+     "results": "http://api.etf2l.org/competition/1055/results",
+     "self": "http://api.etf2l.org/competition/1055",
+     "teams": "http://api.etf2l.org/competition/1055/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1054,
+    "name": "Highlander Season 36 (Autumn 2026): Mid Playoffs",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1054/matches",
+     "results": "http://api.etf2l.org/competition/1054/results",
+     "self": "http://api.etf2l.org/competition/1054",
+     "teams": "http://api.etf2l.org/competition/1054/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1051,
+    "name": "Highlander Season 36 (Autumn 2026): Premiership",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1051/matches",
+     "results": "http://api.etf2l.org/competition/1051/results",
+     "self": "http://api.etf2l.org/competition/1051",
+     "teams": "http://api.etf2l.org/competition/1051/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "",
+    "id": 1050,
+    "name": "Highlander Season 36 (Autumn 2026): High",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1050/matches",
+     "results": "http://api.etf2l.org/competition/1050/results",
+     "self": "http://api.etf2l.org/competition/1050",
+     "teams": "http://api.etf2l.org/competition/1050/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "Highlander Season 36 (Autumn 2026): Premiership Qualifiers",
+    "id": 1049,
+    "name": "Highlander Season 36: Premiership Qualifiers",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1049/matches",
+     "results": "http://api.etf2l.org/competition/1049/results",
+     "self": "http://api.etf2l.org/competition/1049",
+     "teams": "http://api.etf2l.org/competition/1049/teams"
+    }
+   },
+   {
+    "category": "Highlander Season",
+    "description": "Highlander Season 36",
+    "id": 1047,
+    "name": "Highlander Season 36 (Autumn 2026)",
+    "archived": false,
+    "type": "Highlander",
+    "urls": {
+     "matches": "http://api.etf2l.org/competition/1047/matches",
+     "results": "http://api.etf2l.org/competition/1047/results",
+     "self": "http://api.etf2l.org/competition/1047",
+     "teams": "http://api.etf2l.org/competition/1047/teams"
+    }
+   }
+  ],
+  "first_page_url": "http://api.etf2l.org/competition/list?archived=0&limit=100&page=1",
+  "from": 1,
+  "last_page": 1,
+  "last_page_url": "http://api.etf2l.org/competition/list?archived=0&limit=100&page=1",
+  "links": [
+   {
+    "url": null,
+    "label": "&laquo; Previous",
+    "page": null,
+    "active": false
+   },
+   {
+    "url": "http://api.etf2l.org/competition/list?archived=0&limit=100&page=1",
+    "label": "1",
+    "page": 1,
+    "active": true
+   },
+   {
+    "url": null,
+    "label": "Next &raquo;",
+    "page": null,
+    "active": false
+   }
+  ],
+  "next_page_url": null,
+  "path": "http://api.etf2l.org/competition/list",
+  "per_page": 100,
+  "prev_page_url": null,
+  "to": 13,
+  "total": 13
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

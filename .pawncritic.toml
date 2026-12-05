@@ -1,0 +1,3 @@
+# pawncritic configuration of the ETF2L plugins. The policies of critic/
+# (ETF2L::) hold the rules every ETF2L plugin follows.
+policy_paths = ["critic"]

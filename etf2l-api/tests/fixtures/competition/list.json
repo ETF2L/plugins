@@ -1,0 +1,15 @@
+{
+  "competitions": {
+    "current_page": 1,
+    "data": [
+      {"category": "6v6 Season", "description": "6v6 Season 53 (Autumn 2026)", "id": 1053, "name": "6v6 Season 53", "archived": false, "type": "6v6", "urls": {"self": "http://api.etf2l.org/competition/1053"}},
+      {"category": "6v6 Cup", "description": "A cup for fun", "id": 1060, "name": "6v6 Fun Cup", "archived": true, "type": "6v6", "urls": {"self": "http://api.etf2l.org/competition/1060"}}
+    ],
+    "from": 1,
+    "last_page": 1,
+    "per_page": 20,
+    "to": 2,
+    "total": 2
+  },
+  "status": {"code": 200, "message": "OK"}
+}

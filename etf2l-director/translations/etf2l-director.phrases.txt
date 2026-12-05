@@ -1,0 +1,135 @@
+"Phrases"
+{
+	"No access status"
+	{
+		"en"		"You may not see the director's status."
+		"de"		"Du darfst den Status des Directors nicht sehen."
+	}
+	"No access root"
+	{
+		"en"		"Only root admins may do that."
+		"de"		"Das dürfen nur Root-Admins."
+	}
+	"SourceTV inactive"
+	{
+		"en"		"SourceTV is not active."
+		"de"		"SourceTV ist nicht aktiv."
+	}
+	"Status director"
+	{
+		"#format"	"{1:d},{2:.1f},{3:.1f},{4:.1f},{5:.1f},{6:d},{7:d},{8:s},{9:d}"
+		"en"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
+		"de"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
+	}
+	"Status demo"
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
+		"de"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
+	}
+	"Status rigs"
+	{
+		"#format"	"{1:s},{2:.2f},{3:.1f},{4:d}"
+		"en"		"Camera rigs: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
+		"de"		"Kamera-Rigs: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
+	}
+	"Status planned entities"
+	{
+		"#format"	"{1:s}"
+		"en"		"Planned rig entities (camera/look per rig and pair): {1}"
+		"de"		"Entitäten der geplanten Rigs (Kamera/Blickpunkt je Rig und Paar): {1}"
+	}
+	"Status planned"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:d},{5:d}"
+		"en"		"Planned shot: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
+		"de"		"Geplante Einstellung: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
+	}
+	"Status steps"
+	{
+		"#format"	"{1:d},{2:.2f},{3:.2f},{4:.2f}"
+		"en"		"Director steps this map: {1}, median {2} ms, p99 {3} ms, max {4} ms"
+		"de"		"Director-Schritte dieser Map: {1}, Median {2} ms, p99 {3} ms, Maximum {4} ms"
+	}
+	"Status shot"
+	{
+		"#format"	"{1:s},{2:d},{3:d},{4:s},{5:.0f},{6:d},{7:d},{8:d}"
+		"en"		"Current shot: {1} target={2} camera={3} reason={4} score={5} event_tick={6} broadcast ticks {7}-{8}"
+		"de"		"Aktuelle Einstellung: {1} target={2} camera={3} reason={4} score={5} event_tick={6} Broadcast-Ticks {7}-{8}"
+	}
+	"Status no shot"
+	{
+		"en"		"Current shot: none"
+		"de"		"Aktuelle Einstellung: keine"
+	}
+	"Status timeline"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:d},{5:d},{6:d},{7:d}"
+		"en"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
+		"de"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
+	}
+	"Status objective"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:d}"
+		"en"		"Objective sample of tick {1}: contested={2} frontline={3} round_active={4}"
+		"de"		"Ziel-Sample von Tick {1}: contested={2} frontline={3} round_active={4}"
+	}
+	"Status point"
+	{
+		"#format"	"{1:d},{2:.0f},{3:.0f},{4:.0f},{5:d},{6:d},{7:d}"
+		"en"		"Point {1} at {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
+		"de"		"Punkt {1} bei {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
+	}
+	"Status camera"
+	{
+		"#format"	"{1:d},{2:.0f},{3:.0f},{4:.0f},{5:.0f},{6:.0f},{7:.0f},{8:d},{9:d}"
+		"en"		"Camera {1} at {2} {3} {4} angles {5} {6} fov {7} point={8} welcome={9}"
+		"de"		"Kamera {1} bei {2} {3} {4} Winkel {5} {6} FOV {7} point={8} welcome={9}"
+	}
+	"Rig spots"
+	{
+		"#format"	"{1:d},{2:d},{3:d}"
+		"en"		"{1} clear spots, first {2}, look outside world {3}"
+		"de"		"{1} freie Plätze, erster {2}, Blickpunkt außerhalb der Welt {3}"
+	}
+	"Replay while recording"
+	{
+		"en"		"No replay while SourceTV is recording: it holds the server up while it runs."
+		"de"		"Kein Replay, während SourceTV aufnimmt: Es hält den Server an, solange es läuft."
+	}
+	"Replay cannot read"
+	{
+		"#format"	"{1:s}"
+		"en"		"Cannot read {1}."
+		"de"		"{1} kann nicht gelesen werden."
+	}
+	"Replay too long"
+	{
+		"#format"	"{1:s}"
+		"en"		"Not replayed: the ticks of {1} span more than a day."
+		"de"		"Nicht wiedergegeben: Die Ticks von {1} umfassen mehr als einen Tag."
+	}
+	"Replay cannot write"
+	{
+		"#format"	"{1:s}"
+		"en"		"Cannot write {1}."
+		"de"		"{1} kann nicht geschrieben werden."
+	}
+	"Replay other map"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"The log was recorded on {1}; map cameras, points and rigs come from {2}."
+		"de"		"Das Log wurde auf {1} aufgenommen; Kartenkameras, Punkte und Rigs kommen von {2}."
+	}
+	"Replay finished"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:d},{5:d},{6:d},{7:s}"
+		"en"		"Replayed ticks {1}-{2} ({3} facts, {4} samples, {5} objective samples): {6} cuts written to {7}"
+		"de"		"Ticks {1}-{2} wiedergegeben ({3} Fakten, {4} Samples, {5} Ziel-Samples): {6} Schnitte in {7} geschrieben"
+	}
+	"Replay in console"
+	{
+		"en"		"The replay's output is in your console."
+		"de"		"Die Ausgabe des Replays steht in deiner Konsole."
+	}
+}

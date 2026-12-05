@@ -1,0 +1,27 @@
+{
+ "competition": {
+  "category": "Ultiduo Cup",
+  "description": "Test fixture, not from ETF2L",
+  "id": 9001,
+  "name": "Ultiduo Test Cup",
+  "pool": [
+   "ultiduo_baloo_v2",
+   "koth_product_final",
+   "cp_sunshine",
+   "../../cfg/e2e_evil",
+   "{admin}x:smile:",
+   "ultiduo_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  "archived": false,
+  "type": "Ultiduo",
+  "teams": {
+   "max": 0,
+   "signedup": 0
+  },
+  "urls": {}
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

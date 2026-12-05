@@ -1,0 +1,47 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "team": {
+  "competitions": {
+   "1001": {
+    "category": "6v6 Season",
+    "competition": "6v6 Season 52",
+    "division": {
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "url": ""
+   },
+   "1053": {
+    "category": "6v6 Season",
+    "competition": "6v6 Season 53",
+    "division": {
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "url": ""
+   }
+  },
+  "country": "Germany",
+  "homepage": "https://tt.example",
+  "id": 4242,
+  "irc": {
+   "channel": "#tt",
+   "network": "QuakeNet"
+  },
+  "name": "Test Team",
+  "server": "1.2.3.4:27015",
+  "steam": {
+   "avatar": "",
+   "steam_group": null
+  },
+  "tag": "TT",
+  "urls": {},
+  "name_changes": [],
+  "players": []
+ }
+}

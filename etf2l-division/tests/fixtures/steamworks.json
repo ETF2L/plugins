@@ -1,0 +1,14 @@
+[
+  {"url": "http://etf2l.test/player/76561197960265741", "body_file": "player/76561197960265741.json"},
+  {"url": "http://etf2l.test/player/76561197961265729", "body_file": "player/76561197961265729.json"},
+  {"url": "http://etf2l.test/player/76561197960265742", "body_file": "player/76561197960265742.json"},
+  {"url": "http://etf2l.test/player/76561197960265800", "body_file": "player/without-id.json"},
+  {"url": "http://etf2l.test/player/*", "status": 404},
+  {"method": "POST", "url": "http://etf2l.test/players", "body_file": "players.json"},
+  {"url": "http://etf2l.test/team/4242", "body_file": "team/4242.json"},
+  {"url": "http://etf2l.test/team/4343", "body_file": "team/4343.json"},
+  {"url": "http://etf2l.test/team/*", "status": 404},
+  {"url": "http://etf2l.test/competition/1053", "body_file": "competition/1053.json"},
+  {"url": "http://etf2l.test/competition/1064", "body_file": "competition/1064.json"},
+  {"url": "http://etf2l.test/competition/1070", "body_file": "competition/1070.json"}
+]

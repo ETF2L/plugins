@@ -1,0 +1,642 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# CI of every plugin of the repository. They share one version, the VERSION
+# file at the repository root, which the build passes to spcomp as
+# ETF2L_VERSION. It runs on pushes, pull requests, manual runs and pushed v*
+# tags.
+#
+# lint:     checks every SourcePawn file with pawncritic (the repository's
+#           .pawncritic.toml and critic/ policies) and pawntidy --check
+#           (sourcepawn-tools' SourcePawn Lint action).
+# build:    checks VERSION (on a v* tag it must be the tag without its v;
+#           elsewhere the version is VERSION+<short commit>), downloads the
+#           pinned SourceMod build and the extensions' releases (artifact
+#           dependencies), compiles every plugin (*/scripting/*.sp) with -E
+#           against all their includes, and packs the archive
+#           etf2l-plugins-<version>.tar.gz, laid out like a game folder
+#           (addons/sourcemod/: plugins, translations, gamedata, configs and
+#           scripting with the includes), with sha256sums.txt, the SHA-256 of
+#           every .smx (artifact plugins).
+# smrunner: runs the sm-runner tests (<plugin>/tests/test_*.sp) of each plugin
+#           on smrunner (32-bit), one matrix entry per plugin, against the
+#           build's plugins; a plugin whose tests need extensions smrunner
+#           cannot load is compiled again with those includes made optional
+#           (shadow).
+# tools:    runs the unit tests of etf2l-demo-additions/tools/, the Perl
+#           distribution Games::TF2::DemoAdditions, and packs it with make dist
+#           as Games-TF2-DemoAdditions-<version>.tar.gz.
+# e2e:      starts one tf2-mini-server (32-bit) with every plugin of the
+#           archive, every extension of the dependencies and the test plugin
+#           of etf2l-demo-additions/tests/, and runs the end-to-end tests
+#           (etf2l-demo-additions/t/*.t) against it; the tests read the demos
+#           through tools/, installed.
+# release:  for a pushed v* tag, publishes the archive, sha256sums.txt and the
+#           distribution's tarball as a GitHub release; it needs all other
+#           jobs. Every other job reads the repository only.
+#
+# Pinned, so that a tag rebuilds from the same sources: the SourceMod build of
+# spcomp, the extensions' releases (by SHA-256), smrunner, every action (to a
+# commit, its tag in a comment; sourcepawn-tools' action runs the release of
+# its own version), and the Perl modules the tests and tools/ use (their
+# dependencies are not; Games::TF2::Demo is at least 0.02, which brought its
+# RCON client, and otherwise the latest).
+# Not pinned: what the runner image and apt bring (cpanminus), the server image
+# tf2-mini-server's action starts and the demo tools it installs (their
+# latest; the tests use only its tables demo).
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The SourceMod build whose spcomp compiles every plugin and test plugin.
+  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7264-linux.tar.gz
+  SOURCEMOD_SHA256: 9dcc70fe9aabed71ec75821d40ebab4bb1b81f1dc8df49e82d1e5f53c051e5a7
+  # The extensions' releases, one per line: name, repository, tag, asset and
+  # its SHA-256. Their includes are on every compile's include path; the
+  # end-to-end tests' server gets all of them.
+  DEPENDENCIES: |
+    demoadddata ETF2L/sm-tf2-demo-add-data v1.1.0 tf2-demo-add-data-v1.1.0-linux.tar.gz 2a59d76d6a3db928a06b13508d220bc96a939bf870719e100062de783ec5b2aa
+    getopt ETF2L/sm-getopt v1.0.0 sm-getopt-v1.0.0-linux.tar.gz dac3475f2cd7aa7ded3f851e59452e04760e4d1f6bb4ebb405383a76139a98cf
+    git ETF2L/sm-git v1.0.0 sm-git-v1.0.0-linux.tar.gz fac72a6d8d8b90614831dfbaacfc0231fcb3c7ccf14be96fdeab46cd8232e69f
+    smarchive ETF2L/sm-archive v1.0.0 sm-archive-v1.0.0-linux.tar.gz 8aa8ad59f824b61f375079f95175766c5f7446a5c30e66a7974c4728dd27d5ff
+    smcrypto ETF2L/sm-crypto v1.0.0 sm-crypto-v1.0.0-linux.tar.gz a0c77802c5b82adb9067cce7eded3c6e0aeadf8b8bb8e7b9d709981c9ad4f2ef
+    smjansson davenonymous/SMJansson v2.15.1-1 smjansson-v2.15.1-1-linux.tar.gz b26cd5f68ddc346a70eb0a2592e531f9c87ee3745f941188ebff3c46b6f78806
+    sourcetvmanager peace-maker/sourcetvmanager v1.3-beta2 sourcetvmanager-sm1.12-linux-v1.3-beta2.tar.gz 17c4e83c2d5d8866c323814b7d8d48f94a697b806feff32ad5741cb24270dd8c
+    steamworks alliedmodders/SM-SteamWorks v1.2.167 SteamWorks-1.2.167-sm1.12-linux.tar.gz af5d01b170b866f9e377d3739bded46138044cc54fb7c381ba77d34e07bb783c
+    stvcameras ETF2L/sm-stv-cameras v1.0.0 sm-stv-cameras-v1.0.0-linux.tar.gz 0c43add59b13324af37138e9ac10f20229f1e0fa6d8e50a37fa44443da330494
+    tf2director etf2l/sm-tf2-director v1.0.0 sm-tf2-director-v1.0.0-linux.tar.gz 9cb8c639d16c82fe3a994b2a3b78fa0ac01e8d6fa757cd888fcb5812dc08cc22
+  # The smrunner release of the smrunner tests.
+  SMRUNNER_VERSION: 0.1.0
+  # The Perl modules of etf2l-demo-additions/tools/ and of the end-to-end tests.
+  PERL_MODULES: >-
+    Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.39
+    Feature::Compat::Try@0.05 Readonly@2.05 Test2::V0@1.302226 Capture::Tiny@0.50 Syntax::Keyword::Defer@0.11
+
+jobs:
+  lint:
+    name: Lint (SourcePawn)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Run pawncritic and pawntidy
+        uses: davenonymous/sourcepawn-tools@6a2d12c6c35fc5d5e056a13b0eb347fa09c9fe7b # v0.2.1
+        with:
+          paths: .
+          config: .pawncritic.toml
+          tidy: true
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Determine the version
+        id: version
+        run: |
+          version=$(<VERSION)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=VERSION::VERSION holds '$version', not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            version="$version+${GITHUB_SHA::7}"
+          elif [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error file=VERSION::Tag $GITHUB_REF_NAME does not match VERSION $version"
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "Version: $version"
+
+      - name: Download SourceMod and the extensions' releases
+        run: |
+          mkdir downloads
+          curl -fsSL -o downloads/sourcemod.tar.gz "$SOURCEMOD_DROP"
+          echo "$SOURCEMOD_SHA256  downloads/sourcemod.tar.gz" | sha256sum -c -
+          while read -r name repository tag asset sha256; do
+            [ -n "$name" ] || continue
+            curl -fsSL -o "downloads/$name.tar.gz" "https://github.com/$repository/releases/download/$tag/$asset"
+            echo "$sha256  downloads/$name.tar.gz" | sha256sum -c -
+          done <<<"$DEPENDENCIES"
+          for archive in downloads/*.tar.gz; do
+            mkdir -p "deps/$(basename "$archive" .tar.gz)"
+            tar -xzf "$archive" -C "deps/$(basename "$archive" .tar.gz)"
+          done
+
+      - name: Upload the downloads
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dependencies
+          path: downloads/*.tar.gz
+          if-no-files-found: error
+
+      - name: Compile the plugins
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          scripting=deps/sourcemod/addons/sourcemod/scripting
+          includes=(-i "$scripting/include")
+          for include in deps/*/addons/sourcemod/scripting/include */scripting/include; do
+            [ "$include" = "$scripting/include" ] || includes+=(-i "$include")
+          done
+          mkdir -p stage/addons/sourcemod/plugins
+          for source in */scripting/*.sp; do
+            "$scripting/spcomp64" "${includes[@]}" -E "ETF2L_VERSION=\"$VERSION\"" "$source" \
+              -o "stage/addons/sourcemod/plugins/$(basename "$source" .sp).smx"
+          done
+
+      - name: Pack
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          shopt -s nullglob
+          sm=stage/addons/sourcemod
+          for directory in translations gamedata configs; do
+            files=(*/"$directory"/*)
+            [ "${#files[@]}" -eq 0 ] && continue
+            mkdir -p "$sm/$directory"
+            cp "${files[@]}" "$sm/$directory/"
+          done
+          mkdir -p "$sm/scripting"
+          cp */scripting/*.sp "$sm/scripting/"
+          cp -R */scripting/include "$sm/scripting/"
+          (cd stage && sha256sum addons/sourcemod/plugins/*.smx) >sha256sums.txt
+          tar -czf "etf2l-plugins-$VERSION.tar.gz" -C stage addons
+          echo "Contents:"
+          find stage -type f | sort
+          echo "SHA-256:"
+          cat sha256sums.txt
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: plugins
+          path: |
+            etf2l-plugins-*.tar.gz
+            sha256sums.txt
+          if-no-files-found: error
+
+  smrunner:
+    name: smrunner tests (${{ matrix.plugin }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      # The tests read dates and the shared log's name in UTC.
+      TZ: UTC
+    strategy:
+      fail-fast: false
+      # plugin:     the plugin under test, its directory; its tests are
+      #             <plugin>/tests/test_*.sp.
+      # shadow:     includes the plugin under test is compiled against with
+      #             their extensions optional, for the extensions smrunner
+      #             cannot load; the test plugin stands in for their natives.
+      # extensions: the extensions smrunner loads: names of DEPENDENCIES, or
+      #             of SourceMod's own extensions (regex).
+      # plugins:    loaded in this order: build/plugins/<name>.smx of the
+      #             archive (or of the shadow build), build/tests/<path>.smx
+      #             compiled from <plugin>/tests/, or SourceMod's stock plugins.
+      # files, steamworks, args: the test action's inputs.
+      # rerun:      args of a second run, after the first.
+      matrix:
+        include:
+          - plugin: etf2l
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/tests/fixtures/etf2l-test-other.smx
+              adminmenu
+              basecommands
+            files: build/tests/fixtures/etf2l-test-required.smx=addons/sourcemod/plugins/disabled/etf2l-test-required.smx
+            rerun: |
+              --filter
+              German
+              --core
+              ServerLang=de
+              --core
+              AllowClLanguageVar=Off
+          - plugin: etf2l-api
+            extensions: smjansson
+            plugins: |
+              build/plugins/etf2l-api.smx
+              build/tests/other_plugin.smx
+            files: etf2l-api/tests/fixtures=fixtures
+            steamworks: etf2l-api/tests/fixtures
+          - plugin: etf2l-configs
+            shadow: git sdktools
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-configs.smx
+            args: |
+              --maps
+              cp_process_f12,koth_product_final
+          - plugin: etf2l-connect
+            shadow: dhooks
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-connect.smx
+            steamworks: 'true'
+          - plugin: etf2l-director
+            shadow: sdktools sdkhooks dhooks tf2 sourcetvmanager tf2director
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-director.smx
+            args: |
+              --maps
+              cp_process_f12
+          - plugin: etf2l-division
+            extensions: getopt smjansson regex
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-api.smx
+              build/plugins/etf2l-team.smx
+              build/plugins/etf2l-division.smx
+            files: etf2l-division/tests/fixtures=fixtures
+            steamworks: etf2l-division/tests/fixtures
+          - plugin: etf2l-maps
+            extensions: getopt smjansson smarchive
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-api.smx
+              build/plugins/etf2l-team.smx
+              build/plugins/etf2l-maps.smx
+              basecommands
+            files: etf2l-maps/tests/fixtures=fixtures
+            steamworks: etf2l-maps/tests/fixtures
+            args: |
+              --map
+              cp_sunshine
+              --maps
+              cp_badlands,cp_process_f12,koth_product_final
+          - plugin: etf2l-pause
+            shadow: sdktools dhooks clientprefs
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-pause.smx
+              antiflood
+              basevotes
+          - plugin: etf2l-sourcetv
+            extensions: getopt smarchive
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-sourcetv.smx
+            steamworks: 'true'
+            args: |
+              --maps
+              cp_process_f12,koth_product_final
+          - plugin: etf2l-team
+            extensions: getopt smjansson
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-api.smx
+              build/plugins/etf2l-team.smx
+            files: etf2l-team/tests/fixtures=fixtures
+            steamworks: etf2l-team/tests/fixtures
+          - plugin: etf2l-tournament-state
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-tournament-state.smx
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install smrunner
+        uses: davenonymous/sm-runner/setup@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        with:
+          version: ${{ env.SMRUNNER_VERSION }}
+
+      - name: Download the archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: plugins
+
+      - name: Download the dependencies
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dependencies
+          path: downloads
+
+      - name: Unpack the archive and the dependencies
+        run: |
+          for archive in downloads/*.tar.gz; do
+            mkdir -p "deps/$(basename "$archive" .tar.gz)"
+            tar -xzf "$archive" -C "deps/$(basename "$archive" .tar.gz)"
+          done
+          mkdir -p stage build/plugins build/translations build/gamedata build/extensions
+          tar -xzf etf2l-plugins-*.tar.gz -C stage
+          cp stage/addons/sourcemod/plugins/*.smx build/plugins/
+          cp stage/addons/sourcemod/translations/* build/translations/
+          cp stage/addons/sourcemod/gamedata/* build/gamedata/
+
+      - name: Collect the extensions
+        env:
+          EXTENSIONS: ${{ matrix.extensions }}
+        run: |
+          for name in $EXTENSIONS; do
+            if [ -d "deps/$name" ]; then
+              cp -R "deps/$name/addons/sourcemod/extensions/." build/extensions/
+            else
+              cp "deps/sourcemod/addons/sourcemod/extensions/$name.ext.so" build/extensions/
+            fi
+          done
+          ls -R build/extensions
+
+      - name: Compile the tests
+        env:
+          PLUGIN: ${{ matrix.plugin }}
+          SHADOW: ${{ matrix.shadow }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          scripting=deps/sourcemod/addons/sourcemod/scripting
+          includes=(-i "$scripting/include")
+          for include in deps/*/addons/sourcemod/scripting/include */scripting/include; do
+            [ "$include" = "$scripting/include" ] || includes+=(-i "$include")
+          done
+          includes+=(-i "$SMRUNNER_INCLUDE")
+          compile() {
+            "$scripting/spcomp64" "$@" "${includes[@]}" -E "ETF2L_VERSION=\"$VERSION\""
+          }
+
+          # An include that loads the original one with its extension optional.
+          mkdir -p build/shadow
+          for name in $SHADOW; do
+            original=$(find "$scripting/include" deps/*/addons/sourcemod/scripting/include -maxdepth 1 \
+              -name "$name.inc" -print -quit)
+            if [ -z "$original" ]; then
+              echo "::error::No include $name.inc to shadow"
+              exit 1
+            fi
+            guard="_shadow_required_$name"
+            {
+              echo "#if defined REQUIRE_EXTENSIONS"
+              echo "#define $guard"
+              echo "#undef REQUIRE_EXTENSIONS"
+              echo "#endif"
+              echo "#include \"$PWD/$original\""
+              echo "#if defined $guard"
+              echo "#define REQUIRE_EXTENSIONS"
+              echo "#undef $guard"
+              echo "#endif"
+            } >"build/shadow/$name.inc"
+          done
+          if [ -n "$SHADOW" ]; then
+            compile -i build/shadow "$PLUGIN/scripting/$PLUGIN.sp" -o "build/plugins/$PLUGIN.smx"
+          fi
+
+          while IFS= read -r -d '' source; do
+            relative=${source#"$PLUGIN/tests/"}
+            mkdir -p "build/tests/$(dirname "$relative")"
+            compile "$source" -o "build/tests/${relative%.sp}.smx"
+          done < <(find "$PLUGIN/tests" -name '*.sp' -print0)
+
+      # The maps the fixtures download, and the root of the local fast
+      # download, which needs an absolute path.
+      - name: Create the test maps and the fast download
+        if: matrix.plugin == 'etf2l-maps'
+        run: |
+          maps=etf2l-maps/tests/fixtures/maps
+          mkdir -p "$maps" fastdl
+          echo "$PWD/fastdl" >etf2l-maps/tests/fixtures/fastdl-root.txt
+          { printf 'VBSP'; head -c 4092 /dev/zero; } >"$maps/small.bsp"
+          { printf 'VBSP'; head -c $((17 * 1024 * 1024 - 4)) /dev/zero; } >"$maps/large.bsp"
+          { printf 'NOPE'; head -c 4092 /dev/zero; } >"$maps/notamap.bsp"
+          bzip2 -k -9 "$maps/small.bsp" "$maps/large.bsp"
+
+      - name: Run the tests
+        uses: davenonymous/sm-runner/test@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        with:
+          version: ${{ env.SMRUNNER_VERSION }}
+          runner: smrunner
+          tests: build/tests/test_*.smx
+          plugins: ${{ matrix.plugins }}
+          extensions: build/extensions
+          files: |
+            build/translations=addons/sourcemod/translations
+            build/gamedata=addons/sourcemod/gamedata
+            ${{ matrix.files }}
+          steamworks: ${{ matrix.steamworks }}
+          args: ${{ matrix.args }}
+          artifact-name: smrunner-${{ matrix.plugin }}
+
+      - name: Run the tests again
+        if: matrix.rerun != ''
+        uses: davenonymous/sm-runner/test@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        with:
+          version: ${{ env.SMRUNNER_VERSION }}
+          runner: smrunner
+          tests: build/tests/test_*.smx
+          plugins: ${{ matrix.plugins }}
+          extensions: build/extensions
+          files: |
+            build/translations=addons/sourcemod/translations
+            build/gamedata=addons/sourcemod/gamedata
+            ${{ matrix.files }}
+          steamworks: ${{ matrix.steamworks }}
+          args: |
+            ${{ matrix.args }}
+            ${{ matrix.rerun }}
+          artifact-name: smrunner-${{ matrix.plugin }}-rerun
+
+  tools:
+    name: Tools (Perl)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -yq --no-install-recommends cpanminus
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install the Perl modules
+        run: |
+          cpanm --notest --local-lib-contained "$HOME/perl5" $PERL_MODULES
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+
+      - name: Test and pack
+        working-directory: etf2l-demo-additions/tools
+        run: |
+          perl Makefile.PL
+          make test
+          make dist
+
+      - name: Upload the distribution
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: etf2l-demo-additions-tools
+          path: etf2l-demo-additions/tools/Games-TF2-DemoAdditions-*.tar.gz
+          if-no-files-found: error
+
+  e2e:
+    name: End-to-end tests
+    needs: build
+    # The demo tools of tf2-mini-server's action need glibc 2.38.
+    runs-on: ubuntu-24.04
+    # A run takes about six minutes after the server has started.
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -yq --no-install-recommends cpanminus
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Download the archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: plugins
+
+      - name: Download the dependencies
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dependencies
+          path: downloads
+
+      # The server's tf/: the archive's addons/ with every extension's release
+      # over it, and custom/etf2l/ for etf2l-configs. etf2l-pause unpauses at
+      # once, as the engine does, for the pauses of the tests: its config file
+      # is kept as it is.
+      - name: Assemble the server's files
+        run: |
+          for archive in downloads/*.tar.gz; do
+            mkdir -p "deps/$(basename "$archive" .tar.gz)"
+            tar -xzf "$archive" -C "deps/$(basename "$archive" .tar.gz)"
+          done
+          mkdir -p tf/custom/etf2l tf/cfg/sourcemod
+          echo 'sm_etf2l_pause_countdown 0' >tf/cfg/sourcemod/etf2l-pause.cfg
+          tar -xzf etf2l-plugins-*.tar.gz -C tf
+          for dependency in deps/*; do
+            [ "$dependency" = deps/sourcemod ] || cp -R "$dependency/addons" tf/
+          done
+
+      - name: Compile the test plugin
+        run: |
+          scripting=deps/sourcemod/addons/sourcemod/scripting
+          plugin=etf2l-demo-additions-fails-to-load
+          "$scripting/spcomp64" -i "$scripting/include" -E "etf2l-demo-additions/tests/$plugin/$plugin.sp" \
+            -o "tf/addons/sourcemod/plugins/$plugin.smx"
+
+      - name: Install the Perl modules and tools/
+        run: |
+          cpanm --notest --local-lib-contained "$HOME/perl5" $PERL_MODULES
+          cpanm --notest --local-lib-contained "$HOME/perl5" ./etf2l-demo-additions/tools
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+
+      - name: Start the server
+        id: tf2
+        uses: davenonymous/tf2-mini-server@102dbfc1ee475520950641da6800db6cf2629075 # v1.0.0
+        with:
+          args: >-
+            +sv_pure 1 +tv_delay 0 +mp_idledealmethod 0 +sv_pausable 1
+          files: tf => tf
+
+      - name: Check that every plugin is running
+        run: |
+          plugins=$(tfmini rcon sm plugins list)
+          echo "$plugins"
+          status=0
+          for plugin in tf/addons/sourcemod/plugins/*.smx; do
+            name=$(basename "$plugin")
+            [ "$name" = etf2l-demo-additions-fails-to-load.smx ] && continue
+            if ! tfmini rcon sm plugins info "$name" | grep -q 'Status: running'; then
+              echo "::error::$name is not running"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Run the end-to-end tests
+        working-directory: etf2l-demo-additions
+        env:
+          ETF2L_DEMO_ADDITIONS_E2E_HOST: ${{ steps.tf2.outputs.host }}
+          ETF2L_DEMO_ADDITIONS_E2E_PORT: ${{ steps.tf2.outputs.port }}
+          ETF2L_DEMO_ADDITIONS_E2E_PASSWORD: ${{ steps.tf2.outputs.rcon-password }}
+          ETF2L_DEMO_ADDITIONS_E2E_ADDRESS: ${{ steps.tf2.outputs.address }}
+          ETF2L_DEMO_ADDITIONS_E2E_TABLES: ${{ steps.tf2.outputs.tables }}
+          ETF2L_DEMO_ADDITIONS_E2E_CONTAINER: ${{ steps.tf2.outputs.container }}
+        run: prove -v t/
+
+      - name: Save the server log
+        if: failure()
+        run: tfmini logs > server.log
+
+      - name: Upload the server log
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-server-log
+          path: server.log
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [lint, build, smrunner, tools, e2e]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release
+          name: plugins
+
+      - name: Download the distribution
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release
+          name: etf2l-demo-additions-tools
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag

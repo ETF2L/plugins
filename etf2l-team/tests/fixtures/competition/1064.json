@@ -1,0 +1,14 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "competition": {
+  "category": "Highlander Cup",
+  "description": "",
+  "id": 1064,
+  "name": "Highlander Preseason Cup",
+  "archived": false,
+  "type": "Highlander Fun Team"
+ }
+}

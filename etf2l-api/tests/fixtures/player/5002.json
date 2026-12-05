@@ -1,0 +1,20 @@
+{
+  "player": {
+    "bans": null,
+    "classes": ["Soldier"],
+    "country": "Japan",
+    "id": 5002,
+    "name": "mirai",
+    "registered": 1510000000,
+    "steam": {
+      "avatar": "https://avatars.example.org/mirai_full.jpg",
+      "id": "STEAM_1:0:1",
+      "id3": "[U:1:2]",
+      "id64": "76561197960265730"
+    },
+    "teams": [],
+    "title": "Player",
+    "urls": {"self": "http://api.etf2l.org/player/5002"}
+  },
+  "status": {"code": 200, "message": "OK"}
+}

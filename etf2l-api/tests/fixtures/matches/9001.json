@@ -1,0 +1,31 @@
+{
+  "match": {
+    "bye_week": false,
+    "clan1": {"country": "Germany", "drop": false, "id": 4242, "name": "Eight Bit Heroes", "steam": {"avatar": "https://avatars.example.org/8bh.png", "group": null}, "url": "http://api.etf2l.org/team/4242"},
+    "clan2": {"country": "France", "drop": false, "id": 4444, "name": "Pixel Pirates", "steam": {"avatar": "https://avatars.example.org/pp.png", "group": null}, "url": "http://api.etf2l.org/team/4444"},
+    "competition": {"category": "6v6 Season", "id": 1053, "name": "6v6 Season 53", "type": "6v6", "url": "http://api.etf2l.org/competition/1053"},
+    "defaultwin": false,
+    "demos": [
+      {"download_url": "https://etf2l.org/demos/7001", "downloads": 12, "first_person": false, "stv": true, "time": 1794780000, "owner": 5001, "pruned": false}
+    ],
+    "division": {"id": 3001, "name": "Division 1", "skill_contrib": 20, "tier": 1},
+    "id": 9001,
+    "map_results": [
+      {"match_order": 1, "clan1": 3, "clan2": 0, "map": "cp_process_f12", "golden_cap": false, "logs": [{"log_id": 4000001, "url": "https://logs.tf/4000001", "submitted_by_user": 5001}]},
+      {"match_order": 2, "clan1": 1, "clan2": 1, "map": "cp_sunshine", "golden_cap": true, "logs": []}
+    ],
+    "maps": ["cp_process_f12", "cp_sunshine"],
+    "players": [
+      {"country": "Germany", "id": 5001, "name": "kaiser", "team_id": 4242, "steam": {"avatar": "https://avatars.example.org/kaiser_full.jpg", "id": "STEAM_1:1:0", "id3": "[U:1:1]", "id64": "76561197960265729"}, "url": "http://api.etf2l.org/player/5001"},
+      {"country": "France", "id": 5101, "name": "corsair", "team_id": 4444, "steam": {"avatar": "https://avatars.example.org/corsair_full.jpg", "id": "STEAM_1:1:50", "id3": "[U:1:101]", "id64": "76561197960265829"}, "url": "http://api.etf2l.org/player/5101"}
+    ],
+    "r1": 4,
+    "r2": 1,
+    "round": "Week 5",
+    "submitted": 1794790000,
+    "time": 1794773700,
+    "urls": {"self": "https://etf2l.org/matches/9001", "api": "http://api.etf2l.org/matches/9001"},
+    "week": 5
+  },
+  "status": {"code": 200, "message": "OK"}
+}

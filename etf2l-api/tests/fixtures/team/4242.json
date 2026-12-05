@@ -1,0 +1,28 @@
+{
+  "status": {"code": 200, "message": "OK"},
+  "team": {
+    "competitions": {
+      "1001": {"category": "6v6 Season", "competition": "6v6 Season 50", "division": {"name": "Division 2", "skill_contrib": 15, "tier": 2}, "url": "http://api.etf2l.org/competition/list?competition=1001"},
+      "1053": {"category": "6v6 Season", "competition": "6v6 Season 53", "division": {"name": "Division 1", "skill_contrib": 20, "tier": 1}, "url": "http://api.etf2l.org/competition/list?competition=1053"},
+      "1060": {"category": "6v6 Cup", "competition": "6v6 Fun Cup", "division": {"name": null, "skill_contrib": null, "tier": null}, "url": "http://api.etf2l.org/competition/list?competition=1060"}
+    },
+    "country": "Germany",
+    "homepage": "https://8bh.example.org",
+    "id": 4242,
+    "irc": {"channel": "#8bh", "network": "QuakeNet"},
+    "name": "Eight Bit Heroes",
+    "server": "play.8bh.example.org:27015",
+    "steam": {"avatar": "https://avatars.example.org/8bh.png", "steam_group": "https://steamcommunity.com/groups/8bh"},
+    "tag": "8BH",
+    "urls": {"self": "http://api.etf2l.org/team/4242"},
+    "players": [
+      {"country": "Germany", "id": 5001, "name": "kaiser", "role": "Leader", "steam": {"avatar": "https://avatars.example.org/kaiser_full.jpg", "id": "STEAM_1:1:0", "id3": "[U:1:1]", "id64": "76561197960265729"}, "url": "http://api.etf2l.org/player/5001"},
+      {"country": "Japan", "id": 5002, "name": "mirai", "role": "Deputy", "steam": {"avatar": "https://avatars.example.org/mirai_full.jpg", "id": "STEAM_1:0:1", "id3": "[U:1:2]", "id64": "76561197960265730"}, "url": "http://api.etf2l.org/player/5002"},
+      {"country": "Austria", "id": 5003, "name": "tobi", "role": "Member", "steam": {"avatar": "https://avatars.example.org/tobi_full.jpg", "id": "STEAM_1:1:1", "id3": "[U:1:3]", "id64": "76561197960265731"}, "url": "http://api.etf2l.org/player/5003"},
+      {"country": "International", "id": 5004, "name": "zed", "role": "Inactive", "steam": {"avatar": "https://avatars.example.org/zed_full.jpg", "id": "STEAM_1:0:2", "id3": "[U:1:4]", "id64": "76561197960265732"}, "url": "http://api.etf2l.org/player/5004"}
+    ],
+    "name_changes": [
+      {"from": "8 Bit Heroes", "to": "Eight Bit Heroes", "time": 1700000000}
+    ]
+  }
+}

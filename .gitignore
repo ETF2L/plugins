@@ -1,0 +1,21 @@
+# Never tracked: Claude's working files, notes, deploy scripts and reports
+.claude/
+CLAUDE.md
+depl.sh
+depl.pl
+.cache/
+*.html
+.spcomp-lsp.json
+
+# Test servers and their end-to-end tests
+/*/server/
+/*/build.sh
+depl-all.pl
+
+CONTRIBUTING.md
+
+# Local runners of the sm-runner tests
+/*/test.sh
+
+# Compiled plugins: CI builds them, releases ship them
+*.smx

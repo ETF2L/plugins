@@ -1,0 +1,20 @@
+{
+  "bans": {
+    "current_page": 1,
+    "data": [
+      {"start": 1700000000, "end": 2141679600, "name": "oldgreg", "steamid": "U:1:5", "steamid64": "76561197960265733", "profile": "https://steamcommunity.com/profiles/[U:1:5]", "expired": false, "reason": "Cheating"},
+      {"start": 1651178377, "end": 1652306400, "name": "oldgreg", "steamid": "U:1:5", "steamid64": "76561197960265733", "profile": "https://steamcommunity.com/profiles/[U:1:5]", "expired": true, "reason": "Failure to provide 2 demo requests"}
+    ],
+    "first_page_url": "http://api.etf2l.org/bans?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "http://api.etf2l.org/bans?page=1",
+    "links": [],
+    "next_page_url": null,
+    "path": "http://api.etf2l.org/bans",
+    "per_page": 20,
+    "prev_page_url": null,
+    "to": 2,
+    "total": 2
+  }
+}

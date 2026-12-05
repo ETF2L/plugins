@@ -1,0 +1,53 @@
+"Phrases"
+{
+	"No match"
+	{
+		"en"		"No match is running."
+		"de"		"Es läuft kein Match."
+	}
+	"Countdown"
+	{
+		"en"		"The match is in its ready-up countdown."
+		"de"		"Das Match ist im Ready-up-Countdown."
+	}
+	"Running"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Match running for {value}{1}{default}, {2}."
+		"de"		"Das Match läuft seit {value}{1}{default}, {2}."
+	}
+	"Running round over"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Match running for {value}{1}{default}, round over, {2}."
+		"de"		"Das Match läuft seit {value}{1}{default}, Runde vorbei, {2}."
+	}
+	"One round played"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} round played"
+		"de"		"{1} Runde gespielt"
+	}
+	"Rounds played"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} rounds played"
+		"de"		"{1} Runden gespielt"
+	}
+	"Time left"
+	{
+		"#format"	"{1:s}"
+		"en"		"{value}{1}{default} left on the time limit."
+		"de"		"Noch {value}{1}{default} bis zum Zeitlimit."
+	}
+	"No time limit"
+	{
+		"en"		"No time limit."
+		"de"		"Kein Zeitlimit."
+	}
+	"Win condition met"
+	{
+		"en"		"A win condition is met: the match ends after this round."
+		"de"		"Eine Siegbedingung ist erfüllt: Das Match endet nach dieser Runde."
+	}
+}

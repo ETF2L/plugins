@@ -1,0 +1,29 @@
+// The server cvars that the etf2l-demo-additions-server-info plugin writes into SourceTV
+// demos: one cvar per line, with its value at the start of a recording and
+// every change while it runs. Read after every map's configs ran. List no
+// cvar that holds a password or an address; demos get published.
+sv_cheats
+host_timescale
+sv_alltalk
+sv_gravity
+mp_tournament
+mp_tournament_whitelist
+mp_timelimit
+mp_winlimit
+mp_windifference
+mp_maxrounds
+tf_weapon_criticals
+tf_use_fixed_weaponspreads
+tf_damage_disablespread
+sv_maxunlag
+sv_maxusrcmdprocessticks
+sv_client_min_interp_ratio
+sv_client_max_interp_ratio
+sv_minupdaterate
+sv_maxupdaterate
+sv_mincmdrate
+sv_maxcmdrate
+sv_minrate
+sv_maxrate
+tv_delay
+tv_snapshotrate

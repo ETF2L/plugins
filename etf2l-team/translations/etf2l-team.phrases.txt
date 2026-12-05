@@ -1,0 +1,185 @@
+"Phrases"
+{
+	"Granted"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"You have admin rights as {1} of {2}."
+	}
+	"Revoked"
+	{
+		"en"		"Your team admin rights were removed."
+	}
+	"Role Leader"
+	{
+		"en"		"Leader"
+	}
+	"Role Deputy"
+	{
+		"en"		"Deputy"
+	}
+	"Role Member"
+	{
+		"en"		"Member"
+	}
+	"Role Coach"
+	{
+		"en"		"Coach"
+	}
+	"Role Buddy"
+	{
+		"en"		"Buddy"
+	}
+	"Role Inactive"
+	{
+		"en"		"Inactive"
+	}
+	"Level root"
+	{
+		"en"		"root"
+	}
+	"Level admin"
+	{
+		"en"		"admin"
+	}
+	"Level none"
+	{
+		"en"		"none"
+	}
+	"Menu entry"
+	{
+		"en"		"Team"
+	}
+	"In game only"
+	{
+		"en"		"The Team panel opens in game only."
+	}
+	"No home team"
+	{
+		"en"		"This server has no ETF2L team."
+	}
+	"Unknown team"
+	{
+		"en"		"ETF2L does not know this server's team."
+	}
+	"Not loaded"
+	{
+		"en"		"The ETF2L team is not loaded yet, try again in a moment."
+	}
+	"Team members"
+	{
+		"en"		"Members"
+	}
+	"Team results"
+	{
+		"en"		"Results"
+	}
+	"Team fixtures"
+	{
+		"en"		"Upcoming fixtures"
+	}
+	"Team history"
+	{
+		"en"		"Player history"
+	}
+	"Members title"
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"Members of {1} ({2}/{3} online)"
+	}
+	"No members"
+	{
+		"en"		"No members known"
+	}
+	"Member role"
+	{
+		"#format"	"{1:s}"
+		"en"		"Role: {1}"
+	}
+	"Member rights"
+	{
+		"#format"	"{1:s}"
+		"en"		"Rights: {1}"
+	}
+	"Member in game"
+	{
+		"#format"	"{1:N}"
+		"en"		"In game: {1}"
+	}
+	"Member offline"
+	{
+		"en"		"Not on the server"
+	}
+	"Member SteamID"
+	{
+		"#format"	"{1:s}"
+		"en"		"SteamID: {1}"
+	}
+	"Results title"
+	{
+		"en"		"Results"
+	}
+	"No results"
+	{
+		"en"		"No results yet"
+	}
+	"Result line"
+	{
+		"#format"	"{1:s},{2:s},{3:s},{4:d},{5:d}"
+		"en"		"{1} {2} vs {3} {4}:{5}"
+	}
+	"Fixtures title"
+	{
+		"en"		"Upcoming fixtures"
+	}
+	"No fixtures"
+	{
+		"en"		"No upcoming matches"
+	}
+	"Next match"
+	{
+		"#format"	"{1:s}"
+		"en"		"Next: vs {1}"
+	}
+	"Next match maps"
+	{
+		"#format"	"{1:s}"
+		"en"		"Maps: {1}"
+	}
+	"Fixture line"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} vs {2}"
+	}
+	"Not scheduled"
+	{
+		"en"		"not scheduled"
+	}
+	"Opponent undecided"
+	{
+		"en"		"TBA"
+	}
+	"History title"
+	{
+		"en"		"Player history"
+	}
+	"No transfers"
+	{
+		"en"		"No transfers yet"
+	}
+	"Transfer joined"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} {2} joined"
+	}
+	"Transfer left"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} {2} left"
+	}
+	"Cvar locked"
+	{
+		// 1: cvar name, 2: the value it keeps
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} is locked to \"{2}\" until the plugin is reloaded or the server restarts"
+	}
+}

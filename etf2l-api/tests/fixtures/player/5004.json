@@ -1,0 +1,22 @@
+{
+  "player": {
+    "bans": [
+      {"end": 2141679600, "expired": true, "reason": "Lifted early", "start": 1700000000}
+    ],
+    "classes": [],
+    "country": "International",
+    "id": 5004,
+    "name": "zed",
+    "registered": 1600000000,
+    "steam": {
+      "avatar": "https://avatars.example.org/zed_full.jpg",
+      "id": "STEAM_1:0:2",
+      "id3": "[U:1:4]",
+      "id64": "76561197960265732"
+    },
+    "teams": [],
+    "title": "Player",
+    "urls": {"self": "http://api.etf2l.org/player/5004"}
+  },
+  "status": {"code": 200, "message": "OK"}
+}

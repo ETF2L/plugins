@@ -1,0 +1,354 @@
+"Phrases"
+{
+	"ETF2L maps: Group 6v6"
+	{
+		"en"		"6v6"
+	}
+	"ETF2L maps: Group 9v9"
+	{
+		"en"		"9v9"
+	}
+	"ETF2L maps: Group other"
+	{
+		"en"		"Other modes"
+		"de"		"Andere Modi"
+	}
+	"ETF2L maps: Groups title"
+	{
+		"en"		"ETF2L maps"
+		"de"		"ETF2L-Maps"
+	}
+	"ETF2L maps: Group item"
+	{
+		// 1: group name, 2: number of maps
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1} ({2} maps)"
+		"de"		"{1} ({2} Maps)"
+	}
+	"ETF2L maps: Maps title"
+	{
+		"#format"	"{1:s}"
+		"en"		"ETF2L maps: {1}"
+		"de"		"ETF2L-Maps: {1}"
+	}
+	"ETF2L maps: Maps title archived"
+	{
+		// 1: group name, 2: the archived season the maps are from
+		"#format"	"{1:s},{2:s}"
+		"en"		"ETF2L maps: {1}\nfrom the archived {2}"
+		"de"		"ETF2L-Maps: {1}\naus der archivierten {2}"
+	}
+	"ETF2L maps: Current map"
+	{
+		"en"		"(current map)"
+		"de"		"(aktuelle Map)"
+	}
+	"ETF2L maps: Not on server"
+	{
+		"en"		"(not on the server)"
+		"de"		"(nicht auf dem Server)"
+	}
+	"ETF2L maps: Menu entry"
+	{
+		"en"		"Maps"
+		"de"		"Maps"
+	}
+	"ETF2L maps: Loading"
+	{
+		"en"		"The maps are being loaded from ETF2L; the menu opens when they are there."
+		"de"		"Die Maps werden von ETF2L geladen; das Menü öffnet sich, sobald sie da sind."
+	}
+	"ETF2L maps: No pools"
+	{
+		"en"		"The maps could not be loaded from ETF2L. Try again later."
+		"de"		"Die Maps konnten nicht von ETF2L geladen werden. Versuche es später noch einmal."
+	}
+	"ETF2L maps: No maps"
+	{
+		"en"		"ETF2L lists no maps right now."
+		"de"		"ETF2L führt gerade keine Maps."
+	}
+	"ETF2L maps: No access"
+	{
+		"en"		"You may not change the map."
+		"de"		"Du darfst die Map nicht wechseln."
+	}
+	"ETF2L maps: Map missing"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is not on the server."
+		"de"		"{1} ist nicht auf dem Server."
+	}
+	"ETF2L maps: Map current"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is the current map."
+		"de"		"{1} ist die aktuelle Map."
+	}
+	"ETF2L maps: Changing map"
+	{
+		"#format"	"{1:s}"
+		"en"		"Changing the map to {1}."
+		"de"		"Wechsle die Map zu {1}."
+	}
+	"ETF2L maps: Console group"
+	{
+		// 1: group name, 2: number of maps
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1}, {2} maps:"
+		"de"		"{1}, {2} Maps:"
+	}
+	"ETF2L maps: Console competition"
+	{
+		"#format"	"{1:s}"
+		"en"		"from {1}"
+		"de"		"aus {1}"
+	}
+	"ETF2L maps: Console competition archived"
+	{
+		"#format"	"{1:s}"
+		"en"		"from the archived {1}"
+		"de"		"aus der archivierten {1}"
+	}
+	"ETF2L maps: Start download"
+	{
+		"en"		"(start download...)"
+		"de"		"(Download starten...)"
+	}
+	"ETF2L maps: Downloading percent"
+	{
+		"#format"	"{1:d}"
+		"en"		"(downloading {1}%%)"
+		"de"		"(wird geladen, {1}%%)"
+	}
+	"ETF2L maps: Queued"
+	{
+		"en"		"(queued for download)"
+		"de"		"(Download in der Warteschlange)"
+	}
+	"ETF2L maps: Download all"
+	{
+		"#format"	"{1:d}"
+		"en"		"Download all missing maps ({1})"
+		"de"		"Alle fehlenden Maps herunterladen ({1})"
+	}
+	"ETF2L maps: On server at"
+	{
+		"#format"	"{1:s}"
+		"en"		"On the server: {1}"
+		"de"		"Auf dem Server: {1}"
+	}
+	"ETF2L maps: On server packed"
+	{
+		"en"		"On the server in a workshop, VPK or custom/ file; it cannot be downloaded again."
+		"de"		"Auf dem Server in einer Workshop-, VPK- oder custom/-Datei; sie kann nicht neu heruntergeladen werden."
+	}
+	"ETF2L maps: Change to map"
+	{
+		"en"		"Change to this map"
+		"de"		"Zu dieser Map wechseln"
+	}
+	"ETF2L maps: Download again"
+	{
+		"en"		"Download again"
+		"de"		"Neu herunterladen"
+	}
+	"ETF2L maps: Progress title"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"Map download {1} of {2}"
+		"de"		"Map-Download {1} von {2}"
+	}
+	"ETF2L maps: Stage probe"
+	{
+		"en"		"Connecting..."
+		"de"		"Verbinde..."
+	}
+	"ETF2L maps: Stage whole"
+	{
+		// The server serves no ranges and sends the whole file at once.
+		"#format"	"{1:d}"
+		"en"		"In one piece: {1}%%"
+		"de"		"In einem Stück: {1}%%"
+	}
+	"ETF2L maps: Stage transfer"
+	{
+		"#format"	"{1:.1f},{2:.1f},{3:.1f}"
+		"en"		"{1} of {2} MB at {3} MB/s"
+		"de"		"{1} von {2} MB mit {3} MB/s"
+	}
+	"ETF2L maps: Stage decompress"
+	{
+		"en"		"Decompressing..."
+		"de"		"Entpacke..."
+	}
+	"ETF2L maps: Stage fastdl"
+	{
+		"en"		"Copying to the fast download..."
+		"de"		"Kopiere in den Fast-Download..."
+	}
+	"ETF2L maps: Cancel"
+	{
+		"en"		"Cancel the download"
+		"de"		"Download abbrechen"
+	}
+	"ETF2L maps: Cancel all"
+	{
+		"#format"	"{1:d}"
+		"en"		"Cancel all {1} downloads"
+		"de"		"Alle {1} Downloads abbrechen"
+	}
+	"ETF2L maps: Invalid map name"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is no map name that can be downloaded."
+		"de"		"{1} ist kein Map-Name, der heruntergeladen werden kann."
+	}
+	"ETF2L maps: Already on server"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is on the server already; download it again with --force."
+		"de"		"{1} ist schon auf dem Server; mit --force wird sie neu heruntergeladen."
+	}
+	"ETF2L maps: Downloads disabled"
+	{
+		"en"		"Map downloads are turned off."
+		"de"		"Map-Downloads sind abgeschaltet."
+	}
+	"ETF2L maps: No download access"
+	{
+		"en"		"You may not download maps."
+		"de"		"Du darfst keine Maps herunterladen."
+	}
+	"ETF2L maps: Already queued"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is being downloaded already."
+		"de"		"{1} wird schon heruntergeladen."
+	}
+	"ETF2L maps: Download queued"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is queued for download."
+		"de"		"{1} wird zum Download vorgemerkt."
+	}
+	"ETF2L maps: Missing, downloading"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is not on the server; it is downloaded first."
+		"de"		"{1} ist nicht auf dem Server; sie wird zuerst heruntergeladen."
+	}
+	"ETF2L maps: Nothing to cancel"
+	{
+		"en"		"No map download is running."
+		"de"		"Es läuft kein Map-Download."
+	}
+	"ETF2L maps: Fastdl finishing"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is installed already; its copy onto the local fast download finishes."
+		"de"		"{1} ist schon installiert; ihre Kopie auf den lokalen Fast-Download läuft zu Ende."
+	}
+	"ETF2L maps: Follow-up not found"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} was downloaded, but the server does not find it; the command is given once without holding it again."
+		"de"		"{1} wurde heruntergeladen, aber der Server findet sie nicht; der Befehl wird einmal gegeben, ohne ihn wieder anzuhalten."
+	}
+	"ETF2L maps: Follow-up attached"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is being downloaded already; the map changes to it once it is there."
+		"de"		"{1} wird schon heruntergeladen; die Map wechselt dorthin, sobald sie da ist."
+	}
+	"ETF2L maps: Downloads queued"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} maps are queued for download."
+		"de"		"{1} Maps werden zum Download vorgemerkt."
+	}
+	"ETF2L maps: All queued already"
+	{
+		"en"		"The missing maps are being downloaded already."
+		"de"		"Die fehlenden Maps werden schon heruntergeladen."
+	}
+	"ETF2L maps: Downloads cancelled"
+	{
+		"#format"	"{1:d}"
+		"en"		"Map downloads cancelled: {1}."
+		"de"		"Map-Downloads abgebrochen: {1}."
+	}
+	"ETF2L maps: Download done"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} has been downloaded."
+		"de"		"{1} wurde heruntergeladen."
+	}
+	"ETF2L maps: Download done fastdl"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} has been downloaded and put on the fast download."
+		"de"		"{1} wurde heruntergeladen und in den Fast-Download gelegt."
+	}
+	"ETF2L maps: Download done fastdl there"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} has been downloaded (the fast download has it already)."
+		"de"		"{1} wurde heruntergeladen (der Fast-Download hat sie schon)."
+	}
+	"ETF2L maps: Fastdl failed"
+	{
+		"#format"	"{1:s}"
+		"en"		"Putting {1} on the fast download failed; the error log tells why."
+		"de"		"{1} konnte nicht in den Fast-Download gelegt werden; das Fehlerlog sagt warum."
+	}
+	"ETF2L maps: Download already there"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is on the server already."
+		"de"		"{1} ist schon auf dem Server."
+	}
+	"ETF2L maps: Download not replaceable"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is on the server in a workshop, VPK or custom/ file, which is not replaced."
+		"de"		"{1} ist auf dem Server in einer Workshop-, VPK- oder custom/-Datei, die nicht ersetzt wird."
+	}
+	"ETF2L maps: Download is current map"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is the current map; its file is not replaced while it runs."
+		"de"		"{1} ist die aktuelle Map; ihre Datei wird nicht ersetzt, solange sie läuft."
+	}
+	"ETF2L maps: Download not found"
+	{
+		"#format"	"{1:s}"
+		"en"		"The download server has no {1}."
+		"de"		"Der Download-Server hat keine {1}."
+	}
+	"ETF2L maps: Download too large"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1} is larger than {2} MB and was not downloaded."
+		"de"		"{1} ist größer als {2} MB und wurde nicht heruntergeladen."
+	}
+	"ETF2L maps: Download not a map"
+	{
+		"#format"	"{1:s}"
+		"en"		"The download of {1} is no map file and was deleted."
+		"de"		"Der Download von {1} ist keine Map-Datei und wurde gelöscht."
+	}
+	"ETF2L maps: Download failed"
+	{
+		"#format"	"{1:s}"
+		"en"		"The download of {1} failed; the error log tells why."
+		"de"		"Der Download von {1} ist fehlgeschlagen; das Fehlerlog sagt warum."
+	}
+	"ETF2L maps: Cvar locked"
+	{
+		// 1: cvar name, 2: the value it keeps
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} is locked to \"{2}\" until the plugin is reloaded or the server restarts"
+		"de"		"{1} bleibt bis zum Neuladen des Plugins oder zum Neustart des Servers auf \"{2}\""
+	}
+}

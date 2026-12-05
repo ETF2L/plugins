@@ -1,0 +1,66 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Looks every day (and on manual runs) for newer releases of the dependencies
+# that .github/workflows/ci.yml pins: the extensions of DEPENDENCIES,
+# smrunner and its actions, the SourceMod build of SOURCEMOD_DROP and the Perl
+# modules of PERL_MODULES (.github/scripts/update-dependencies.py). When any
+# is newer, it opens the pull request of the branch dependency-updates, or
+# updates it with a fresh commit on the base branch.
+#
+# The pull request is pushed with the repository secret
+# DEPENDENCY_UPDATES_TOKEN, a token with contents, pull requests and
+# workflows write access to this repository: a pull request of the built-in
+# GITHUB_TOKEN would not start the CI workflow, and pushing a change of a
+# workflow file needs the workflows permission.
+
+name: Dependency updates
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-updates
+
+jobs:
+  update:
+    name: Update the pinned dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check the token
+        env:
+          TOKEN: ${{ secrets.DEPENDENCY_UPDATES_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::The repository secret DEPENDENCY_UPDATES_TOKEN is not set"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Look for newer releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/update-dependencies.py --summary "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.DEPENDENCY_UPDATES_TOKEN }}
+          branch: dependency-updates
+          delete-branch: true
+          commit-message: 'ci: update the pinned dependencies'
+          title: Update the pinned dependencies
+          body-path: ${{ runner.temp }}/summary.md

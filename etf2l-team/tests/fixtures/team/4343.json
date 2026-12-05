@@ -1,0 +1,51 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "team": {
+  "competitions": {
+   "1064": {
+    "category": "Highlander Cup",
+    "competition": "Highlander Preseason Cup",
+    "division": {
+     "name": "Division 2",
+     "skill_contrib": 20,
+     "tier": 2
+    },
+    "url": ""
+   }
+  },
+  "country": "Germany",
+  "homepage": "",
+  "id": 4343,
+  "irc": {
+   "channel": "",
+   "network": ""
+  },
+  "name": "Nine Lives",
+  "server": "",
+  "steam": {
+   "avatar": "",
+   "steam_group": null
+  },
+  "tag": "",
+  "urls": {},
+  "name_changes": [],
+  "players": [
+   {
+    "country": "Germany",
+    "id": 1011,
+    "name": "Nine",
+    "role": "Leader",
+    "steam": {
+     "avatar": "",
+     "id": "STEAM_1:1:5",
+     "id3": "[U:1:11]",
+     "id64": "76561197960265739"
+    },
+    "url": ""
+   }
+  ]
+ }
+}

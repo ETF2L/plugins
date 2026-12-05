@@ -1,0 +1,516 @@
+{
+ "current_page": 1,
+ "data": [
+  {
+   "id": 1,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5001,
+    "name": "Full Tilt",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 2",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795550400,
+   "week": 1,
+   "urls": {},
+   "r1": 3,
+   "r2": 1
+  },
+  {
+   "id": 2,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5002,
+    "name": "Prem Guys",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Premiership",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795464000,
+   "week": 1,
+   "urls": {},
+   "r1": 2,
+   "r2": 0
+  },
+  {
+   "id": 3,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5003,
+    "name": "Cuppers",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "Fun Cup",
+    "id": 1053,
+    "name": "Autumn Fun Cup",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 2",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795377600,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 1
+  },
+  {
+   "id": 4,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5004,
+    "name": "Finalists",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "Special Season Finals",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 2",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795291200,
+   "week": 1,
+   "urls": {},
+   "r1": 2,
+   "r2": 0
+  },
+  {
+   "id": 10,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5010,
+    "name": "Filler 0",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795204800,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 11,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5011,
+    "name": "Filler 1",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795118400,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 12,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5012,
+    "name": "Filler 2",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1795032000,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 13,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5013,
+    "name": "Filler 3",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1794945600,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 14,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5014,
+    "name": "Filler 4",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1794859200,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 15,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5015,
+    "name": "Filler 5",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "6v6 Season",
+    "id": 1053,
+    "name": "6v6 Season 53 (Autumn 2026)",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1794772800,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  },
+  {
+   "id": 99,
+   "clan1": {
+    "country": "Germany",
+    "drop": false,
+    "id": 4242,
+    "name": "Test Team",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "clan2": {
+    "country": "Germany",
+    "drop": false,
+    "id": 5099,
+    "name": "Laddered",
+    "steam": {
+     "avatar": "",
+     "group": null
+    },
+    "url": ""
+   },
+   "competition": {
+    "category": "Ladder",
+    "id": 900,
+    "name": "Winter Ladder Köln Finals",
+    "type": "6v6",
+    "url": ""
+   },
+   "defaultwin": false,
+   "division": {
+    "id": 1,
+    "name": "Division 6B",
+    "skill_contrib": 20,
+    "tier": 2
+   },
+   "maps": [],
+   "round": "Week 1",
+   "time": 1794686400,
+   "week": 1,
+   "urls": {},
+   "r1": 1,
+   "r2": 0
+  }
+ ],
+ "from": 1,
+ "last_page": 1,
+ "per_page": 40,
+ "to": 11,
+ "total": 11
+}

@@ -1,0 +1,7 @@
+# Build output of Makefile.PL
+/Makefile
+/Makefile.old
+/MYMETA.*
+/blib/
+/pm_to_blib
+/Games-TF2-DemoAdditions-*

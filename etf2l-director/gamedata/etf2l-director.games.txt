@@ -1,0 +1,47 @@
+// Copyright 2026 ETF2L Contributors, davenonymous
+//
+// Gamedata for the etf2l-director plugin, Linux only: SetAbsOrigin, which moves
+// the camera rigs' entities without the teleport that turns off the clients'
+// interpolation of them, and the game's test which entities a round restart
+// keeps, detoured so that it keeps the rigs' entities. The symbols are looked
+// up in the server binary, which ships with them, under the same names in the
+// 32-bit and the 64-bit build. DHooks keeps the "Functions" of all gamedata
+// files in one table by name, so they carry an "etf2l-director::" prefix.
+"Games"
+{
+	"tf"
+	{
+		"Signatures"
+		{
+			"CBaseEntity::SetAbsOrigin"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBaseEntity12SetAbsOriginERK6Vector"
+				"linux64"	"@_ZN11CBaseEntity12SetAbsOriginERK6Vector"
+			}
+			"CTFGameRules::RoundCleanupShouldIgnore"
+			{
+				"library"	"server"
+				"linux"		"@_ZN12CTFGameRules24RoundCleanupShouldIgnoreEP11CBaseEntity"
+				"linux64"	"@_ZN12CTFGameRules24RoundCleanupShouldIgnoreEP11CBaseEntity"
+			}
+		}
+		"Functions"
+		{
+			"etf2l-director::CTFGameRules::RoundCleanupShouldIgnore"
+			{
+				"signature"	"CTFGameRules::RoundCleanupShouldIgnore"
+				"callconv"	"thiscall"
+				"return"	"bool"
+				"this"		"address"
+				"arguments"
+				{
+					"entity"
+					{
+						"type"	"cbaseentity"
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,320 @@
+"Phrases"
+{
+	"Paused"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} paused the game."
+	}
+	"Unpausing"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is unpausing the game."
+	}
+	"Countdown"
+	{
+		"#format"	"{1:d}"
+		"en"		"Unpausing in {1}..."
+	}
+	"Unpaused"
+	{
+		"en"		"Game unpaused."
+	}
+	"Cancelled"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} cancelled the unpause. The game stays paused."
+	}
+	"Paused automatically"
+	{
+		"#format"	"{1:s}"
+		"en"		"Game paused automatically: {1} is missing a player."
+	}
+	"Auto cooldown"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"No automatic pause for {1}: cooldown, {2} left."
+	}
+	"Paused by agreement"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} agreed to a pause for {2}. Game paused."
+	}
+	"Manual pauses left"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1} has {2} more pause(s) on this map."
+	}
+	"Automatic pauses left"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1} has {2} more automatic pause(s) on this map."
+	}
+	"Pause ends"
+	{
+		"#format"	"{1:s}"
+		"en"		"This pause ends after {1} at the latest."
+	}
+	"Time is up"
+	{
+		"en"		"The time of this pause is up."
+	}
+	"Time is up no cancel"
+	{
+		"en"		"The time of this pause is up, the unpause cannot be cancelled."
+	}
+	"Not in match"
+	{
+		"en"		"Only the players of the two teams and admins pause and unpause this match."
+	}
+	"Not pausable"
+	{
+		"en"		"Pausing is turned off on this server (sv_pausable 0)."
+	}
+	"No pauses left"
+	{
+		"en"		"Your team has no pause left on this map."
+	}
+	"Reset referees only"
+	{
+		"en"		"Only the console and admins on neither team give the teams their pauses back."
+	}
+	"Budgets reset"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} gave both teams all their pauses back."
+	}
+	"Agree ask"
+	{
+		"#format"	"{1:s},{2:s},{3:d},{4:d}"
+		"en"		"{1} has no pause left and asks {2} for one: {3} of their players must say !agree within {4} seconds."
+	}
+	"Agree declined"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} did not agree to a pause for {2}."
+	}
+	"Agree running"
+	{
+		"en"		"A pause is being voted on already."
+	}
+	"Agree wait"
+	{
+		"#format"	"{1:d}"
+		"en"		"Your team has no pause left and can ask the other team again in {1} seconds."
+	}
+	"Agree nobody"
+	{
+		"en"		"Your team has no pause left and there is nobody on the other team to ask."
+	}
+	"Agree count"
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"{1} agrees to the pause ({2} of {3})."
+	}
+	"Agree nothing"
+	{
+		"en"		"There is no pause for you to agree to."
+	}
+	"Ready ask"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is ready to unpause. Everyone else: say !ready when you are."
+	}
+	"Ready count"
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"{1} is ready ({2} of {3})."
+	}
+	"Ready all"
+	{
+		"en"		"Everyone is ready."
+	}
+	"Ready nothing"
+	{
+		"en"		"There is nothing to be ready for."
+	}
+	"Ready withdrawn"
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"{1} is no longer ready ({2} of {3})."
+	}
+	"Budget empty"
+	{
+		"en"		"no pause left"
+	}
+	"Budget manual"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} manual"
+	}
+	"Budget auto"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} auto"
+	}
+	"Budget pauses"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} pause(s)"
+	}
+	"Budget left"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} left"
+	}
+	"Budget none yet"
+	{
+		"en"		"no pause yet"
+	}
+	"Budget taken once"
+	{
+		"#format"	"{1:d},{2:s}"
+		"en"		"paused once ({2})"
+	}
+	"Budget taken"
+	{
+		"#format"	"{1:d},{2:s}"
+		"en"		"paused {1} times ({2})"
+	}
+	"Panel in game only"
+	{
+		"en"		"The pause panel is shown to players in the game only."
+	}
+	"Entry"
+	{
+		"en"		"Pause"
+	}
+	"Entry paused"
+	{
+		"#format"	"{1:s}"
+		"en"		"Pause (paused {1})"
+	}
+	"Entry unpausing"
+	{
+		"en"		"Pause (unpausing)"
+	}
+	"Entry asks"
+	{
+		"#format"	"{1:s}"
+		"en"		"Pause ({1} asks)"
+	}
+	"Panel title"
+	{
+		"en"		"Pause"
+	}
+	"Panel title request"
+	{
+		"en"		"Pause Request"
+	}
+	"Panel title countdown"
+	{
+		"#format"	"{1:d}"
+		"en"		"Unpausing in {1}..."
+	}
+	"Panel title paused"
+	{
+		"#format"	"{1:s}"
+		"en"		"Paused for {1}"
+	}
+	"Panel title manual"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Paused for {1} - {2}, manual"
+	}
+	"Panel title automatic"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Paused for {1} - {2}, automatic"
+	}
+	"Panel title agreed"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Paused for {1} - agreed for {2}"
+	}
+	"Panel title referee"
+	{
+		"#format"	"{1:s}"
+		"en"		"Paused for {1} - referee"
+	}
+	"Panel time left"
+	{
+		"#format"	"{1:s}"
+		"en"		"Time left: {1}"
+	}
+	"Panel ready"
+	{
+		"#format"	"{1:d},{2:s},{3:d},{4:s},{5:d},{6:d}"
+		"en"		"Ready: {1} {2}, {3} {4} ({5} of {6})"
+	}
+	"Panel waiting for"
+	{
+		"#format"	"{1:s}"
+		"en"		"Waiting for: {1}"
+	}
+	"Panel request asked"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} asks for a pause!"
+	}
+	"Panel request asking"
+	{
+		"#format"	"{1:s}"
+		"en"		"Asked for a pause, waiting for {1}."
+	}
+	"Panel request others"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} asks {2} for a pause."
+	}
+	"Panel request needed"
+	{
+		"#format"	"{1:d},{2:s},{3:s}"
+		"en"		"At least {1} more {2} player(s) need to accept ({3})."
+	}
+	"Panel pause"
+	{
+		"en"		"Pause now"
+	}
+	"Panel ask"
+	{
+		"#format"	"{1:s}"
+		"en"		"Ask {1} for a pause"
+	}
+	"Panel ask later"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Ask {1} again in {2}"
+	}
+	"Panel no pause left"
+	{
+		"en"		"No pause left"
+	}
+	"Panel accept"
+	{
+		"en"		"Accept"
+	}
+	"Panel ready item"
+	{
+		"en"		"Ready to continue"
+	}
+	"Panel unpause"
+	{
+		"en"		"Unpause"
+	}
+	"Panel cancel"
+	{
+		"en"		"Cancel unpause"
+	}
+	"Panel reset"
+	{
+		"en"		"Reset budgets"
+	}
+	"Panel reset confirm"
+	{
+		"en"		"Really reset? (7 again)"
+	}
+	"Panel opt out"
+	{
+		"en"		"Automatic pause if I disconnect"
+	}
+}

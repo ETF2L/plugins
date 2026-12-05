@@ -1,0 +1,41 @@
+{
+  "matches": {
+    "current_page": 1,
+    "data": [
+      {
+        "clan1": {"country": "Germany", "drop": false, "id": 4242, "name": "Eight Bit Heroes", "steam": {"avatar": "https://avatars.example.org/8bh.png", "group": null}, "url": "http://api.etf2l.org/team/4242"},
+        "clan2": {"country": "France", "drop": false, "id": 4444, "name": "Pixel Pirates", "steam": {"avatar": "https://avatars.example.org/pp.png", "group": null}, "url": "http://api.etf2l.org/team/4444"},
+        "competition": {"category": "6v6 Season", "id": 1053, "name": "6v6 Season 53", "type": "6v6", "url": "http://api.etf2l.org/competition/1053"},
+        "defaultwin": false,
+        "division": {"id": 3001, "name": "Division 1", "tier": 1},
+        "id": 9001,
+        "maps": ["cp_process_f12"],
+        "result": {"r1": 4, "r2": 1},
+        "round": "Week 5",
+        "time": 1794773700,
+        "week": 5,
+        "skill_contrib": 20
+      },
+      {
+        "clan1": {"country": "Spain", "drop": false, "id": 4646, "name": "Retro Rockets", "steam": {"avatar": "https://avatars.example.org/rr.png", "group": null}, "url": "http://api.etf2l.org/team/4646"},
+        "clan2": {"country": "Germany", "drop": false, "id": 4242, "name": "Eight Bit Heroes", "steam": {"avatar": "https://avatars.example.org/8bh.png", "group": null}, "url": "http://api.etf2l.org/team/4242"},
+        "competition": {"category": "6v6 Season", "id": 1053, "name": "6v6 Season 53", "type": "6v6", "url": "http://api.etf2l.org/competition/1053"},
+        "defaultwin": null,
+        "division": {"id": 3001, "name": "Division 1", "tier": 1},
+        "id": 9006,
+        "maps": ["cp_sunshine"],
+        "result": {"r1": null, "r2": null},
+        "round": "Week 7",
+        "time": 1796000000,
+        "week": 7,
+        "skill_contrib": 20
+      }
+    ],
+    "from": 1,
+    "last_page": 1,
+    "per_page": 20,
+    "to": 2,
+    "total": 2
+  },
+  "status": {"code": 200, "message": "OK"}
+}

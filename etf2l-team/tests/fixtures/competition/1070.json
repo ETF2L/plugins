@@ -1,0 +1,14 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "competition": {
+  "category": "2v2 Cup",
+  "description": "",
+  "id": 1070,
+  "name": "2v2 Ultiduo Cup",
+  "archived": false,
+  "type": "2v2"
+ }
+}

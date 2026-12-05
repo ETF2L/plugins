@@ -1,0 +1,17 @@
+{
+ "player": {
+  "name": "ghost",
+  "title": "Player",
+  "teams": [],
+  "steam": {
+   "id64": "76561197960265800",
+   "id": "STEAM_1:0:36",
+   "id3": "[U:1:72]",
+   "avatar": "https://avatars.steamstatic.com/0000000000000000000000000000000000000000_full.jpg"
+  }
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

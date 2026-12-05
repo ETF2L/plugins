@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "by": {"country": "Germany", "id": 5001, "name": "kaiser", "steam": {"avatar": "https://avatars.example.org/kaiser_full.jpg", "id": "STEAM_1:1:0", "id3": "[U:1:1]", "id64": "76561197960265729"}, "url": "http://api.etf2l.org/player/5001"},
+      "team": {"id": 4242, "name": "Eight Bit Heroes", "steam": {"avatar": "https://avatars.example.org/8bh.png", "group": null}, "type": "6v6", "url": "http://api.etf2l.org/team/4242"},
+      "time": 1700000000,
+      "type": "joined"
+    }
+  ],
+  "meta": {"current_page": 1, "from": 1, "last_page": 1, "per_page": 20, "to": 1, "total": 1}
+}

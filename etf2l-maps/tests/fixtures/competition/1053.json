@@ -1,0 +1,14 @@
+{
+ "status": {
+  "code": 200,
+  "message": "OK"
+ },
+ "competition": {
+  "category": "6v6 Season",
+  "description": "",
+  "id": 1053,
+  "name": "6v6 Season 53 (Autumn 2026)",
+  "archived": false,
+  "type": "6v6"
+ }
+}

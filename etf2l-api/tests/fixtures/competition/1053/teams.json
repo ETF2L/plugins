@@ -1,0 +1,15 @@
+{
+  "status": {"code": 200, "message": "OK"},
+  "teams": {
+    "current_page": 1,
+    "data": [
+      {"id": 4242, "country": "Germany", "name": "Eight Bit Heroes", "dropped": 0, "steam": {"avatar": "https://avatars.example.org/8bh.png", "steam_group": "https://steamcommunity.com/groups/8bh"}, "url": "http://api.etf2l.org/team/4242"},
+      {"id": 4444, "country": "France", "name": "Pixel Pirates", "dropped": 1, "steam": {"avatar": "https://avatars.example.org/pp.png", "steam_group": null}, "url": "http://api.etf2l.org/team/4444"}
+    ],
+    "from": 1,
+    "last_page": 1,
+    "per_page": 20,
+    "to": 2,
+    "total": 2
+  }
+}

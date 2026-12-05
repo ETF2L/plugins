@@ -1,0 +1,14 @@
+{
+  "recruitment": {
+    "current_page": 1,
+    "data": [
+      {"classes": ["Medic"], "comments": {"count": 0, "last": null}, "id": 6002, "name": "Eight Bit Heroes", "skill": "High", "steam": {"avatar": "https://avatars.example.org/kaiser_full.jpg", "id": "STEAM_1:1:0", "id3": "[U:1:1]", "id64": "76561197960265729"}, "type": "6v6", "urls": {"team": "http://api.etf2l.org/team/4242", "recruitment": "https://etf2l.org/recruitment/6002"}}
+    ],
+    "from": 1,
+    "last_page": 1,
+    "per_page": 20,
+    "to": 1,
+    "total": 1
+  },
+  "status": {"code": 200, "message": "OK"}
+}

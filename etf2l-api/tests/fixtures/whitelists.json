@@ -1,0 +1,7 @@
+{
+  "status": {"code": 200, "message": "OK"},
+  "whitelists": {
+    "ETF2L Season 22": {"filename": "etf2l_whitelist_6v6", "last_change": 1446076800, "url": "https://etf2l.org/configs/etf2l_whitelist_6v6.txt"},
+    "ETF2L HL Season 9": {"filename": "etf2l_whitelist_9v9", "last_change": 1446076900, "url": "https://etf2l.org/configs/etf2l_whitelist_9v9.txt"}
+  }
+}

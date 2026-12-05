@@ -1,0 +1,46 @@
+"Phrases"
+{
+	"Pending"
+	{
+		"en"		"pending"
+	}
+	"Unknown"
+	{
+		"en"		"unknown"
+	}
+	"Unregistered"
+	{
+		"en"		"unregistered"
+	}
+	"No team"
+	{
+		"en"		"no team"
+	}
+	"Inactive"
+	{
+		"en"		"inactive"
+	}
+	"Disabled"
+	{
+		"en"		"ETF2L division lookups are disabled."
+	}
+	"No profile"
+	{
+		"#format"	"{1:s}"
+		"en"		"ETF2L knows no account for {1}."
+	}
+	"Profile pending"
+	{
+		"#format"	"{1:s}"
+		"en"		"The ETF2L lookup of {1} is still running."
+	}
+	"Profile unknown"
+	{
+		"#format"	"{1:s}"
+		"en"		"The ETF2L data of {1} could not be fetched."
+	}
+	"Profile title"
+	{
+		"en"		"ETF2L profile"
+	}
+}

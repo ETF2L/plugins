@@ -1,0 +1,29 @@
+{
+  "results": {
+    "current_page": 2,
+    "data": [
+      {
+        "clan1": {"country": "Germany", "drop": false, "id": 4242, "name": "Eight Bit Heroes", "steam": {"avatar": "https://avatars.example.org/8bh.png", "group": null}, "url": "http://api.etf2l.org/team/4242"},
+        "clan2": {"country": "France", "drop": false, "id": 4444, "name": "Pixel Pirates", "steam": {"avatar": "https://avatars.example.org/pp.png", "group": null}, "url": "http://api.etf2l.org/team/4444"},
+        "competition": {"category": "6v6 Season", "id": 1053, "name": "6v6 Season 53", "type": "6v6", "url": "http://api.etf2l.org/competition/1053"},
+        "submitted": null,
+        "defaultwin": null,
+        "division": {"id": 3001, "name": "Division 1", "skill_contrib": 20, "tier": 1},
+        "id": 9005,
+        "maps": ["cp_granary_pro_rc17a3"],
+        "r1": null,
+        "r2": null,
+        "round": "Week 5",
+        "time": 1794773700,
+        "week": 5,
+        "urls": {"self": "https://etf2l.org/matches/9005", "api": "http://api.etf2l.org/matches/9005"}
+      }
+    ],
+    "from": 4,
+    "last_page": 5,
+    "per_page": 3,
+    "to": 4,
+    "total": 13
+  },
+  "status": {"code": 200, "message": "OK"}
+}

@@ -1,0 +1,25 @@
+{
+  "current_page": 1,
+  "data": [
+    {
+      "clan1": {"country": "France", "drop": false, "id": 4444, "name": "Pixel Pirates", "steam": {"avatar": "https://avatars.example.org/pp.png", "group": null}, "url": "http://api.etf2l.org/team/4444", "was_in_team": false},
+      "clan2": {"country": "Germany", "drop": false, "id": 4545, "name": "Merc Masters", "steam": {"avatar": "https://avatars.example.org/mm.png", "group": null}, "url": "http://api.etf2l.org/team/4545", "was_in_team": true},
+      "competition": {"category": "6v6 Season", "id": 1053, "name": "6v6 Season 53", "type": "6v6", "url": "http://api.etf2l.org/competition/1053"},
+      "defaultwin": false,
+      "division": {"id": 3001, "name": "Division 1", "skill_contrib": 20, "tier": 1},
+      "result": 9003,
+      "maps": ["cp_snakewater_final1"],
+      "merced": true,
+      "r1": 1,
+      "r2": 4,
+      "round": "Week 2",
+      "time": 1792000000,
+      "week": 2
+    }
+  ],
+  "from": 1,
+  "last_page": 1,
+  "per_page": 20,
+  "to": 1,
+  "total": 1
+}

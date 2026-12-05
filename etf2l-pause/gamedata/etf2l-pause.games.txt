@@ -1,0 +1,125 @@
+// Copyright 2026 ETF2L Contributors, davenonymous
+//
+// Gamedata for the etf2l-pause plugin, Linux only. From the server binary:
+// the function the engine hands a client's user commands to and the one that
+// simulates a player, both detoured to skip them while the game is paused,
+// and the game's chat rate limit, detoured to answer in real time then. From
+// the engine binary: whether the game is paused, pausing and unpausing it,
+// sending snapshots in a paused frame and a client's slot, all four called,
+// and whether a client is sent anything in a frame, detoured to send a
+// joining player's first snapshot to that player only. The symbols are
+// looked up in the binaries, which ship with them, under the same names in
+// the 32-bit and the 64-bit build. DHooks keeps the "Functions" of all
+// gamedata files in one table by name, so they carry an "etf2l-pause::"
+// prefix to stay clear of other plugins.
+"Games"
+{
+	"tf"
+	{
+		"Signatures"
+		{
+			"CBasePlayer::ProcessUsercmds"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBasePlayer15ProcessUsercmdsEP8CUserCmdiiib"
+				"linux64"	"@_ZN11CBasePlayer15ProcessUsercmdsEP8CUserCmdiiib"
+			}
+			"CBasePlayer::PhysicsSimulate"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBasePlayer15PhysicsSimulateEv"
+				"linux64"	"@_ZN11CBasePlayer15PhysicsSimulateEv"
+			}
+			"CBasePlayer::CanPlayerTalk"
+			{
+				"library"	"server"
+				"linux"		"@_ZN11CBasePlayer13CanPlayerTalkEv"
+				"linux64"	"@_ZN11CBasePlayer13CanPlayerTalkEv"
+			}
+			"CVEngineServer::IsPaused"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN14CVEngineServer8IsPausedEv"
+				"linux64"	"@_ZN14CVEngineServer8IsPausedEv"
+			}
+			"CVEngineServer::SetPausedForced"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN14CVEngineServer15SetPausedForcedEbf"
+				"linux64"	"@_ZN14CVEngineServer15SetPausedForcedEbf"
+			}
+			"CGameClient::ShouldSendMessages"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN11CGameClient18ShouldSendMessagesEv"
+				"linux64"	"@_ZN11CGameClient18ShouldSendMessagesEv"
+			}
+			"CBaseClient::GetPlayerSlot"
+			{
+				"library"	"engine"
+				"linux"		"@_ZNK11CBaseClient13GetPlayerSlotEv"
+				"linux64"	"@_ZNK11CBaseClient13GetPlayerSlotEv"
+			}
+			"SV_ForceSend"
+			{
+				"library"	"engine"
+				"linux"		"@_Z12SV_ForceSendv"
+				"linux64"	"@_Z12SV_ForceSendv"
+			}
+		}
+		"Functions"
+		{
+			"etf2l-pause::CGameClient::ShouldSendMessages"
+			{
+				"signature"	"CGameClient::ShouldSendMessages"
+				"callconv"	"thiscall"
+				"return"	"bool"
+				"this"		"address"
+			}
+			"etf2l-pause::CBasePlayer::CanPlayerTalk"
+			{
+				"signature"	"CBasePlayer::CanPlayerTalk"
+				"callconv"	"thiscall"
+				"return"	"bool"
+				"this"		"entity"
+			}
+			"etf2l-pause::CBasePlayer::PhysicsSimulate"
+			{
+				"signature"	"CBasePlayer::PhysicsSimulate"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+			}
+			"etf2l-pause::CBasePlayer::ProcessUsercmds"
+			{
+				"signature"	"CBasePlayer::ProcessUsercmds"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"entity"
+				"arguments"
+				{
+					"cmds"
+					{
+						"type"	"objectptr"
+					}
+					"numcmds"
+					{
+						"type"	"int"
+					}
+					"totalcmds"
+					{
+						"type"	"int"
+					}
+					"dropped_packets"
+					{
+						"type"	"int"
+					}
+					"paused"
+					{
+						"type"	"bool"
+					}
+				}
+			}
+		}
+	}
+}

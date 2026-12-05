@@ -1,0 +1,190 @@
+#!/usr/bin/env perl
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# tf2-demo-additions <command> [options] <demo>: prints what one of the
+# etf2l-demo-additions plugins wrote into a SourceTV demo, as JSON. See the
+# POD at the end.
+
+use v5.36;
+
+use Feature::Compat::Try;
+use Games::TF2::DemoAdditions;
+use Getopt::Pad;
+use JSON::MaybeXS ();
+use Readonly;
+
+Readonly my $FAILURE => 1;
+
+Readonly my %METHOD_OF => (
+	'inputs'       => 'inputs',
+	'networking'   => 'networking',
+	'client-cvars' => 'client_cvars',
+	'hitscan'      => 'hitscan',
+	'server-info'  => 'server_info',
+);
+
+Readonly my %COMPACT => (compact => {help => 'Print the JSON on one line instead of pretty-printed'});
+Readonly my %FILTERS => (
+	'player' => {
+		type     => 'string',
+		multiple => 1,
+		help     => 'Only the records of this player: a user id or a SteamID ([U:1:42], STEAM_0:0:21, 76561197960265770); repeat for more',
+	},
+	'from' => {type => 'string', help => 'Only the records from this demo tick (4711) or time (90s, 1m30s, 1:30) on, inclusive'},
+	'to'   => {type => 'string', help => 'Only the records up to this demo tick or time, inclusive'},
+);
+Readonly my @DEMO_ARG => ({short => 'demo', type => 'file', required => 1, help => 'The SourceTV demo'});
+
+my $options = GetOptions(
+	description => 'Prints what the etf2l-demo-additions plugins wrote into a SourceTV demo, as JSON.',
+	examples    => [
+		{text => 'The players\' inputs',                          args => 'inputs match.dem'},
+		{text => 'Every user command with its angles, one line', args => 'inputs --include-angles --compact match.dem'},
+		{text => 'One player\'s hits from 1:30 to 2:00',          args => 'hitscan --player [U:1:42] --from 1:30 --to 2:00 match.dem'},
+	],
+	commands => {
+		'inputs' => {
+			description => 'The players\' user commands, console commands and command timing (etf2l-demo-additions-inputs)',
+			options     => {%COMPACT, %FILTERS, 'include-angles' => {help => 'Keep every user command with its angles, if the demo has them'}},
+			args        => [@DEMO_ARG],
+		},
+		'networking' => {
+			description => 'The players\' network samples (etf2l-demo-additions-networking)',
+			options     => {%COMPACT, %FILTERS},
+			args        => [@DEMO_ARG],
+		},
+		'client-cvars' => {
+			description => 'The clients\' answers to cvar queries (etf2l-demo-additions-client-cvars)',
+			options     => {%COMPACT, %FILTERS},
+			args        => [@DEMO_ARG],
+		},
+		'hitscan' => {
+			description => 'Every hitscan shot and every hit on a player (etf2l-demo-additions-hitscan); --player keeps a hit of its shooter or its victim',
+			options     => {%COMPACT, %FILTERS},
+			args        => [@DEMO_ARG],
+		},
+		'server-info' => {
+			description => 'The server\'s map, versions, cvars, plugins and extensions, and their changes (etf2l-demo-additions-server-info)',
+			options     => {%COMPACT},
+			args        => [@DEMO_ARG],
+		},
+	},
+);
+
+my $command = $options->command;
+my $chosen  = $options->subcommand;
+my %filters = $command eq 'server-info' ? () : (players => $chosen->player // [], from => $chosen->from, to => $chosen->to);
+my %angles  = $command eq 'inputs'      ? (include_angles => $chosen->includeAngles) : ();
+try {
+	my $reader = Games::TF2::DemoAdditions->new(file => $chosen->demo, %filters, %angles);
+	my $method = $METHOD_OF{$command};
+	my $json   = JSON::MaybeXS->new(convert_blessed => 1, canonical => 1, utf8 => 1, pretty => !$chosen->compact);
+	my $text   = $json->encode($reader->$method);
+	print $text =~ /\n\z/ ? $text : "$text\n";
+}
+catch ($error) {
+	$error =~ s/ at \S+ line \d+\.?\n?\z//;
+	say STDERR "tf2-demo-additions: $error";
+	exit $FAILURE;
+}
+
+__END__
+
+=head1 NAME
+
+tf2-demo-additions - Print what the etf2l-demo-additions plugins wrote into a SourceTV demo
+
+=head1 SYNOPSIS
+
+	tf2-demo-additions inputs match.dem
+	tf2-demo-additions inputs --include-angles --compact match.dem
+	tf2-demo-additions networking --player 12 match.dem
+	tf2-demo-additions client-cvars --player STEAM_0:0:21 match.dem
+	tf2-demo-additions hitscan --player [U:1:42] --from 1:30 --to 2:00 match.dem
+	tf2-demo-additions server-info match.dem
+	tf2-demo-additions --help
+
+=head1 DESCRIPTION
+
+Reads a SourceTV demo with L<Games::TF2::DemoAdditions> and prints what one
+of the five etf2l-demo-additions plugins wrote into it as one JSON document,
+pretty-printed with the keys sorted. Every document has C<demo> (C<map>,
+C<server>, its length in C<ticks> and C<seconds>, C<tick_interval>), the
+plugin's records and C<unknown_records>: by table, the records that could
+not be read, such as those of a newer format version.
+
+Every record has its C<tick> (the demo tick), its C<time> in seconds from
+the demo's start and its C<player> (C<user>, C<name>, C<steamid> and C<bot>,
+as the demo's C<userinfo> table had them when the record was written; all
+but C<user> null for a user id without an entry).
+
+=head1 COMMANDS
+
+=over
+
+=item inputs
+
+C<inputs>, C<left>, C<commands> and C<timing> of etf2l-demo-additions-inputs.
+A demo recorded with C<sm_etf2l_demoadd_inputs_angles 1> has a record of
+every user command with its angles; C<--include-angles> prints them all,
+without it only those that changed buttons, weapon, impulse or movement are
+printed, without the angles.
+
+=item networking
+
+C<samples> of etf2l-demo-additions-networking.
+
+=item client-cvars
+
+C<cvars> of etf2l-demo-additions-client-cvars.
+
+=item hitscan
+
+C<shots> and C<hits> of etf2l-demo-additions-hitscan; a bullet's hit has
+C<shot>, the index of its shot in C<shots>, null when that shot is not
+printed.
+
+=item server-info
+
+C<info>, C<cvars>, C<plugins>, C<extensions> and C<changes> of
+etf2l-demo-additions-server-info. Takes no filter.
+
+=back
+
+=head1 OPTIONS
+
+=over
+
+=item --compact
+
+One line instead of pretty-printed JSON.
+
+=item --player I<player>
+
+Only the records of this player, repeatable: a user id, or a SteamID as
+C<[U:1:42]>, C<STEAM_0:0:21> or C<76561197960265770>. A record without a
+player entry matches only by user id. A hit is printed for its shooter or
+its victim.
+
+=item --from I<point>, --to I<point>
+
+Only the records from or up to this point, inclusive: a demo tick (C<4711>)
+or a time from the demo's start (C<90s>, C<90.5s>, C<1m30s>, C<1h2m>,
+C<1:30>, C<1:02:30>), rounded down to its tick.
+
+=item --include-angles
+
+C<inputs> only, see above.
+
+=back
+
+=head1 EXIT STATUS
+
+0 on success, 1 for a demo that cannot be read or a player or point that is
+none of the forms above, 2 for a wrong command line.
+
+=head1 SEE ALSO
+
+L<Games::TF2::DemoAdditions>
+
+=cut

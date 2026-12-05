@@ -1,0 +1,25 @@
+{
+ "competition": {
+  "category": "6v6 Season",
+  "description": "Test fixture, not from ETF2L",
+  "id": 1062,
+  "name": "6v6 Season 53 (Autumn 2026): Premiership",
+  "pool": [
+   "cp_process_f12",
+   "cp_sunshine",
+   "koth_product_final",
+   "cp_reckoner_rc6"
+  ],
+  "archived": false,
+  "type": "6v6",
+  "teams": {
+   "max": 8,
+   "signedup": 8
+  },
+  "urls": {}
+ },
+ "status": {
+  "code": 200,
+  "message": "OK"
+ }
+}

@@ -1,0 +1,361 @@
+"Phrases"
+{
+	"Recording started"
+	{
+		"#format"	"{1:s}"
+		"en"		"Recording started at {1}"
+	}
+	"Recording stopped"
+	{
+		"#format"	"{1:s},{2:d},{3:s}"
+		"en"		"Recording stopped: {1} ({2} rounds, {3})"
+	}
+	"Foreign recording stopped"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Recording stopped: {1} ({2})"
+	}
+	"Recording discarded"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"The match was reset, discarded {1} (under {2} seconds)"
+	}
+	"Recording failed"
+	{
+		"en"		"Unable to start recording, see console for details"
+	}
+	"SourceTV inactive"
+	{
+		"en"		"SourceTV is not active, nothing is recorded"
+	}
+	"Match being recorded"
+	{
+		"en"		"A match is being recorded, the recording stops with the match"
+	}
+	"Use record stop"
+	{
+		"en"		"A manual recording is running, stop it with sm_etf2l_sourcetv stop"
+	}
+	"Already recording"
+	{
+		"#format"	"{1:s}"
+		"en"		"Already recording {1}"
+	}
+	"Not recording"
+	{
+		"en"		"Nothing is being recorded"
+	}
+	"No access start"
+	{
+		"en"		"You need to be admin to start recording demos manually"
+	}
+	"No access stop"
+	{
+		"en"		"You need to be admin to stop recording demos"
+	}
+	"No access list"
+	{
+		"en"		"You need to be admin to list demos"
+	}
+	"No access upload"
+	{
+		"en"		"You need to be admin to upload demos"
+	}
+	"No access set uploaded"
+	{
+		"en"		"You need to be admin to set demos as uploaded"
+	}
+	"No access set not uploaded"
+	{
+		"en"		"You need to be admin to set demos as not uploaded"
+	}
+	"Kind match"
+	{
+		"en"		"match"
+	}
+	"Kind manual"
+	{
+		"en"		"manual"
+	}
+	"Status recording"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Recording {1} demo {2}"
+	}
+	"Status details"
+	{
+		"#format"	"{1:s},{2:s},{3:s},{4:d}"
+		"en"		"{1}, started {2} ({3} ago), {4} rounds"
+	}
+	"Status stopping"
+	{
+		"en"		"The match is over, the recording stops in a moment"
+	}
+	"Status idle"
+	{
+		"en"		"Not recording"
+	}
+	"Status idle foreign"
+	{
+		"#format"	"{1:s}"
+		"en"		"Not recording (foreign recording: {1})"
+	}
+	"Status last uploaded"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Last demo: {1}, uploaded to {2}"
+	}
+	"Status last uploaded without url"
+	{
+		"#format"	"{1:s}"
+		"en"		"Last demo: {1}, uploaded"
+	}
+	"Status last not uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"Last demo: {1}, not uploaded"
+	}
+	"State uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"[uploaded {1}]"
+	}
+	"State uploaded without url"
+	{
+		"en"		"[uploaded]"
+	}
+	"State recording"
+	{
+		"en"		"[recording]"
+	}
+	"State uploading"
+	{
+		"en"		"[uploading]"
+	}
+	"Tag uploaded"
+	{
+		"en"		"[up]"
+	}
+	"Tag compressed"
+	{
+		"#format"	"{1:s}"
+		"en"		"[{1}]"
+	}
+	"Tag recording"
+	{
+		"en"		"[rec]"
+	}
+	"Tag uploading"
+	{
+		"en"		"[busy]"
+	}
+	"List empty"
+	{
+		"en"		"No demos found"
+	}
+	"Upload menu empty"
+	{
+		"en"		"No demos left to upload"
+	}
+	"Menu list title"
+	{
+		"en"		"Demos"
+	}
+	"Menu upload title"
+	{
+		"en"		"Upload a demo to demos.tf"
+	}
+	"Menu demo upload"
+	{
+		"en"		"Upload"
+	}
+	"Menu demo set uploaded"
+	{
+		"en"		"Set as uploaded"
+	}
+	"Menu demo set not uploaded"
+	{
+		"en"		"Set as not uploaded"
+	}
+	"Uploading"
+	{
+		"#format"	"{1:s}"
+		"en"		"Uploading demo {1}"
+	}
+	"Uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"Demo uploaded: {1}"
+	}
+	"Upload failed"
+	{
+		"en"		"Unable to upload demo, see console for details"
+	}
+	"Upload hint"
+	{
+		"#format"	"{1:s}"
+		"en"		"Upload {1} with !record upload"
+	}
+	"Upload already"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} is already uploaded: {2}"
+	}
+	"Upload already without url"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is already uploaded"
+	}
+	"Set uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is now uploaded"
+	}
+	"Set all uploaded"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} demos are now uploaded"
+	}
+	"Set uploaded needs demo"
+	{
+		"en"		"Name a demo or use --all"
+	}
+	"Set uploaded demo and all"
+	{
+		"en"		"Name a demo or use --all, not both"
+	}
+	"Set not uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is no longer uploaded"
+	}
+	"Not uploaded"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is not uploaded"
+	}
+	"Upload busy"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is being uploaded"
+	}
+	"Upload recording"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is still being recorded"
+	}
+	"Upload not found"
+	{
+		"#format"	"{1:s}"
+		"en"		"No demo {1} in the list"
+	}
+	"No access mapchange"
+	{
+		"en"		"You need to be admin to control the map change"
+	}
+	"No map change pending"
+	{
+		"en"		"No map change is waiting for SourceTV"
+	}
+	"Map change waiting"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"Changing map to {1} in {2} seconds, waiting for SourceTV"
+	}
+	"Map change replaced"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"Changing map to {1} instead, in {2} seconds"
+	}
+	"Map change cancelled"
+	{
+		"#format"	"{1:s}"
+		"en"		"Map change to {1} cancelled"
+	}
+	"Map change now"
+	{
+		"#format"	"{1:s}"
+		"en"		"Changing map to {1} now"
+	}
+	"Map change without viewers"
+	{
+		"#format"	"{1:s}"
+		"en"		"Nobody is watching SourceTV, changing map to {1} now"
+	}
+	"Map change viewers left"
+	{
+		"#format"	"{1:s}"
+		"en"		"The last SourceTV viewer left, changing map to {1} now"
+	}
+	"Map change hint"
+	{
+		"#format"	"{1:d}"
+		"en"		"Changing map in {1} seconds..."
+	}
+	"Fix slot reload"
+	{
+		"en"		"SourceTV was enabled, reloading the map so it can join"
+	}
+	"Compressed"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Compressed the demo to {1} ({2})"
+	}
+	"Compression failed"
+	{
+		"en"		"Unable to compress demo, see console for details"
+	}
+	"State compressed"
+	{
+		"en"		"[compressed, smarchive not loaded]"
+	}
+	"Upload compressed"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is compressed, and the smarchive extension, which decompresses it for demos.tf, is not loaded"
+	}
+	"Menu entry"
+	{
+		"en"		"SourceTV"
+	}
+	"Menu title"
+	{
+		"en"		"SourceTV"
+	}
+	"Menu start"
+	{
+		"en"		"Start a manual recording"
+	}
+	"Menu stop"
+	{
+		"en"		"Stop the manual recording"
+	}
+	"Menu match recording"
+	{
+		"en"		"Recording the match (stops with it)"
+	}
+	"Menu demos"
+	{
+		"en"		"Demos"
+	}
+	"Menu upload"
+	{
+		"en"		"Upload a demo to demos.tf"
+	}
+	"Menu map change now"
+	{
+		"en"		"Change the map now"
+	}
+	"Menu map change cancel"
+	{
+		"en"		"Cancel the map change"
+	}
+	"Menu refresh"
+	{
+		"en"		"Refresh"
+	}
+	"Compression unavailable"
+	{
+		"en"		"The smarchive extension is not loaded, demos are not compressed after their upload"
+	}
+}

@@ -1,0 +1,526 @@
+"Phrases"
+{
+	"Day"
+	{
+		// 1: day of the month, 2: English month abbreviation, 3: month number
+		"#format"	"{1:d},{2:s},{3:d}"
+		"en"		"{1} {2}"
+		"de"		"{1}.{3}."
+	}
+	"Updated"
+	{
+		"#format"	"{1:s}"
+		"en"		"The ETF2L configs were updated on {1}. Changes:"
+		"de"		"Die ETF2L-Configs wurden am {1} aktualisiert. Änderungen:"
+	}
+	"Updated without list"
+	{
+		"#format"	"{1:s}"
+		"en"		"The ETF2L configs were updated on {1}."
+		"de"		"Die ETF2L-Configs wurden am {1} aktualisiert."
+	}
+	"More in console"
+	{
+		"#format"	"{1:d}"
+		"en"		"... and {1} more, see your console."
+		"de"		"... und {1} weitere, siehe Konsole."
+	}
+	"Repaired"
+	{
+		"#format"	"{1:s}"
+		"en"		"ETF2L configs had been changed on the server and were replaced with ETF2L's: {1}"
+		"de"		"ETF2L-Configs waren auf dem Server verändert und wurden durch die von ETF2L ersetzt: {1}"
+	}
+	"Status current"
+	{
+		// 1: day of the newest change, 2: files, 3: "12 min ago"
+		"#format"	"{1:s},{2:d},{3:s}"
+		"en"		"The ETF2L configs are current: changes up to {1}, all {2} files match (last checked for updates {3})."
+		"de"		"Die ETF2L-Configs sind aktuell: Änderungen bis {1}, alle {2} Dateien stimmen überein (zuletzt nach Updates gesucht {3})."
+	}
+	"Status differs"
+	{
+		"#format"	"{1:d},{2:d},{3:s}"
+		"en"		"The ETF2L configs are NOT current: {1} of {2} files differ from the repository: {3}."
+		"de"		"Die ETF2L-Configs sind NICHT aktuell: {1} von {2} Dateien weichen vom Repository ab: {3}."
+	}
+	"Status waiting"
+	{
+		"en"		"An update of the ETF2L configs waits for the end of the match."
+		"de"		"Ein Update der ETF2L-Configs wartet auf das Ende des Matches."
+	}
+	"Restart needed"
+	{
+		"en"		"The server must be restarted once before the game finds the ETF2L configs."
+		"de"		"Der Server muss einmal neu gestartet werden, damit das Spiel die ETF2L-Configs findet."
+	}
+	"Status not deployed"
+	{
+		"en"		"The ETF2L configs have not been fetched yet."
+		"de"		"Die ETF2L-Configs wurden noch nicht geholt."
+	}
+	"Status failed"
+	{
+		"en"		"The ETF2L configs could not be compared with the repository, see the server's error log."
+		"de"		"Die ETF2L-Configs konnten nicht mit dem Repository verglichen werden, siehe Fehlerlog des Servers."
+	}
+	"Repository unavailable"
+	{
+		"en"		"The repository of the ETF2L configs is not available yet."
+		"de"		"Das Repository der ETF2L-Configs ist noch nicht verfügbar."
+	}
+	"Never"
+	{
+		"en"		"never"
+		"de"		"noch nie"
+	}
+	"Minutes ago"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} min ago"
+		"de"		"vor {1} Min."
+	}
+	"Hours ago"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} hours ago"
+		"de"		"vor {1} Stunden"
+	}
+	"Update started"
+	{
+		"en"		"Fetching the ETF2L configs..."
+		"de"		"Hole die ETF2L-Configs..."
+	}
+	"Update refused"
+	{
+		"en"		"A match is running: the ETF2L configs are not updated now."
+		"de"		"Es läuft ein Match: Die ETF2L-Configs werden jetzt nicht aktualisiert."
+	}
+	"Update interrupted"
+	{
+		"en"		"A match started: the update of the ETF2L configs waits for its end."
+		"de"		"Ein Match hat begonnen: Die Aktualisierung der ETF2L-Configs wartet auf sein Ende."
+	}
+	"Update busy"
+	{
+		"en"		"The ETF2L configs are being fetched already."
+		"de"		"Die ETF2L-Configs werden bereits geholt."
+	}
+	"Update no changes"
+	{
+		"en"		"The ETF2L configs are current, nothing changed."
+		"de"		"Die ETF2L-Configs sind aktuell, nichts geändert."
+	}
+	"Update done"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"The ETF2L configs were updated: {1} files written, {2} deleted."
+		"de"		"Die ETF2L-Configs wurden aktualisiert: {1} Dateien geschrieben, {2} gelöscht."
+	}
+	"Url locked"
+	{
+		// 1: the URL it keeps
+		"#format"	"{1:s}"
+		"en"		"sm_etf2l_configs_url is locked to \"{1}\" until the plugin is reloaded or the server restarts"
+		"de"		"sm_etf2l_configs_url bleibt bis zum Neuladen des Plugins oder zum Neustart des Servers auf \"{1}\""
+	}
+	"Update failed"
+	{
+		"#format"	"{1:s}"
+		"en"		"The ETF2L configs could not be updated: {1}"
+		"de"		"Die ETF2L-Configs konnten nicht aktualisiert werden: {1}"
+	}
+	"Update failed no release"
+	{
+		"en"		"The ETF2L configs could not be updated: the repository has no release tag."
+		"de"		"Die ETF2L-Configs konnten nicht aktualisiert werden: Das Repository hat keinen Release-Tag."
+	}
+	"Update failed no files"
+	{
+		"en"		"The ETF2L configs could not be updated: the repository has no ETF2L config at the revision it follows."
+		"de"		"Die ETF2L-Configs konnten nicht aktualisiert werden: Das Repository hat in der Revision, der das Plugin folgt, keine ETF2L-Config."
+	}
+	"Date"
+	{
+		// 1: day of the month, 2: English month abbreviation, 3: month number, 4: year
+		"#format"	"{1:d},{2:s},{3:d},{4:d}"
+		"en"		"{1} {2} {4}"
+		"de"		"{1}.{3}.{4}"
+	}
+	"Changelog header"
+	{
+		"en"		"Changes of the ETF2L configs on this server, newest first:"
+		"de"		"Änderungen der ETF2L-Configs auf diesem Server, neueste zuerst:"
+	}
+	"Changelog empty"
+	{
+		"en"		"The ETF2L configs on this server have no changes."
+		"de"		"Die ETF2L-Configs auf diesem Server haben keine Änderungen."
+	}
+	"Changelog failed"
+	{
+		"en"		"The changes of the ETF2L configs could not be read, see the server's error log."
+		"de"		"Die Änderungen der ETF2L-Configs konnten nicht gelesen werden, siehe Fehlerlog des Servers."
+	}
+	"Check no config"
+	{
+		"en"		"No ETF2L config ran on this map yet. Name the config to compare, such as etf2l_6v6_5cp."
+		"de"		"Auf dieser Map lief noch keine ETF2L-Config. Nenne die Config zum Vergleichen, etwa etf2l_6v6_5cp."
+	}
+	"Check not etf2l"
+	{
+		"#format"	"{1:s}"
+		"en"		"\"{1}\" is no ETF2L config: only etf2l.cfg and the etf2l_* configs can be compared."
+		"de"		"\"{1}\" ist keine ETF2L-Config: Nur etf2l.cfg und die etf2l_*-Configs können verglichen werden."
+	}
+	"Check not found"
+	{
+		"#format"	"{1:s}"
+		"en"		"The server has no config {1}."
+		"de"		"Der Server hat keine Config {1}."
+	}
+	"Check matches"
+	{
+		// 1: config file, 2: number of cvars it sets
+		"#format"	"{1:s},{2:d}"
+		"en"		"{1}: all {2} values it sets are those of the server."
+		"de"		"{1}: Alle {2} Werte, die sie setzt, hat der Server."
+	}
+	"Check differs"
+	{
+		// 1: config file, 2: differing cvars, 3: cvars it sets
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"{1}: {2} of the {3} values it sets differ on the server:"
+		"de"		"{1}: {2} der {3} Werte, die sie setzt, weichen auf dem Server ab:"
+	}
+	"Check value"
+	{
+		// 1: cvar, 2: its value on the server, 3: the value the config sets
+		"#format"	"{1:s},{2:s},{3:s}"
+		"en"		"{1} is \"{2}\", the config sets \"{3}\""
+		"de"		"{1} ist \"{2}\", die Config setzt \"{3}\""
+	}
+	"Check value protected"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} differs (a protected or secret cvar, its values are not shown)"
+		"de"		"{1} weicht ab (eine geschützte oder geheime Cvar, ihre Werte werden nicht gezeigt)"
+	}
+	"Check unknown"
+	{
+		// 1: number of names, 2: the first names
+		"#format"	"{1:d},{2:s}"
+		"en"		"Cvars it sets that the server does not have, maybe of a missing plugin ({1}): {2}"
+		"de"		"Cvars, die sie setzt und die der Server nicht hat, vielleicht eines fehlenden Plugins ({1}): {2}"
+	}
+	"Check missing"
+	{
+		"#format"	"{1:s}"
+		"en"		"Configs it executes that the server does not have: {1}"
+		"de"		"Configs, die sie ausführt und die der Server nicht hat: {1}"
+	}
+	"Check skipped"
+	{
+		"#format"	"{1:s}"
+		"en"		"Configs it executes that are not ETF2L's and not compared: {1}"
+		"de"		"Configs, die sie ausführt, die nicht von ETF2L sind und nicht verglichen werden: {1}"
+	}
+	"Check too deep"
+	{
+		"#format"	"{1:d}"
+		"en"		"Configs executed more than {1} deep are not compared."
+		"de"		"Configs, die tiefer als {1} Ebenen ausgeführt werden, werden nicht verglichen."
+	}
+	"Menu entry"
+	{
+		"en"		"Configs"
+		"de"		"Configs"
+	}
+	"Panel title"
+	{
+		"en"		"ETF2L - Configs"
+		"de"		"ETF2L - Configs"
+	}
+	"Panel last check"
+	{
+		"#format"	"{1:s}"
+		"en"		"Last check: {1}"
+		"de"		"Zuletzt geprüft: {1}"
+	}
+	"Panel last update"
+	{
+		"#format"	"{1:s}"
+		"en"		"Last update: {1}"
+		"de"		"Letztes Update: {1}"
+	}
+	"Panel unknown"
+	{
+		"en"		"unknown"
+		"de"		"unbekannt"
+	}
+	"Panel check updates"
+	{
+		"en"		"Check for updates"
+		"de"		"Nach Updates suchen"
+	}
+	"Panel changelog"
+	{
+		"en"		"Show changelog"
+		"de"		"Änderungen zeigen"
+	}
+	"Panel verify"
+	{
+		"en"		"Verify"
+		"de"		"Überprüfen"
+	}
+	"Panel current map"
+	{
+		"#format"	"{1:s}"
+		"en"		"Current map: {1}"
+		"de"		"Aktuelle Map: {1}"
+	}
+	"Panel load"
+	{
+		"#format"	"{1:s}"
+		"en"		"Load: {1}"
+		"de"		"Laden: {1}"
+	}
+	"Panel load custom"
+	{
+		"en"		"Load custom"
+		"de"		"Andere laden"
+	}
+	"Panel in game only"
+	{
+		"en"		"The configs panel opens only in the game."
+		"de"		"Das Config-Panel öffnet sich nur im Spiel."
+	}
+	"Panel groups title"
+	{
+		"en"		"ETF2L - Load custom config"
+		"de"		"ETF2L - Andere Config laden"
+	}
+	"Group 6v6"
+	{
+		"en"		"6v6"
+		"de"		"6v6"
+	}
+	"Group 9v9"
+	{
+		"en"		"9v9 Highlander"
+		"de"		"9v9 Highlander"
+	}
+	"Group other"
+	{
+		"en"		"Other modes"
+		"de"		"Andere Modi"
+	}
+	"Panel list title 6v6"
+	{
+		"en"		"ETF2L - Load 6v6 config"
+		"de"		"ETF2L - 6v6-Config laden"
+	}
+	"Panel list title 9v9"
+	{
+		"en"		"ETF2L - Load 9v9 config"
+		"de"		"ETF2L - 9v9-Config laden"
+	}
+	"Panel list title other"
+	{
+		"en"		"ETF2L - Load custom mode config"
+		"de"		"ETF2L - Config eines anderen Modus laden"
+	}
+	"Panel list empty"
+	{
+		"en"		"No configs."
+		"de"		"Keine Configs."
+	}
+	"Format and mode"
+	{
+		// 1: format (6v6, 9v9), 2: mode
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} - {2}"
+		"de"		"{1} - {2}"
+	}
+	"Long date"
+	{
+		// 1: day of the month, 2: name of the month, 3: year
+		"#format"	"{1:d},{2:s},{3:d}"
+		"en"		"{1} {2} {3}"
+		"de"		"{1}. {2} {3}"
+	}
+	"Month 1"
+	{
+		"en"		"January"
+		"de"		"Januar"
+	}
+	"Month 2"
+	{
+		"en"		"February"
+		"de"		"Februar"
+	}
+	"Month 3"
+	{
+		"en"		"March"
+		"de"		"März"
+	}
+	"Month 4"
+	{
+		"en"		"April"
+		"de"		"April"
+	}
+	"Month 5"
+	{
+		"en"		"May"
+		"de"		"Mai"
+	}
+	"Month 6"
+	{
+		"en"		"June"
+		"de"		"Juni"
+	}
+	"Month 7"
+	{
+		"en"		"July"
+		"de"		"Juli"
+	}
+	"Month 8"
+	{
+		"en"		"August"
+		"de"		"August"
+	}
+	"Month 9"
+	{
+		"en"		"September"
+		"de"		"September"
+	}
+	"Month 10"
+	{
+		"en"		"October"
+		"de"		"Oktober"
+	}
+	"Month 11"
+	{
+		"en"		"November"
+		"de"		"November"
+	}
+	"Month 12"
+	{
+		"en"		"December"
+		"de"		"Dezember"
+	}
+	"Mode 5cp"
+	{
+		"en"		"5cp"
+		"de"		"5cp"
+	}
+	"Mode 5cp_prog"
+	{
+		"en"		"5cp Progressive"
+		"de"		"5cp Progressive"
+	}
+	"Mode ctf"
+	{
+		"en"		"Capture the flag"
+		"de"		"Capture the Flag"
+	}
+	"Mode koth"
+	{
+		"en"		"King of the hill"
+		"de"		"King of the Hill"
+	}
+	"Mode koth_spooky"
+	{
+		"en"		"King of the hill, Halloween"
+		"de"		"King of the Hill, Halloween"
+	}
+	"Mode koth_spooky_slasher"
+	{
+		"en"		"King of the hill, Halloween Slasher"
+		"de"		"King of the Hill, Halloween Slasher"
+	}
+	"Mode stopwatch"
+	{
+		"en"		"Stopwatch"
+		"de"		"Stopwatch"
+	}
+	"Mode stopwatch_spooky"
+	{
+		"en"		"Stopwatch, Halloween"
+		"de"		"Stopwatch, Halloween"
+	}
+	"Mode plr"
+	{
+		"en"		"Payload race"
+		"de"		"Payload Race"
+	}
+	"Mode tow"
+	{
+		"en"		"Tug of war"
+		"de"		"Tug of War"
+	}
+	"Mode bball"
+	{
+		"en"		"BBall"
+		"de"		"BBall"
+	}
+	"Mode golden_cap"
+	{
+		"en"		"Golden Cap"
+		"de"		"Golden Cap"
+	}
+	"Mode passtime"
+	{
+		"en"		"Passtime"
+		"de"		"Passtime"
+	}
+	"Mode ultiduo"
+	{
+		"en"		"Ultiduo"
+		"de"		"Ultiduo"
+	}
+	"Mode ultitrio"
+	{
+		"en"		"Ultitrio"
+		"de"		"Ultitrio"
+	}
+	"Load refused"
+	{
+		"en"		"A match is running: no ETF2L config is loaded now."
+		"de"		"Es läuft ein Match: Jetzt wird keine ETF2L-Config geladen."
+	}
+	"Load no mode config"
+	{
+		// 1: format (6v6, 9v9), 2: map
+		"#format"	"{1:s},{2:s}"
+		"en"		"There is no {1} ETF2L config for the mode of {2}."
+		"de"		"Für den Modus von {2} gibt es keine {1}-ETF2L-Config."
+	}
+	"Load unknown"
+	{
+		"#format"	"{1:s}"
+		"en"		"\"{1}\" is no ETF2L config that can be loaded."
+		"de"		"\"{1}\" ist keine ETF2L-Config, die geladen werden kann."
+	}
+	"Loaded"
+	{
+		// 1: the config's label, such as "6v6 - 5cp"
+		"#format"	"{1:s}"
+		"en"		"loaded the ETF2L config {1}."
+		"de"		"hat die ETF2L-Config {1} geladen."
+	}
+	"Loaded format and mode"
+	{
+		// 1: format (6v6, 9v9), 2: the phrase of the mode
+		"#format"	"{1:s},{2:t}"
+		"en"		"loaded the ETF2L config {1} - {2}."
+		"de"		"hat die ETF2L-Config {1} - {2} geladen."
+	}
+	"Loaded mode"
+	{
+		// 1: the phrase of the mode
+		"#format"	"{1:t}"
+		"en"		"loaded the ETF2L config {1}."
+		"de"		"hat die ETF2L-Config {1} geladen."
+	}
+}

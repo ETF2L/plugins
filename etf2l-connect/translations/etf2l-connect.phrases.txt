@@ -1,0 +1,235 @@
+"Phrases"
+{
+	"Not Sdr"
+	{
+		"en"		"SDR is not enabled on this server."
+	}
+	"Address Pending"
+	{
+		"en"		"Steam has not allocated the server's SDR address yet, try again in a moment."
+	}
+	"Address Unavailable"
+	{
+		"en"		"The server's SDR address cannot be read."
+	}
+	"Address Unknown"
+	{
+		"en"		"The server's address is unknown."
+	}
+	"Direct Address Fallback"
+	{
+		"en"		"the server's address"
+	}
+	"Sdr Command"
+	{
+		"#format"	"{1:s}"
+		"en"		"Through SDR: {1}"
+	}
+	"Direct Command"
+	{
+		"#format"	"{1:s}"
+		"en"		"Direct: {1}"
+	}
+	"Command Too Long"
+	{
+		"en"		"the password is too long for a connect command, ask an admin for it"
+	}
+	"Link Too Long"
+	{
+		"en"		"The password is too long for a steam link."
+	}
+	"Vac Secured"
+	{
+		"en"		"VAC: secured"
+	}
+	"Vac Insecure"
+	{
+		"en"		"VAC: not secured"
+	}
+	"Vac Unknown"
+	{
+		"en"		"VAC: unknown, the server is not logged on to Steam"
+	}
+	"Stv Disabled"
+	{
+		"en"		"The SourceTV connect commands are disabled on this server."
+	}
+	"Stv Off"
+	{
+		"en"		"SourceTV is not running on this server."
+	}
+	"Stv Sdr Command"
+	{
+		"#format"	"{1:s}"
+		"en"		"SourceTV through SDR: {1}"
+	}
+	"Stv Direct Command"
+	{
+		"#format"	"{1:s}"
+		"en"		"SourceTV direct: {1}"
+	}
+	"Stv Unknown"
+	{
+		"en"		"The server's SourceTV address is unknown."
+	}
+	"Copy From Console"
+	{
+		"en"		"The commands are in your console to copy."
+	}
+	"In Game Only"
+	{
+		"en"		"This command is for players in game."
+	}
+	"Offer Disabled"
+	{
+		"en"		"Reconnecting through SDR is disabled on this server."
+	}
+	"Already Sdr"
+	{
+		"en"		"You are already connected through SDR."
+	}
+	"Offer Sdr"
+	{
+		"#format"	"{1:s}"
+		"en"		"Press F3 to reconnect through SDR, or type in your console: {1}"
+	}
+	"Dialog Hidden"
+	{
+		"en"		"Your game hides the connect dialog: set cl_showpluginmessages 1 in your console, or use the command there."
+	}
+	"Joined Via Sdr"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} has joined the game via SDR"
+	}
+	"Connected Via Sdr"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} connected via SDR"
+	}
+	"Connecting Via Sdr"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} is connecting via SDR."
+	}
+	"See Console"
+	{
+		"en"		"See your console for the output."
+	}
+	"No Access Info"
+	{
+		"en"		"You have no access to the connect info."
+	}
+	"Info Logged On"
+	{
+		"en"		"Steam: logged on"
+	}
+	"Info Not Logged On"
+	{
+		"en"		"Steam: not logged on"
+	}
+	"Info Public Ip"
+	{
+		"#format"	"{1:s}"
+		"en"		"Steam's public IP: {1}"
+	}
+	"Info Public Ip Unknown"
+	{
+		"en"		"Steam's public IP: unknown"
+	}
+	"Info Sdr Server"
+	{
+		"en"		"SDR server: yes, launched with -enablefakeip"
+	}
+	"Info Not Sdr Server"
+	{
+		"en"		"SDR server: no, launched without -enablefakeip"
+	}
+	"Info Fake Addresses"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Fake address: {1}, SourceTV {2}"
+	}
+	"Info Fake Address Without Stv"
+	{
+		"#format"	"{1:s}"
+		"en"		"Fake address: {1}, SourceTV none"
+	}
+	"Info Fake Address None"
+	{
+		"en"		"Fake address: none"
+	}
+	"Info Fake Address Pending"
+	{
+		"en"		"Fake address: pending"
+	}
+	"Info Fake Address Unavailable"
+	{
+		"en"		"Fake address: unavailable (gamedata)"
+	}
+	"Info Direct Address"
+	{
+		"#format"	"{1:s}"
+		"en"		"Direct address: {1}"
+	}
+	"Info Direct Address Unknown"
+	{
+		"en"		"Direct address: unknown"
+	}
+	"Info Direct Public"
+	{
+		"en"		"Direct address public: yes"
+	}
+	"Info Direct Not Public"
+	{
+		"en"		"Direct address public: no"
+	}
+	"Info Direct Public Without Sdr Now Yes"
+	{
+		"en"		"Direct address public: only without SDR (now: yes)"
+	}
+	"Info Direct Public Without Sdr Now No"
+	{
+		"en"		"Direct address public: only without SDR (now: no)"
+	}
+	"Info Blocking"
+	{
+		"en"		"Blocking SDR connections: yes"
+	}
+	"Info Not Blocking"
+	{
+		"en"		"Blocking SDR connections: no"
+	}
+	"Info Sdr Lines"
+	{
+		"en"		"SDR lines: available"
+	}
+	"Info No Sdr Lines"
+	{
+		"en"		"SDR lines: unavailable, the gamedata did not resolve"
+	}
+	"Menu Entry"
+	{
+		"en"		"Connect"
+	}
+	"Menu Title"
+	{
+		"en"		"Connect"
+	}
+	"Menu Address"
+	{
+		"en"		"Connect commands"
+	}
+	"Menu Reconnect"
+	{
+		"en"		"Reconnect through SDR"
+	}
+	"Menu Stv"
+	{
+		"en"		"SourceTV connect commands"
+	}
+	"Menu Info"
+	{
+		"en"		"Info (console)"
+	}
+}

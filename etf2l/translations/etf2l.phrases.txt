@@ -1,0 +1,40 @@
+"Phrases"
+{
+	"Menu entry gone"
+	{
+		"en"		"This menu entry is no longer available."
+		"de"		"Diesen Menüeintrag gibt es nicht mehr."
+	}
+	"No subcommands"
+	{
+		// 1: the command as typed
+		"#format"	"{1:s}"
+		"en"		"{1} has no subcommands for you."
+		"de"		"{1} hat keine Unterbefehle für dich."
+	}
+	"No access"
+	{
+		"en"		"You do not have access to this subcommand."
+		"de"		"Du hast keinen Zugriff auf diesen Unterbefehl."
+	}
+	"Panel back"
+	{
+		"en"		"Back"
+		"de"		"Zurück"
+	}
+	"Panel exit"
+	{
+		"en"		"Exit"
+		"de"		"Schließen"
+	}
+	"Panel previous"
+	{
+		"en"		"Previous"
+		"de"		"Zurück blättern"
+	}
+	"Panel next"
+	{
+		"en"		"Next"
+		"de"		"Weiter"
+	}
+}
