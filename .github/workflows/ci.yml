@@ -25,11 +25,21 @@
 # tools:    runs the unit tests of etf2l-demo-additions/tools/, the Perl
 #           distribution Games::TF2::DemoAdditions, and packs it with make dist
 #           as Games-TF2-DemoAdditions-<version>.tar.gz.
-# e2e:      starts one tf2-mini-server (32-bit) with every plugin of the
-#           archive, every extension of the dependencies and the test plugin
-#           of etf2l-demo-additions/tests/, and runs the end-to-end tests
-#           (etf2l-demo-additions/t/*.t) against it; the tests read the demos
-#           through tools/, installed.
+# e2e:      runs the end-to-end tests (<project>/t/*.t, Perl) of each project
+#           that has them, one matrix entry per project, each against its own
+#           tf2-mini-server (32-bit) with that project's command line, cfg
+#           files and test plugins (<project>/tests/):
+#           - etf2l-demo-additions: every plugin of the archive and every
+#             extension of the dependencies, checked to be running; the tests
+#             read the demos through tools/, installed;
+#           - etf2l-pause: etf2l and etf2l-pause with getopt, and a bot match;
+#           - etf2l-sourcetv: etf2l, etf2l-tournament-state and etf2l-sourcetv
+#             with getopt, smarchive, SteamWorks and demoadddata; the test
+#             runs its own stand-in of demos.tf;
+#           - etf2l-director: etf2l and etf2l-director with getopt,
+#             tf2director, demoadddata, stvcameras and SourceTV Manager, and a
+#             bot match.
+#           Nothing is skipped in CI.
 # release:  for a pushed v* tag, publishes the archive, sha256sums.txt and the
 #           distribution's tarball as a GitHub release; it needs all other
 #           jobs. Every other job reads the repository only.
@@ -504,15 +514,59 @@ jobs:
           if-no-files-found: error
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (${{ matrix.project }})
     needs: build
     # The demo tools of tf2-mini-server's action need glibc 2.38.
     runs-on: ubuntu-24.04
-    # A run takes about six minutes after the server has started.
+    # The longest run takes about six minutes after the server has started.
     timeout-minutes: 30
     defaults:
       run:
         shell: bash
+    strategy:
+      fail-fast: false
+      # One tf2-mini-server (32-bit) per project, with that project's settings.
+      # project:      the project whose t/*.t run.
+      # prefix:       the prefix of the tests' environment variables.
+      # plugins:      the archive's plugins the server loads, by name; empty:
+      #               every plugin of the archive.
+      # extensions:   the names of DEPENDENCIES whose addons/ the server gets;
+      #               '*': every one.
+      # test-plugins: test plugin sources, compiled into the server's plugins.
+      # cfg:          a directory copied over the server's tf/cfg/.
+      # args:         the server's command line after the action's own.
+      matrix:
+        include:
+          - project: etf2l-demo-additions
+            prefix: ETF2L_DEMO_ADDITIONS_E2E_
+            extensions: '*'
+            test-plugins: >-
+              etf2l-demo-additions/tests/etf2l-demo-additions-fails-to-load/etf2l-demo-additions-fails-to-load.sp
+            args: +sv_pure 1 +tv_delay 0 +mp_idledealmethod 0 +sv_pausable 1
+          - project: etf2l-pause
+            prefix: ETF2L_PAUSE_E2E_
+            plugins: etf2l etf2l-pause
+            extensions: getopt
+            test-plugins: etf2l-pause/tests/e2e/pause-probe/pause-probe.sp
+            args: >-
+              +sv_pure 1 +sv_pausable 1 +mp_idledealmethod 0 +tv_delay 10 +tv_transmitall 1
+              +mp_waitingforplayers_cancel 1 +tf_bot_quota 12 +tf_bot_quota_mode normal +tf_bot_join_after_player 0
+              +tf_bot_difficulty 2
+          - project: etf2l-sourcetv
+            prefix: ETF2L_SOURCETV_E2E_
+            plugins: etf2l etf2l-tournament-state etf2l-sourcetv
+            extensions: getopt smarchive steamworks demoadddata
+            test-plugins: etf2l-sourcetv/tests/e2e/etf2l-sourcetv-tests/etf2l-sourcetv-tests.sp
+            cfg: etf2l-sourcetv/tests/e2e/etf2l-sourcetv-tests/cfg
+            args: +sv_pure 1 +tv_delay 10 +tv_transmitall 1
+          - project: etf2l-director
+            prefix: ETF2L_DIRECTOR_E2E_
+            plugins: etf2l etf2l-director
+            extensions: getopt tf2director demoadddata stvcameras sourcetvmanager
+            cfg: etf2l-director/tests/e2e/cfg
+            args: >-
+              +sv_pure 1 +tv_delay 10 +tv_transmitall 1 +tv_allow_static_shots 1 +mp_waitingforplayers_cancel 1
+              +tf_bot_quota 12 +tf_bot_quota_mode normal +tf_bot_join_after_player 0 +tf_bot_difficulty 2
 
     steps:
       - name: Install packages
@@ -534,45 +588,72 @@ jobs:
           name: dependencies
           path: downloads
 
-      # The server's tf/: the archive's addons/ with every extension's release
-      # over it, and custom/etf2l/ for etf2l-configs. etf2l-pause unpauses at
-      # once, as the engine does, for the pauses of the tests: its config file
-      # is kept as it is.
+      # The server's tf/: the archive's addons/ (without the plugins the entry
+      # does not load) with the entry's extensions' releases over it,
+      # custom/etf2l/ for etf2l-configs and the entry's cfg/. With every
+      # plugin, etf2l-pause unpauses at once, as the engine does, for the
+      # pauses of etf2l-demo-additions' tests.
       - name: Assemble the server's files
+        env:
+          PLUGINS: ${{ matrix.plugins }}
+          EXTENSIONS: ${{ matrix.extensions }}
+          CFG: ${{ matrix.cfg }}
         run: |
           for archive in downloads/*.tar.gz; do
             mkdir -p "deps/$(basename "$archive" .tar.gz)"
             tar -xzf "$archive" -C "deps/$(basename "$archive" .tar.gz)"
           done
           mkdir -p tf/custom/etf2l tf/cfg/sourcemod
-          echo 'sm_etf2l_pause_countdown 0' >tf/cfg/sourcemod/etf2l-pause.cfg
           tar -xzf etf2l-plugins-*.tar.gz -C tf
+          if [ -n "$PLUGINS" ]; then
+            for plugin in tf/addons/sourcemod/plugins/*.smx; do
+              [[ " $PLUGINS " == *" $(basename "$plugin" .smx) "* ]] || rm "$plugin"
+            done
+          else
+            echo 'sm_etf2l_pause_countdown 0' >tf/cfg/sourcemod/etf2l-pause.cfg
+          fi
           for dependency in deps/*; do
-            [ "$dependency" = deps/sourcemod ] || cp -R "$dependency/addons" tf/
+            name=$(basename "$dependency")
+            [ "$name" != sourcemod ] || continue
+            [ "$EXTENSIONS" = '*' ] || [[ " $EXTENSIONS " == *" $name "* ]] || continue
+            cp -R "$dependency/addons" tf/
           done
+          [ -z "$CFG" ] || cp -R "$CFG/." tf/cfg/
+          find tf -type f | sort
 
-      - name: Compile the test plugin
+      - name: Compile the test plugins
+        if: matrix.test-plugins != ''
+        env:
+          TEST_PLUGINS: ${{ matrix.test-plugins }}
         run: |
           scripting=deps/sourcemod/addons/sourcemod/scripting
-          plugin=etf2l-demo-additions-fails-to-load
-          "$scripting/spcomp64" -i "$scripting/include" -E "etf2l-demo-additions/tests/$plugin/$plugin.sp" \
-            -o "tf/addons/sourcemod/plugins/$plugin.smx"
+          includes=(-i "$scripting/include")
+          for include in deps/*/addons/sourcemod/scripting/include */scripting/include; do
+            [ "$include" = "$scripting/include" ] || includes+=(-i "$include")
+          done
+          for source in $TEST_PLUGINS; do
+            "$scripting/spcomp64" "${includes[@]}" -E "$source" \
+              -o "tf/addons/sourcemod/plugins/$(basename "$source" .sp).smx"
+          done
 
-      - name: Install the Perl modules and tools/
+      - name: Install the Perl modules
         run: |
           cpanm --notest --local-lib-contained "$HOME/perl5" $PERL_MODULES
-          cpanm --notest --local-lib-contained "$HOME/perl5" ./etf2l-demo-additions/tools
           echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+
+      - name: Install tools/
+        if: matrix.project == 'etf2l-demo-additions'
+        run: cpanm --notest --local-lib-contained "$HOME/perl5" ./etf2l-demo-additions/tools
 
       - name: Start the server
         id: tf2
         uses: davenonymous/tf2-mini-server@102dbfc1ee475520950641da6800db6cf2629075 # v1.0.0
         with:
-          args: >-
-            +sv_pure 1 +tv_delay 0 +mp_idledealmethod 0 +sv_pausable 1
+          args: ${{ matrix.args }}
           files: tf => tf
 
       - name: Check that every plugin is running
+        if: matrix.plugins == ''
         run: |
           plugins=$(tfmini rcon sm plugins list)
           echo "$plugins"
@@ -588,15 +669,22 @@ jobs:
           exit "$status"
 
       - name: Run the end-to-end tests
-        working-directory: etf2l-demo-additions
+        working-directory: ${{ matrix.project }}
         env:
-          ETF2L_DEMO_ADDITIONS_E2E_HOST: ${{ steps.tf2.outputs.host }}
-          ETF2L_DEMO_ADDITIONS_E2E_PORT: ${{ steps.tf2.outputs.port }}
-          ETF2L_DEMO_ADDITIONS_E2E_PASSWORD: ${{ steps.tf2.outputs.rcon-password }}
-          ETF2L_DEMO_ADDITIONS_E2E_ADDRESS: ${{ steps.tf2.outputs.address }}
-          ETF2L_DEMO_ADDITIONS_E2E_TABLES: ${{ steps.tf2.outputs.tables }}
-          ETF2L_DEMO_ADDITIONS_E2E_CONTAINER: ${{ steps.tf2.outputs.container }}
-        run: prove -v t/
+          PREFIX: ${{ matrix.prefix }}
+          E2E_HOST: ${{ steps.tf2.outputs.host }}
+          E2E_PORT: ${{ steps.tf2.outputs.port }}
+          E2E_PASSWORD: ${{ steps.tf2.outputs.rcon-password }}
+          E2E_ADDRESS: ${{ steps.tf2.outputs.address }}
+          E2E_STV_PORT: ${{ steps.tf2.outputs.stv-port }}
+          E2E_TABLES: ${{ steps.tf2.outputs.tables }}
+          E2E_CONTAINER: ${{ steps.tf2.outputs.container }}
+        run: |
+          for name in HOST PORT PASSWORD ADDRESS STV_PORT TABLES CONTAINER; do
+            value="E2E_$name"
+            export "$PREFIX$name=${!value}"
+          done
+          prove -v t/
 
       - name: Save the server log
         if: failure()
@@ -606,7 +694,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: e2e-server-log
+          name: e2e-server-log-${{ matrix.project }}
           path: server.log
 
   release:
