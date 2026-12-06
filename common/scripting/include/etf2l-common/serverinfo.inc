@@ -2,7 +2,7 @@
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
  * What a server runs, for the plugins that report it
- * (etf2l-demo-additions-server-info): the loaded plugins with
+ * (etf2l-demo-additions-server-info, etf2l-feedback): the loaded plugins with
  * their info and status, and the running extensions with the file SourceMod
  * loads for each.
  *

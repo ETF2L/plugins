@@ -15,6 +15,7 @@ Every plugin works on its own. Install only the ones you need.
 - [Common behaviour](#common-behaviour)
 - [Documentation](#documentation)
 - [Platform](#platform)
+- [Reporting a bug](#reporting-a-bug)
 - [Contributing](#contributing)
 
 ## The plugins
@@ -32,6 +33,7 @@ Every plugin works on its own. Install only the ones you need.
 | [etf2l-connect](etf2l-connect/) | Connect strings for the server and SourceTV, with or without Steam Datagram Relay | any server |
 | [etf2l-tournament-state](etf2l-tournament-state/) | Follows tournament matches for other plugins; `!tournament` tells the match's state | match servers, for etf2l-sourcetv and etf2l-configs |
 | [etf2l-director](etf2l-director/) | Directs SourceTV's camera instead of the engine's auto director: it uses `tv_delay` to see what happens next, and the tf2director extension decides the shots. With demoadddata the cut also goes into the demo | servers that broadcast or record matches |
+| [etf2l-feedback](etf2l-feedback/) | Writes a report about the server for bug reports: versions, plugins, extensions, cvars, the other plugins' state and the last log lines | every server, when you report a bug |
 | [etf2l-demo-additions](etf2l-demo-additions/) | Five plugins that write the players' inputs, network values and client cvars, every hitscan shot and hit, and the server's setup into SourceTV demos, with a Perl command that reads them back | servers that record matches |
 
 ## How they fit together
@@ -51,6 +53,7 @@ flowchart TB
     connect[etf2l-connect]
     tstate[etf2l-tournament-state]
     director[etf2l-director]
+    feedback[etf2l-feedback]
     core[etf2l]
 
     team -- requires --> api
@@ -63,7 +66,9 @@ flowchart TB
     maps -. "optional: home team's map group" .-> team
     maps -. "no dependency: its changelevel is held back" .- sourcetv
 
-    team & division & maps & sourcetv & configs & pause & connect & tstate & director -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
+    feedback -. "optional: their state in the report" .-> api & tstate
+
+    team & division & maps & sourcetv & configs & pause & connect & tstate & director & feedback -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
     api -. "optional: log prefix, log level" .-> core
 ```
 
@@ -91,6 +96,7 @@ flowchart LR
         connect[etf2l-connect]
         tstate[etf2l-tournament-state]
         director[etf2l-director]
+        feedback[etf2l-feedback]
         demoadditions[etf2l-demo-additions]
     end
     getopt([getopt extension])
@@ -106,7 +112,7 @@ flowchart LR
 
     api --> steamworks
     api --> jansson
-    core & team & division & maps & sourcetv & configs & connect & tstate & director --> getopt
+    core & team & division & maps & sourcetv & configs & connect & tstate & director & feedback --> getopt
     maps --> steamworks
     sourcetv --> steamworks
     connect --> steamworks
@@ -187,9 +193,9 @@ These hold for every plugin of this repository:
 - **Logs** go to SourceMod's logs and to the shared `addons/sourcemod/logs/etf2l_<date>.log`.
 - **Translations:** every message to players is translated. Every plugin that talks to players
   has English (etf2l-api has no messages and no translations); etf2l, etf2l-maps, etf2l-configs,
-  etf2l-tournament-state and etf2l-director also have German.
-- **Config files:** each plugin except etf2l writes `cfg/sourcemod/<plugin>.cfg` on its first
-  start. Every plugin but etf2l-pause has a version cvar, such as `sm_etf2l_maps_version`; the
+  etf2l-tournament-state, etf2l-director and etf2l-feedback also have German.
+- **Config files:** each plugin except etf2l and etf2l-feedback writes
+  `cfg/sourcemod/<plugin>.cfg` on its first start. Every plugin but etf2l-pause has a version cvar, such as `sm_etf2l_maps_version`; the
   plugin sets it when it loads, and it is not written to that file. The etf2l plugin's cvar `sm_etf2l_log_level`
   goes into `server.cfg`; its names, prefix and extra commands for another league are in
   `configs/etf2l/branding.cfg` (see [Branding](etf2l/README.md#branding-for-another-league)).
@@ -236,7 +242,14 @@ Plugins with an API for other plugins:
 - **etf2l-connect** needs Linux only for SDR: its gamedata finds the engine's fake address and its
   `status` command by symbol in the Linux binary; elsewhere only the direct commands work.
 
-The other plugins have no gamedata.
+etf2l-feedback and etf2l-demo-additions-server-info share the gamedata file
+`etf2l-common.games.txt`, which only tells 32-bit from 64-bit and works on every platform. The
+other plugins have no gamedata.
+
+## Reporting a bug
+
+Install [etf2l-feedback](etf2l-feedback/), run `sm_etf2l_feedback` in the server console and
+paste the report into the [bug report form](https://github.com/ETF2L/plugins/issues/new/choose).
 
 ## Contributing
 

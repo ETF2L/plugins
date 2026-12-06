@@ -730,8 +730,8 @@ and `ETF2LQuery`'s constructor, `SetString`, `SetInt`, `AddString` and `AddInt`.
 
 ## The plugin's status
 
-`ETF2L_GetApiStatus` tells what the plugin is doing, for diagnostics such as a report for a bug.
-It answers at once, without a callback. It counts the
+`ETF2L_GetApiStatus` tells what the plugin is doing, for diagnostics such as the report of
+[etf2l-feedback](../../etf2l-feedback/). It answers at once, without a callback. It counts the
 stored answers by reading their directory, so call it when someone asks, not every frame.
 
 ```sourcepawn

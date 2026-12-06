@@ -24,6 +24,7 @@ body:
         - etf2l-connect
         - etf2l-tournament-state
         - etf2l-director
+        - etf2l-feedback
         - etf2l-demo-additions
         - Other / whole repository
     validations:

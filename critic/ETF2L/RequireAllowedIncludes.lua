@@ -38,6 +38,7 @@ local default_allowed = {
     "etf2l-connect/",
     "etf2l-director/",
     "etf2l-division/",
+    "etf2l-feedback/",
     "etf2l-maps/",
     "etf2l-pause/",
     "etf2l-sourcetv",

@@ -20,24 +20,9 @@ body:
         - etf2l-connect
         - etf2l-tournament-state
         - etf2l-director
+        - etf2l-feedback
         - etf2l-demo-additions
         - Other / whole repository
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Plugin version
-      description: The version `sm plugins list` shows for the plugin.
-      placeholder: 1.0.0
-    validations:
-      required: true
-  - type: input
-    id: sourcemod
-    attributes:
-      label: SourceMod and Metamod:Source versions
-      description: The output of `sm version` and `meta version`, short form is enough.
-      placeholder: SourceMod 1.12.0.7165, Metamod:Source 1.12.0-dev+1219
     validations:
       required: true
   - type: textarea
@@ -64,14 +49,22 @@ body:
     validations:
       required: true
   - type: textarea
+    id: report
+    attributes:
+      label: Server report
+      description: >-
+        Run `sm_etf2l_feedback` (plugin etf2l-feedback) in the server console and paste the report it prints or
+        writes to `addons/sourcemod/logs/etf2l_feedback_<date>-<time>.txt`. Read it first and cut what you do not
+        want public. If you cannot run it, write why instead, with the versions of the plugin and
+        SourceMod.
+      placeholder: |
+        # etf2l-feedback report
+        ...
+    validations:
+      required: true
+  - type: textarea
     id: logs
     attributes:
       label: Logs
-      description: Relevant lines of the server console, the SourceMod error log or the plugin's log.
-      render: shell
-  - type: textarea
-    id: plugins-list
-    attributes:
-      label: Other plugins and extensions
-      description: The output of `sm plugins list` and `sm exts list`, if another plugin may be involved.
+      description: Lines of the server console or the logs that the report does not hold, such as older ones.
       render: shell

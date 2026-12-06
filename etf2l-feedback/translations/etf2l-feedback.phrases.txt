@@ -1,0 +1,26 @@
+"Phrases"
+{
+	"Report written"
+	{
+		"#format"	"{1:s}"
+		"en"		"Report written to {value}{1}{default}. Paste it into your bug report."
+		"de"		"Bericht nach {value}{1}{default} geschrieben. Füge ihn in deinen Fehlerbericht ein."
+	}
+	"Report not written"
+	{
+		"#format"	"{1:s}"
+		"en"		"Cannot write the report to {value}{1}{default}, see the error log."
+		"de"		"Der Bericht kann nicht nach {value}{1}{default} geschrieben werden, siehe Fehlerlog."
+	}
+	"Report coming"
+	{
+		"#format"	"{1:s}"
+		"en"		"Writing the report to {value}{1}{default}, it follows in a moment."
+		"de"		"Schreibe den Bericht nach {value}{1}{default}, er folgt gleich."
+	}
+	"Report busy"
+	{
+		"en"		"A report is being written already, try again in a moment."
+		"de"		"Es wird schon ein Bericht geschrieben, versuche es gleich noch einmal."
+	}
+}

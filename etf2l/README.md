@@ -314,9 +314,10 @@ unknown subcommand.
 | `connect` | [etf2l-connect](../etf2l-connect/) | `sm_etf2l_connect` |
 | `tournament` | [etf2l-tournament-state](../etf2l-tournament-state/) | `sm_etf2l_tournament_state`, `sm_tournament` |
 | `director` | [etf2l-director](../etf2l-director/) | `sm_etf2l_director` |
+| `feedback` | [etf2l-feedback](../etf2l-feedback/) | `sm_etf2l_feedback` |
 
-etf2l-pause has a menu entry but no subcommand. etf2l-division, etf2l-tournament-state and
-etf2l-director have subcommands but no menu entry, and etf2l-api has neither.
+etf2l-pause has a menu entry but no subcommand. etf2l-division, etf2l-tournament-state,
+etf2l-director and etf2l-feedback have subcommands but no menu entry, and etf2l-api has neither.
 
 ## The ETF2L menu
 

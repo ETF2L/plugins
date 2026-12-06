@@ -1,10 +1,10 @@
 // Copyright 2026 ETF2L Contributors, davenonymous
 //
 // For the stocks of etf2l-common/serverinfo.inc, used by
-// etf2l-demo-additions-server-info: SourceMod reads the offset of the
-// running server's platform, so "ServerBits" tells whether the server runs
-// 32-bit or 64-bit, and with it whether SourceMod loads extensions from
-// extensions/ or extensions/x64/.
+// etf2l-demo-additions-server-info and etf2l-feedback: SourceMod reads the
+// offset of the running server's platform, so "ServerBits" tells whether the
+// server runs 32-bit or 64-bit, and with it whether SourceMod loads
+// extensions from extensions/ or extensions/x64/.
 "Games"
 {
 	"#default"

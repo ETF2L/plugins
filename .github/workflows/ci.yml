@@ -290,6 +290,11 @@ jobs:
               build/plugins/etf2l-division.smx
             files: etf2l-division/tests/fixtures=fixtures
             steamworks: etf2l-division/tests/fixtures
+          - plugin: etf2l-feedback
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-feedback.smx
           - plugin: etf2l-maps
             extensions: getopt smjansson smarchive
             plugins: |
