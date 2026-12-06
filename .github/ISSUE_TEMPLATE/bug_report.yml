@@ -1,0 +1,77 @@
+name: Bug report
+description: A plugin does something wrong or breaks.
+labels: [bug]
+body:
+  - type: dropdown
+    id: plugins
+    attributes:
+      label: Plugin
+      description: Which plugins are affected?
+      multiple: true
+      options:
+        - etf2l
+        - etf2l-api
+        - etf2l-team
+        - etf2l-division
+        - etf2l-maps
+        - etf2l-configs
+        - etf2l-sourcetv
+        - etf2l-pause
+        - etf2l-connect
+        - etf2l-tournament-state
+        - etf2l-director
+        - etf2l-demo-additions
+        - Other / whole repository
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: The version `sm plugins list` shows for the plugin.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: sourcemod
+    attributes:
+      label: SourceMod and Metamod:Source versions
+      description: The output of `sm version` and `meta version`, short form is enough.
+      placeholder: SourceMod 1.12.0.7165, Metamod:Source 1.12.0-dev+1219
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, on what kind of server (match, mix, pug, public)?
+      placeholder: |
+        1. Start a match on cp_sunshine with `mp_tournament 1`
+        2. Type `!pause` as a player of RED
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines of the server console, the SourceMod error log or the plugin's log.
+      render: shell
+  - type: textarea
+    id: plugins-list
+    attributes:
+      label: Other plugins and extensions
+      description: The output of `sm plugins list` and `sm exts list`, if another plugin may be involved.
+      render: shell

@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest a new feature or a change to a plugin.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: plugins
+    attributes:
+      label: Plugin
+      description: Which plugins would the change affect?
+      multiple: true
+      options:
+        - etf2l
+        - etf2l-api
+        - etf2l-team
+        - etf2l-division
+        - etf2l-maps
+        - etf2l-configs
+        - etf2l-sourcetv
+        - etf2l-pause
+        - etf2l-connect
+        - etf2l-tournament-state
+        - etf2l-director
+        - etf2l-demo-additions
+        - A new plugin
+        - Other / whole repository
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What do you want to do that the plugins do not allow, or make hard? Who runs into it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: How should it work? Commands, cvars, menus or messages you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds or other plugins you have tried.

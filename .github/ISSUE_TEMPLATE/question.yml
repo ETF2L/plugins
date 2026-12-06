@@ -1,0 +1,43 @@
+name: Question
+description: Ask about installing, configuring or using the plugins.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Each plugin's README covers its installation, commands and console variables. Please check it first.
+  - type: dropdown
+    id: plugins
+    attributes:
+      label: Plugin
+      description: Which plugins is the question about?
+      multiple: true
+      options:
+        - etf2l
+        - etf2l-api
+        - etf2l-team
+        - etf2l-division
+        - etf2l-maps
+        - etf2l-configs
+        - etf2l-sourcetv
+        - etf2l-pause
+        - etf2l-connect
+        - etf2l-tournament-state
+        - etf2l-director
+        - etf2l-demo-additions
+        - Other / whole repository
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to do, and what have you tried?
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: The plugin's cvars as you set them, if they matter.
+      render: shell
