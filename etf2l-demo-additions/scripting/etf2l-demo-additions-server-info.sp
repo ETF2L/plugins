@@ -27,6 +27,8 @@
 #include <smcrypto>
 #define REQUIRE_EXTENSIONS
 
+#include <etf2l-common/serverinfo>
+
 #pragma semicolon 1
 #pragma newdecls required
 
@@ -47,9 +49,6 @@ public Plugin myinfo = {
 #define MAX_LISTED_CVARS 256
 #define CVAR_NAME_LENGTH 128
 #define CRYPTO_LIBRARY "smcrypto"
-/* The gamedata whose offset "ServerBits" tells 32 or 64: SourceMod reads
- * the key of the running server's platform. */
-#define GAMEDATA_FILE "etf2l-demo-additions-server-info.games"
 
 /* How often the loaded plugins and running extensions are looked at. */
 #define CHECK_SECONDS 5.0
@@ -84,15 +83,6 @@ StringMap g_PendingKeys;
 /* Where SourceMod looks for the running server's extensions. */
 char g_ExtensionDirectory[PLATFORM_MAX_PATH];
 
-static const char PLUGIN_STATUS_NAMES[][] = {
-	"running", "paused", "error", "loaded", "failed", "created", "uncompiled", "badload", "evicted"
-};
-/* SourceMod's lookup of an extension's file for TF2 (core/logic/ExtensionSys.cpp): the
- * first that exists. "%1$s" is the directory, "%2$s" the extension's name. */
-static const char EXTENSION_FILE_FORMATS[][] = {
-	"%s/%s.2.tf2.so", "%s/%s.2.ep2v.so", "%s/auto.%s/%s.so", "%s/%s.so"
-};
-
 public void OnPluginStart() {
 	ReadExtensionDirectory();
 	g_Server = DemoTable.Declare("server-info/server", MAX_KEYS, true);
@@ -112,17 +102,11 @@ public void OnPluginStart() {
 /* The extension directory of the server's architecture; the plugin does not
  * run without the gamedata that tells it. */
 void ReadExtensionDirectory() {
-	GameData gamedata = new GameData(GAMEDATA_FILE);
-	if (gamedata == null) {
-		SetFailState("gamedata/%s.txt is missing", GAMEDATA_FILE);
+	char error[PLATFORM_MAX_PATH];
+	if (!ServerInfo_ReadExtensionDirectory(g_ExtensionDirectory, sizeof(g_ExtensionDirectory), error,
+	                                       sizeof(error))) {
+		SetFailState("%s", error);
 	}
-	int bits = gamedata.GetOffset("ServerBits");
-	delete gamedata;
-	if (bits != 32 && bits != 64) {
-		SetFailState("gamedata/%s.txt has no offset ServerBits of 32 or 64 for this platform", GAMEDATA_FILE);
-	}
-	BuildPath(Path_SM, g_ExtensionDirectory, sizeof(g_ExtensionDirectory), bits == 64 ? "extensions/x64" :
-	          "extensions");
 }
 
 public void OnAllPluginsLoaded() {
@@ -357,22 +341,16 @@ void WritePendingWithoutHash() {
  * empty record for every plugin it holds that is gone. */
 void WritePluginChanges() {
 	StringMap loaded = new StringMap();
-	Handle plugins = GetPluginIterator();
-	while (MorePlugins(plugins)) {
-		/* A plugin that failed while it loaded has no handle, and the natives
-		 * would read none as this plugin. */
-		Handle plugin = ReadPlugin(plugins);
-		if (plugin == null) {
-			continue;
-		}
-		char file[PLATFORM_MAX_PATH];
-		GetPluginFilename(plugin, file, sizeof(file));
+	ArrayList plugins = ServerInfo_ListPlugins();
+	for (int i = 0; i < plugins.Length; i++) {
+		ServerInfoPlugin plugin;
+		plugins.GetArray(i, plugin, sizeof(plugin));
 		char description[VALUE_LENGTH];
-		DescribePlugin(plugin, file, description, sizeof(description));
-		loaded.SetValue(file, true);
+		DescribePlugin(plugin, description, sizeof(description));
+		loaded.SetValue(plugin.file, true);
 		char path[PLATFORM_MAX_PATH];
-		BuildPath(Path_SM, path, sizeof(path), "plugins/%s", file);
-		WriteFileRecord(g_PluginsWritten, "plugin:", file, path, description);
+		BuildPath(Path_SM, path, sizeof(path), "plugins/%s", plugin.file);
+		WriteFileRecord(g_PluginsWritten, "plugin:", plugin.file, path, description);
 	}
 	delete plugins;
 	RemoveMissing(g_PluginsWritten, loaded, "plugin:");
@@ -380,24 +358,22 @@ void WritePluginChanges() {
 }
 
 /* The file, name, version, author and status. */
-void DescribePlugin(Handle plugin, const char[] file, char[] description, int maxlength) {
+void DescribePlugin(ServerInfoPlugin plugin, char[] description, int maxlength) {
 	description[0] = '\0';
-	AppendField(description, maxlength, file);
-	PluginInfo fields[] = {PlInfo_Name, PlInfo_Version, PlInfo_Author};
-	for (int i = 0; i < sizeof(fields); i++) {
-		char info[FIELD_LENGTH];
-		GetPluginInfo(plugin, fields[i], info, sizeof(info));
-		AppendField(description, maxlength, info);
-	}
-	AppendField(description, maxlength, PLUGIN_STATUS_NAMES[GetPluginStatus(plugin)]);
+	AppendField(description, maxlength, plugin.file);
+	AppendField(description, maxlength, plugin.name);
+	AppendField(description, maxlength, plugin.version);
+	AppendField(description, maxlength, plugin.author);
+	char status[SERVERINFO_STATUS_LENGTH];
+	ServerInfo_GetStatusName(plugin.status, status, sizeof(status));
+	AppendField(description, maxlength, status);
 }
 
 /* Writes every running extension the table does not hold as it is now, with
  * the file SourceMod loads for it, and an empty record for every extension
  * it holds that stopped. */
 void WriteExtensionChanges() {
-	StringMap running = new StringMap();
-	FindRunningExtensions(running);
+	StringMap running = ServerInfo_FindRunningExtensions(g_ExtensionDirectory);
 	StringMapSnapshot names = running.Snapshot();
 	for (int i = 0; i < names.Length; i++) {
 		char name[PLATFORM_MAX_PATH];
@@ -411,61 +387,6 @@ void WriteExtensionChanges() {
 	delete names;
 	RemoveMissing(g_ExtensionsWritten, running, "extension:");
 	delete running;
-}
-
-/* The extension's name of a file name: "x.ext" of "x.ext.2.tf2.so"; false
- * for a file that is no extension. */
-bool ExtensionNameOf(const char[] fileName, char[] name, int maxlength) {
-	int suffix = StrContains(fileName, ".ext.");
-	if (suffix == -1) {
-		return false;
-	}
-	strcopy(name, maxlength, fileName);
-	if (suffix + 4 < maxlength) {
-		name[suffix + 4] = '\0';
-	}
-	return true;
-}
-
-/* SourceMod gives plugins no list of its extensions, only the state of one
- * by name: every extension file of the server's extension directory is
- * asked, and the running ones are kept by name with the file SourceMod
- * loads for the name. */
-void FindRunningExtensions(StringMap running) {
-	DirectoryListing files = OpenDirectory(g_ExtensionDirectory);
-	if (files == null) {
-		return;
-	}
-	char fileName[PLATFORM_MAX_PATH];
-	FileType type;
-	while (files.GetNext(fileName, sizeof(fileName), type)) {
-		if (type != FileType_File) {
-			continue;
-		}
-		char name[PLATFORM_MAX_PATH];
-		if (!ExtensionNameOf(fileName, name, sizeof(name)) || running.ContainsKey(name)
-		    || GetExtensionFileStatus(name) != 1) {
-			continue;
-		}
-		char file[PLATFORM_MAX_PATH];
-		FindExtensionFile(name, file, sizeof(file));
-		running.SetString(name, file);
-	}
-	delete files;
-}
-
-/* The file SourceMod loads for an extension's name, by its lookup order. */
-void FindExtensionFile(const char[] name, char[] file, int maxlength) {
-	for (int i = 0; i < sizeof(EXTENSION_FILE_FORMATS); i++) {
-		if (StrContains(EXTENSION_FILE_FORMATS[i], "auto.") != -1) {
-			Format(file, maxlength, EXTENSION_FILE_FORMATS[i], g_ExtensionDirectory, name, name);
-		} else {
-			Format(file, maxlength, EXTENSION_FILE_FORMATS[i], g_ExtensionDirectory, name);
-		}
-		if (FileExists(file)) {
-			return;
-		}
-	}
 }
 
 /* Writes an empty record, which removes the key from the table, for every

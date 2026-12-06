@@ -57,8 +57,8 @@ removed. Demos get published, so list no cvar that holds a password or an addres
 SourceMod gives plugins no list of its extensions, and nothing about one but whether it runs. The plugin asks
 SourceMod about every extension file in the server's extension directory.
 That is `extensions/` on a 32-bit server and `extensions/x64/` on a 64-bit one; the gamedata file
-`etf2l-demo-additions-server-info.games.txt` tells which one is running. For every running extension it writes the
-file SourceMod loads for its name, by SourceMod's lookup order:
+`etf2l-common.games.txt`, shared by the ETF2L plugins, tells which one is running. For every running extension it
+writes the file SourceMod loads for its name, by SourceMod's lookup order:
 1. `<name>.2.tf2.so`
 2. `<name>.2.ep2v.so`
 3. `auto.<name>/<name>.so`

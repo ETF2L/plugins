@@ -32,6 +32,7 @@ local default_allowed = {
     "etf2l/",
     "etf2l-api",
     "etf2l-api/",
+    "etf2l-common/",
     "etf2l-configs/",
     "etf2l-connect",
     "etf2l-connect/",

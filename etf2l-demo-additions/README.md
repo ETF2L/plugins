@@ -51,10 +51,11 @@ addons/sourcemod/plugins/etf2l-demo-additions-inputs.smx
 addons/sourcemod/configs/etf2l-demo-additions-inputs.txt
 ```
 
-etf2l-demo-additions-server-info also needs its gamedata file, which tells it whether the server runs 32-bit or 64-bit:
+etf2l-demo-additions-server-info also needs the shared gamedata file of the ETF2L plugins, which tells it whether the
+server runs 32-bit or 64-bit:
 
 ```
-addons/sourcemod/gamedata/etf2l-demo-additions-server-info.games.txt
+addons/sourcemod/gamedata/etf2l-common.games.txt
 ```
 
 The lists say what is written: the console commands of etf2l-demo-additions-inputs, the client cvars of
