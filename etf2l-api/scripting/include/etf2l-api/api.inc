@@ -73,6 +73,7 @@ stock void Api_Init(ConVar url, ConVar timeout, ConVar maxAge) {
 
 stock void Api_CreateNatives() {
 	CreateNative("ETF2L_Request", Api_Native_Request);
+	CreateNative("ETF2L_GetApiStatus", Api_Native_GetApiStatus);
 }
 
 // ----------------------------------------------------------------- natives
@@ -115,6 +116,18 @@ static any Api_Native_Request(Handle plugin, int numParams) {
 	waiter.callback = Api_NewCallback(plugin, callback);
 	waiter.data = GetNativeCell(5);
 	Api_Join(key, endpoint, maxAge, waiter);
+	return 0;
+}
+
+static any Api_Native_GetApiStatus(Handle plugin, int numParams) {
+	int size = GetNativeCell(2);
+	if (size < 1) {
+		return ThrowNativeError(SP_ERROR_PARAM, "Invalid size %d of an ETF2LApiStatus", size);
+	}
+	ETF2LApiStatus status;
+	Http_FillStatus(status);
+	status.storedAnswers = Cache_CountStored();
+	SetNativeArray(1, status, size < sizeof(status) ? size : sizeof(status));
 	return 0;
 }
 

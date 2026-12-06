@@ -220,6 +220,6 @@ void OnTeam(ETF2LStatus status, ETF2LTeam team, any data)
 - [Getting started](docs/getting-started.md): requests, statuses, object lifetime, queries,
   pages and worked examples.
 - [Reference](docs/reference.md): every `Fetch` method, callback, object, query, enum and
-  constant.
+  constant, and `ETF2L_GetApiStatus`, the plugin's queue, rate limit and stored answers.
 - [Caching and the rate limit](docs/caching.md): what happens between `Fetch` and the callback,
   and every log line.

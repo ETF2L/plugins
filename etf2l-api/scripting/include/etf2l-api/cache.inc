@@ -109,6 +109,24 @@ stock void Cache_Prune(int days) {
 	}
 }
 
+// How many answers are stored.
+stock int Cache_CountStored() {
+	DirectoryListing directory = OpenDirectory(s_Directory);
+	if (directory == null) {
+		return 0;
+	}
+	int count = 0;
+	char name[PLATFORM_MAX_PATH];
+	FileType type;
+	while (directory.GetNext(name, sizeof(name), type)) {
+		if (type == FileType_File) {
+			count++;
+		}
+	}
+	delete directory;
+	return count;
+}
+
 // The stored envelope of the request, null when there is none that can be
 // read or it is not one for the request. The caller deletes it.
 static JsonObject Cache_Load(const char[] request) {

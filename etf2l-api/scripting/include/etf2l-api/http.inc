@@ -95,6 +95,10 @@ static bool s_IsBlocked;
 // left in its rate limit (HTTP_MAX_IN_FLIGHT when it did not say).
 static int s_InFlight;
 static int s_Remaining = HTTP_MAX_IN_FLIGHT;
+// What the API's last answer said is left, -1 when none said, and the Unix
+// time sending goes on after a used-up rate limit: for Http_FillStatus.
+static int s_ReportedRemaining = -1;
+static int s_BlockedUntil;
 // Whether the last answer was a failure: failures are logged when they
 // start and when they are over, not one by one.
 static bool s_IsFailing;
@@ -109,6 +113,17 @@ stock void Http_Init(ConVar url, ConVar timeout) {
 	s_Tickets = new IntMap();
 	s_Queue = new ArrayList(Queued_Size);
 	Http_PrepareTransferDirectory();
+}
+
+// The queue, the rate limit and whether the API fails, for
+// ETF2L_GetApiStatus; storedAnswers is the cache's.
+stock void Http_FillStatus(ETF2LApiStatus status) {
+	status.queued = s_Queue.Length;
+	status.inFlight = s_InFlight;
+	status.rateLimitLeft = s_ReportedRemaining;
+	int wait = s_BlockedUntil - GetTime();
+	status.waitSeconds = s_IsBlocked && wait > 0 ? wait : 0;
+	status.isFailing = s_IsFailing;
 }
 
 // Sends a GET of the path after every request with a lower order. The
@@ -383,8 +398,9 @@ static int Http_ReadRateLimitWait(SteamWorksHTTPRequest request) {
 // an answer that does not say leaves no limit known.
 static void Http_NoteRemaining(SteamWorksHTTPRequest request) {
 	int remaining;
-	s_Remaining = Http_ReadHeaderInt(request, HTTP_RATE_LIMIT_REMAINING_HEADER, remaining) ? remaining :
-		HTTP_MAX_IN_FLIGHT;
+	bool isTold = Http_ReadHeaderInt(request, HTTP_RATE_LIMIT_REMAINING_HEADER, remaining);
+	s_Remaining = isTold ? remaining : HTTP_MAX_IN_FLIGHT;
+	s_ReportedRemaining = isTold ? remaining : -1;
 }
 
 // The number in a header of the answer, asked for as written and in lower
@@ -444,6 +460,7 @@ static void Http_Block(int seconds) {
 		delay = HTTP_RETRY_MAX_DELAY;
 	}
 	s_IsBlocked = true;
+	s_BlockedUntil = GetTime() + RoundToCeil(delay);
 	ETF2L_LogInfo("The ETF2L API's rate limit is used up, requests wait %.0f seconds", delay);
 	CreateTimer(delay, Http_Timer_Unblock);
 }

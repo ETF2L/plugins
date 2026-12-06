@@ -32,6 +32,7 @@ Conventions on this page:
 - [Recruitment](#recruitment)
 - [Whitelists](#whitelists)
 - [Low-level natives](#low-level-natives)
+- [The plugin's status](#the-plugins-status)
 - [How answers differ from the API's JSON](#how-answers-differ-from-the-apis-json)
 
 ## Requests
@@ -723,9 +724,38 @@ enum ETF2LEndpoint {
 
 The etf2l-api plugin registers the library `etf2l-api`, and the include declares the dependency
 on it, required unless `REQUIRE_PLUGIN` is undefined. Included with `REQUIRE_PLUGIN` undefined, it marks
-these natives optional: `ETF2L_Request`, `ETF2L_RequestPlayers`, the eight `ETF2LObject` methods,
+these natives optional: `ETF2L_Request`, `ETF2L_RequestPlayers`, `ETF2L_GetApiStatus`, the eight `ETF2LObject` methods,
 and `ETF2LQuery`'s constructor, `SetString`, `SetInt`, `AddString` and `AddInt`. See
 [As an optional dependency](getting-started.md#as-an-optional-dependency).
+
+## The plugin's status
+
+`ETF2L_GetApiStatus` tells what the plugin is doing, for diagnostics such as a report for a bug.
+It answers at once, without a callback. It counts the
+stored answers by reading their directory, so call it when someone asks, not every frame.
+
+```sourcepawn
+enum struct ETF2LApiStatus {
+	int queued;        // requests waiting to be sent
+	int inFlight;      // requests on their way to the API
+	int rateLimitLeft; // requests left in the rate limit, as the API's last answer said; -1 when none said
+	int waitSeconds;   // seconds until sending goes on after the rate limit was used up; 0 while sending
+	bool isFailing;    // whether the last request failed
+	int storedAnswers; // answers stored in data/etf2l-api/cache/
+}
+
+native void ETF2L_GetApiStatus(any[] status, int size = sizeof(ETF2LApiStatus));
+```
+
+A plugin compiled against an older include, with fewer fields, gets the fields it has. A size
+below 1 is a native error.
+
+```sourcepawn
+ETF2LApiStatus status;
+ETF2L_GetApiStatus(status, sizeof(status));
+PrintToServer("%d queued, %d on their way, %d left in the rate limit", status.queued, status.inFlight,
+              status.rateLimitLeft);
+```
 
 ## How answers differ from the API's JSON
 

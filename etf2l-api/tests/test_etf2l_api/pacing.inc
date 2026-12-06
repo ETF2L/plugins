@@ -251,3 +251,66 @@ public void Test_SecondRefusalWithStoredAnswerIsStale() {
 	AssertAnsweredOnce(ETF2LStatus_Stale);
 	Assert.StrEqual(g_Text, "Eight Bit Heroes");
 }
+
+// ------------------------------------------------------------ the status
+
+public void Test_StatusOfAnIdlePlugin() {
+	ETF2LApiStatus status;
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.Equal(status.queued, 0);
+	Assert.Equal(status.inFlight, 0);
+	Assert.Equal(status.rateLimitLeft, -1, "no answer told the limit yet");
+	Assert.Equal(status.waitSeconds, 0);
+	Assert.False(status.isFailing);
+	Assert.Equal(status.storedAnswers, 0);
+}
+
+public void Test_StatusCountsQueuedAndInFlightRequests() {
+	FetchSixDifferentRequests();
+	Runner.Frames(1);
+	ETF2LApiStatus status;
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.Equal(status.inFlight, 4);
+	Assert.Equal(status.queued, 2);
+}
+
+public void Test_StatusTellsTheRateLimitLeft() {
+	RouteTeamWithRemaining("17");
+	ETF2LTeam.Fetch(4242, OnStatusOnly);
+	Runner.Frames(ANSWER_FRAMES);
+	ETF2LApiStatus status;
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.Equal(status.rateLimitLeft, 17);
+	Assert.Equal(status.storedAnswers, 1, "the answer was stored");
+}
+
+public void Test_StatusTellsTheWaitForTheReset() {
+	RunnerHttpRoute route = RouteTeamRefused(GetTime() + 20);
+	ETF2LTeam.Fetch(4242, OnStatusOnly);
+	Runner.Frames(ANSWER_FRAMES);
+	route.Remove();
+	ETF2LApiStatus status;
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.Equal(status.rateLimitLeft, 0);
+	Assert.Equal(status.queued, 1, "the refused request waits");
+	Assert.True(status.waitSeconds >= 19 && status.waitSeconds <= 22, "waits %d seconds", status.waitSeconds);
+	Runner.Seconds(23.0);
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.Equal(status.waitSeconds, 0);
+}
+
+public void Test_StatusTellsAFailingApi() {
+	RunnerHttp.Route(k_EHTTPMethodGET, API_URL ... "/team/4242", k_EHTTPStatusCode500InternalServerError);
+	ETF2LTeam.Fetch(4242, OnStatusOnly);
+	Runner.Frames(ANSWER_FRAMES);
+	ETF2LApiStatus status;
+	ETF2L_GetApiStatus(status, sizeof(status));
+	Assert.True(status.isFailing);
+}
+
+public void Test_StatusOfASmallerSizeGetsItsFields() {
+	int fields[2] = {-5, -5};
+	ETF2L_GetApiStatus(fields, sizeof(fields));
+	Assert.Equal(fields[0], 0, "queued");
+	Assert.Equal(fields[1], 0, "inFlight");
+}

@@ -468,6 +468,39 @@ native void ETF2L_Request(ETF2LEndpoint endpoint, const char[] id, ETF2LQuery qu
 native void ETF2L_RequestPlayers(ArrayList steamIds64, Function callback, any data = 0,
                                  int maxAge = ETF2L_MAXAGE_DEFAULT);
 
+/**
+ * What the etf2l-api plugin is doing, for diagnostics; ETF2L_GetApiStatus
+ * fills it.
+ */
+enum struct ETF2LApiStatus {
+	// Requests waiting to be sent.
+	int queued;
+	// Requests on their way to the API.
+	int inFlight;
+	// Requests left in the API's rate limit, as its last answer said; -1
+	// when no answer said.
+	int rateLimitLeft;
+	// Seconds until sending goes on after the rate limit was used up; 0
+	// while requests are sent.
+	int waitSeconds;
+	// Whether the last request failed.
+	bool isFailing;
+	// Answers stored on disk.
+	int storedAnswers;
+}
+
+/**
+ * Tells what the etf2l-api plugin is doing: its queue, the rate limit and
+ * the stored answers. Counting the stored answers reads their directory, so
+ * call it on demand, not every frame.
+ *
+ * @param status  An ETF2LApiStatus to fill.
+ * @param size    sizeof(ETF2LApiStatus); a smaller size, of an older
+ *                include, gets the fields it has.
+ * @error         A size below 1.
+ */
+native void ETF2L_GetApiStatus(any[] status, int size = sizeof(ETF2LApiStatus));
+
 // ETF2L_Request for the endpoints whose id is a number.
 stock void ETF2L_RequestById(ETF2LEndpoint endpoint, int id, ETF2LQuery query, Function callback, any data,
                              int maxAge) {
@@ -1733,6 +1766,7 @@ public SharedPlugin __pl_etf2l_api = {
 public void __pl_etf2l_api_SetNTVOptional() {
 	MarkNativeAsOptional("ETF2L_Request");
 	MarkNativeAsOptional("ETF2L_RequestPlayers");
+	MarkNativeAsOptional("ETF2L_GetApiStatus");
 	MarkNativeAsOptional("ETF2LObject.Has");
 	MarkNativeAsOptional("ETF2LObject.GetInt");
 	MarkNativeAsOptional("ETF2LObject.GetBool");
