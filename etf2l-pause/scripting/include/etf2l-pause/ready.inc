@@ -20,28 +20,38 @@
 #endif
 #define _etf2l_pause_ready_included
 
-static ConVar s_Enabled;
+static ConVar s_CvarEnabled;
 static bool s_Voting;
 static bool s_Ready[MAXPLAYERS + 1];
 
+/**
+ * Creates sm_etf2l_pause_ready and watches it.
+ */
 void Ready_Init() {
-	s_Enabled = CreateConVar("sm_etf2l_pause_ready", "0",
-	                         "Whether a match is unpaused only after every player of both teams said to be ready",
-	                         _, true, 0.0, true, 1.0);
-	s_Enabled.AddChangeHook(OnEnabledChanged);
+	s_CvarEnabled = CreateConVar("sm_etf2l_pause_ready", "0",
+	                             "Whether a match is unpaused only after every player of both teams said to be ready",
+	                             _, true, 0.0, true, 1.0);
+	s_CvarEnabled.AddChangeHook(OnEnabledChanged);
 	RegConsoleCmd("sm_ready", OnReadyCommand, "Says that you are ready for the unpause");
 }
 
-// Whether a player's unpause goes through the vote.
+/**
+ * Whether a player's unpause goes through the vote.
+ */
 bool Ready_IsRequired() {
-	return s_Enabled.BoolValue && Match_IsLive();
+	return s_CvarEnabled.BoolValue && Match_IsLive();
 }
 
+/**
+ * Whether the client said to be ready.
+ */
 bool Ready_IsReady(int client) {
 	return s_Ready[client];
 }
 
-// A player asks for the unpause: starts the vote or joins it.
+/**
+ * A player asks for the unpause: starts the vote or joins it.
+ */
 void Ready_Vote(int client) {
 	if (s_Ready[client]) {
 		return;
@@ -57,7 +67,9 @@ void Ready_Vote(int client) {
 	ETF2L_PrintToChatAll("%t", "Ready ask", name);
 }
 
-// A player takes the ready back.
+/**
+ * A player takes the ready back.
+ */
 void Ready_Withdraw(int client) {
 	if (!s_Ready[client]) {
 		return;
@@ -68,8 +80,10 @@ void Ready_Withdraw(int client) {
 	ETF2L_PrintToChatAll("{warning}%t", "Ready withdrawn", name, Ready_CountReady(), Ready_CountVoters());
 }
 
-// The countdown starts once every voter is ready; while nobody can answer,
-// the vote waits.
+/**
+ * The countdown starts once every voter is ready; while nobody can answer,
+ * the vote waits.
+ */
 void Ready_OnGameFrame() {
 	if (!s_Voting) {
 		return;
@@ -82,11 +96,16 @@ void Ready_OnGameFrame() {
 	Pause_OnEveryoneReady();
 }
 
+/**
+ * Forgets whether a player who left was ready.
+ */
 void Ready_OnClientDisconnect(int client) {
 	s_Ready[client] = false;
 }
 
-// Ends the vote without an unpause and forgets who was ready.
+/**
+ * Ends the vote without an unpause and forgets who was ready.
+ */
 void Ready_Reset() {
 	s_Voting = false;
 	for (int client = 1; client <= MaxClients; client++) {
@@ -94,12 +113,17 @@ void Ready_Reset() {
 	}
 }
 
-// The players the vote waits for: those of both teams whose connection is
-// not timing out, who could not answer.
+/**
+ * The players the vote waits for: those of both teams whose connection is
+ * not timing out, who could not answer.
+ */
 bool Ready_IsVoter(int client) {
 	return Match_IsPlayer(client) && !IsClientTimingOut(client);
 }
 
+/**
+ * The players who vote in the ready vote.
+ */
 int Ready_CountVoters() {
 	int voters = 0;
 	for (int client = 1; client <= MaxClients; client++) {
@@ -110,10 +134,16 @@ int Ready_CountVoters() {
 	return voters;
 }
 
+/**
+ * The voters of both teams who are ready.
+ */
 int Ready_CountReady() {
 	return Ready_CountReadyOf(TEAM_RED) + Ready_CountReadyOf(TEAM_BLU);
 }
 
+/**
+ * The voters of the team who are ready.
+ */
 int Ready_CountReadyOf(int team) {
 	int ready = 0;
 	for (int client = 1; client <= MaxClients; client++) {

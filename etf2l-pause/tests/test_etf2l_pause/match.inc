@@ -51,7 +51,7 @@ public void Test_RefereePausesOutsideTheLimits() {
 	Assert.True(g_Paused, "paused");
 	Received(kaiser, "referee paused the game.");
 	NotReceived(kaiser, "at the latest");
-	Assert.ClientMenu(kaiser, "Paused for 0:00 - referee");
+	Assert.ClientMenu(kaiser, "Paused for 00:00 - referee");
 	Runner.Seconds(15.0);
 	Assert.True(g_Paused, "without a time limit");
 }

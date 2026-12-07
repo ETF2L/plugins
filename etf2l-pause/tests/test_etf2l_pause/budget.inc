@@ -73,7 +73,7 @@ public void Test_PauseLengthEndsThePauseWithACountdown() {
 	StartMatch();
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
-	Received(kaiser, "This pause ends after 0:10 at the latest.");
+	Received(kaiser, "This pause ends after 00:10 at the latest.");
 	Runner.Seconds(4.5);
 	NotReceived(kaiser, "The time of this pause is up.");
 	Runner.Seconds(1.0);
@@ -133,7 +133,7 @@ public void Test_TotalLengthUsedUpLeavesNoPause() {
 	StartMatch();
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
-	Received(kaiser, "This pause ends after 0:10 at the latest.");
+	Received(kaiser, "This pause ends after 00:10 at the latest.");
 	Runner.Seconds(11.0);
 	Assert.False(g_Paused, "ended by the team's time");
 	Runner.ClientCommand(kaiser, "pause");
@@ -150,7 +150,7 @@ public void Test_TotalLengthCountsEarlierPauses() {
 	UnpauseNow();
 	Runner.ClearClientMessages(kaiser);
 	PauseBy(kaiser);
-	Received(kaiser, "This pause ends after 0:19 at the latest.");
+	Received(kaiser, "This pause ends after 00:19 at the latest.");
 }
 
 public void Test_SinglePauseLengthWinsOverMoreTotalTime() {
@@ -158,7 +158,7 @@ public void Test_SinglePauseLengthWinsOverMoreTotalTime() {
 	StartMatch();
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
-	Received(kaiser, "This pause ends after 1:00 at the latest.");
+	Received(kaiser, "This pause ends after 01:00 at the latest.");
 }
 
 public void Test_BudgetsFollowTheTeamsThroughASwitchOfSides() {
@@ -240,7 +240,7 @@ public void Test_ResetGivesTheRunningPauseTheTeamsTimeBack() {
 	Runner.Seconds(7.0);
 	UnpauseNow();
 	PauseBy(kaiser);
-	Received(kaiser, "This pause ends after 0:02 at the latest.");
+	Received(kaiser, "This pause ends after 00:02 at the latest.");
 	Runner.Command("sm_etf2l_pause_reset");
 	Runner.Seconds(4.0);
 	Assert.True(g_Paused, "the reset gave the pause all 10 seconds");
@@ -256,8 +256,8 @@ public void Test_ResetKeepsTheTimeThePauseHasLasted() {
 	Runner.Command("sm_etf2l_pause_reset");
 	Runner.Seconds(1.5);
 	Runner.ClientCommand(kaiser, "sm_pause");
-	Assert.ClientMenu(kaiser, "Paused for 0:05 - Red, manual");
-	Assert.ClientMenu(kaiser, "Time left: 0:59");
+	Assert.ClientMenu(kaiser, "Paused for 00:05 - Red, manual");
+	Assert.ClientMenu(kaiser, "Time left: 00:59");
 }
 
 public void Test_RefereeResetKeepsTheTimeOfANonTeamPause() {
@@ -268,5 +268,5 @@ public void Test_RefereeResetKeepsTheTimeOfANonTeamPause() {
 	Runner.Command("sm_etf2l_pause_reset");
 	Runner.Seconds(1.5);
 	Runner.ClientCommand(kaiser, "sm_pause");
-	Assert.ClientMenu(kaiser, "Paused for 0:04 - referee");
+	Assert.ClientMenu(kaiser, "Paused for 00:04 - referee");
 }

@@ -76,7 +76,7 @@ the next pause.
 
 - A pause ends at whichever limit comes first: the single pause's or the team's total. A team
   whose total time is used up has no pause left.
-- Chat says at the start when the pause ends at the latest: "This pause ends after 2:00 at the
+- Chat says at the start when the pause ends at the latest: "This pause ends after 02:00 at the
   latest."
 - The countdown starts early enough for the unpause to come on time, and chat says: "The time of
   this pause is up." No pause command cancels this countdown; a player who tries is told: "The
@@ -153,7 +153,7 @@ A player who moves to the spectators is not missing, and bots never are.
   are asked when the agreement vote is on; otherwise nothing happens.
 - **Cooldown:** after the unpause of a team's automatic pause, or of the agreed pause its opponents
   agreed to instead, its missing players pause nothing for `sm_etf2l_pause_auto_cooldown` seconds
-  (60). Chat tells it once per cooldown: "No automatic pause for Red: cooldown, 0:41 left." The
+  (60). Chat tells it once per cooldown: "No automatic pause for Red: cooldown, 00:41 left." The
   cooldown follows the team when it switches sides, as does the wait between two requests of the
   agreement vote.
 - With `sv_pausable 0` nothing is paused automatically either.

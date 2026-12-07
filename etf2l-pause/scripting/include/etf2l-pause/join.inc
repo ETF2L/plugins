@@ -29,7 +29,7 @@
 // else gets nothing from the server meanwhile, chat included.
 #define SNAPSHOT_TIMEOUT 3.0
 
-static ConVar s_Enabled;
+static ConVar s_CvarEnabled;
 // The players who became active during a pause and whose first snapshot has
 // not gone out, and the engine time at which the plugin stops waiting.
 static bool s_AwaitsSnapshot[MAXPLAYERS + 1];
@@ -42,30 +42,42 @@ static bool s_SendBegun;
 // Whether a player got its snapshot and the clients need the pause state.
 static bool s_PauseUntold;
 
+/**
+ * Creates sm_etf2l_pause_join and detours CGameClient::ShouldSendMessages.
+ */
 void Join_Init(GameData gamedata) {
-	s_Enabled = CreateConVar("sm_etf2l_pause_join", "1",
-	                         "Whether players can join while the game is paused "
-	                         ... "(a joining player is sent one snapshot)",
-	                         _, true, 0.0, true, 1.0);
+	s_CvarEnabled = CreateConVar("sm_etf2l_pause_join", "1",
+	                             "Whether players can join while the game is paused "
+	                             ... "(a joining player is sent one snapshot)",
+	                             _, true, 0.0, true, 1.0);
 
-	DynamicDetour detour = Detour_Find(gamedata, SHOULD_SEND_MESSAGES);
-	Detour_Hook(detour, SHOULD_SEND_MESSAGES, Hook_Pre, OnShouldSendMessages);
-	Detour_Hook(detour, SHOULD_SEND_MESSAGES, Hook_Post, OnShouldSendMessagesPost);
+	Detours_Require(gamedata, SHOULD_SEND_MESSAGES, OnShouldSendMessages, OnShouldSendMessagesPost);
 }
 
+/**
+ * A player who joins while the plugin's pause runs awaits their first
+ * snapshot.
+ */
 void Join_OnClientPutInServer(int client) {
 	// The engine has just made the client active: its first snapshot is due.
-	if (IsFakeClient(client) || !s_Enabled.BoolValue || !Engine_IsPaused() || !Pause_IsOwn()) {
+	if (IsFakeClient(client) || !s_CvarEnabled.BoolValue || !Engine_IsPaused() || !Pause_IsOwn()) {
 		return;
 	}
 	s_AwaitsSnapshot[client] = true;
 	s_GiveUpAt[client] = GetEngineTime() + SNAPSHOT_TIMEOUT;
 }
 
+/**
+ * Forgets the snapshot a player who left awaited.
+ */
 void Join_OnClientDisconnect(int client) {
 	s_AwaitsSnapshot[client] = false;
 }
 
+/**
+ * Sends the awaited snapshots of the frame, and forgets them once the
+ * engine runs again.
+ */
 void Join_OnGameFrame() {
 	if (s_SendBegun) {
 		s_SendBegun = false;

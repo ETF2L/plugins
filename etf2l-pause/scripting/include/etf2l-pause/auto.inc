@@ -17,8 +17,8 @@
 
 #define OPT_OUT_COOKIE "etf2l_pause_opt_out"
 
-static ConVar s_Enabled;
-static ConVar s_Cooldown;
+static ConVar s_CvarEnabled;
+static ConVar s_CvarCooldown;
 static Cookie s_OptOutCookie;
 // Whether the player's own going missing pauses nothing.
 static bool s_OptedOut[MAXPLAYERS + 1];
@@ -33,14 +33,18 @@ static bool s_WentMissing[TEAM_SLOTS];
 static float s_CooldownUntil[ROSTERS];
 static bool s_CooldownAnnounced[ROSTERS];
 
+/**
+ * Creates the cvars of the automatic pauses and the cookie of the players'
+ * opt-out.
+ */
 void Auto_Init() {
-	s_Enabled = CreateConVar("sm_etf2l_pause_auto", "1",
-	                         "Whether a match is paused at once for a team whose player disconnected or is timing out",
-	                         _, true, 0.0, true, 1.0);
-	s_Cooldown = CreateConVar("sm_etf2l_pause_auto_cooldown", "60",
-	                          "Seconds after the unpause of a team's pause for a missing player "
-	                          ... "in which it gets no automatic pause, 0 for none",
-	                          _, true, 0.0);
+	s_CvarEnabled = CreateConVar("sm_etf2l_pause_auto", "1",
+	                             "Whether a match is paused at once for a team whose player disconnected or is timing out",
+	                             _, true, 0.0, true, 1.0);
+	s_CvarCooldown = CreateConVar("sm_etf2l_pause_auto_cooldown", "60",
+	                              "Seconds after the unpause of a team's pause for a missing player "
+	                              ... "in which it gets no automatic pause, 0 for none",
+	                              _, true, 0.0);
 	s_OptOutCookie = new Cookie(OPT_OUT_COOKIE,
 	                            "Whether a match is not paused automatically when you disconnect or time out, 1 or 0",
 	                            CookieAccess_Private);
@@ -51,16 +55,25 @@ void Auto_Init() {
 	}
 }
 
+/**
+ * Whether a match pauses at once for a team whose player disconnected or
+ * is timing out.
+ */
 bool Auto_IsEnabled() {
-	return s_Enabled.BoolValue;
+	return s_CvarEnabled.BoolValue;
 }
 
+/**
+ * Whether the client opted out of automatic pauses for their team.
+ */
 bool Auto_HasOptedOut(int client) {
 	return s_OptedOut[client];
 }
 
-// Keeps the player's choice for later connections too, once the cookies
-// are there.
+/**
+ * Keeps the player's choice for later connections too, once the cookies
+ * are there.
+ */
 void Auto_SetOptedOut(int client, bool optedOut) {
 	s_OptedOut[client] = optedOut;
 	if (!HasOwnCookies(client)) {
@@ -70,12 +83,17 @@ void Auto_SetOptedOut(int client, bool optedOut) {
 	StoreOptOut(client);
 }
 
+/**
+ * Forgets the opt-out of the slot's previous player.
+ */
 void Auto_OnClientConnected(int client) {
 	s_OptedOut[client] = false;
 	s_ChoseBeforeCookies[client] = false;
 }
 
-// A choice made meanwhile wins over the stored one.
+/**
+ * A choice made meanwhile wins over the stored one.
+ */
 void Auto_OnClientCookiesCached(int client) {
 	if (!HasOwnCookies(client)) {
 		return;
@@ -90,6 +108,9 @@ void Auto_OnClientCookiesCached(int client) {
 	s_OptedOut[client] = StrEqual(value, "1");
 }
 
+/**
+ * Forgets the teams' missing players and cooldowns of the last map.
+ */
 void Auto_OnMapStart() {
 	s_NextCheck = 0.0;
 	for (int team = 0; team < TEAM_SLOTS; team++) {
@@ -104,17 +125,23 @@ void Auto_OnMapStart() {
 	}
 }
 
-// The game was unpaused: the end of a team's pause for a missing player
-// starts its cooldown.
+/**
+ * The game was unpaused: the end of a team's pause for a missing player
+ * starts its cooldown.
+ */
 void Auto_OnUnpaused(int team, bool forMissingPlayer) {
 	if (!forMissingPlayer) {
 		return;
 	}
 	int roster = Match_RosterOf(team);
-	s_CooldownUntil[roster] = GetEngineTime() + s_Cooldown.FloatValue;
+	s_CooldownUntil[roster] = GetEngineTime() + s_CvarCooldown.FloatValue;
 	s_CooldownAnnounced[roster] = false;
 }
 
+/**
+ * A player left: notes them as missing unless they were already, while
+ * timing out.
+ */
 void Auto_OnClientDisconnect(int client) {
 	bool missingAlready = s_TimingOut[client];
 	s_TimingOut[client] = false;
@@ -123,8 +150,10 @@ void Auto_OnClientDisconnect(int client) {
 	}
 }
 
-// Pauses in the frame after a player went missing, outside the engine's
-// disconnect.
+/**
+ * Pauses in the frame after a player went missing, outside the engine's
+ * disconnect.
+ */
 void Auto_OnGameFrame() {
 	PauseForMissingPlayer(TEAM_RED);
 	PauseForMissingPlayer(TEAM_BLU);
@@ -168,7 +197,7 @@ static void PauseForMissingPlayer(int team) {
 		return;
 	}
 	s_WentMissing[team] = false;
-	if (!s_Enabled.BoolValue || !Match_IsLive() || Engine_IsPaused()) {
+	if (!s_CvarEnabled.BoolValue || !Match_IsLive() || Engine_IsPaused()) {
 		return;
 	}
 	int roster = Match_RosterOf(team);
@@ -188,6 +217,6 @@ static void AnnounceCooldown(int team, float secondsLeft) {
 	char name[ESCAPED_TEAM_NAME_LENGTH];
 	Match_GetEscapedTeamName(team, name, sizeof(name));
 	char clock[16];
-	FormatClock(RoundToCeil(secondsLeft), clock, sizeof(clock));
+	Duration_Format(RoundToCeil(secondsLeft), clock, sizeof(clock));
 	ETF2L_PrintToChatAll("{muted}%t", "Auto cooldown", name, clock);
 }

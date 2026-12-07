@@ -21,8 +21,8 @@
 #define VOTE_SECONDS 20
 #define ASK_INTERVAL 60.0
 
-static ConVar s_Enabled;
-static ConVar s_Min;
+static ConVar s_CvarEnabled;
+static ConVar s_CvarMin;
 // The team whose vote runs, TEAM_NONE without one.
 static int s_AskingTeam = TEAM_NONE;
 static float s_VoteEndsAt;
@@ -33,18 +33,24 @@ static bool s_Agreed[MAXPLAYERS + 1];
 // The engine time from which each roster may ask again.
 static float s_MayAskAt[ROSTERS];
 
+/**
+ * Creates the cvars of the agreed pauses and registers sm_agree.
+ */
 void Agree_Init() {
-	s_Enabled = CreateConVar("sm_etf2l_pause_agree", "0",
-	                         "Whether a team without a pause left can pause a match when its opponents agree in a vote",
-	                         _, true, 0.0, true, 1.0);
-	s_Enabled.AddChangeHook(OnEnabledChanged);
-	s_Min = CreateConVar("sm_etf2l_pause_agree_min", "3",
-	                     "How many players of the other team must agree to such a pause "
-	                     ... "(all of them when the team is smaller)",
-	                     _, true, 1.0);
+	s_CvarEnabled = CreateConVar("sm_etf2l_pause_agree", "0",
+	                             "Whether a team without a pause left can pause a match when its opponents agree in a vote",
+	                             _, true, 0.0, true, 1.0);
+	s_CvarEnabled.AddChangeHook(OnEnabledChanged);
+	s_CvarMin = CreateConVar("sm_etf2l_pause_agree_min", "3",
+	                         "How many players of the other team must agree to such a pause "
+	                         ... "(all of them when the team is smaller)",
+	                         _, true, 1.0);
 	RegConsoleCmd("sm_agree", OnAgreeCommand, "Agrees to the pause the other team asks for");
 }
 
+/**
+ * Ends a vote of the last map and lets both rosters ask again.
+ */
 void Agree_OnMapStart() {
 	EndVote();
 	for (int roster = 0; roster < ROSTERS; roster++) {
@@ -52,11 +58,13 @@ void Agree_OnMapStart() {
 	}
 }
 
-// Starts the vote of the team's opponents, or tells the player who asked
-// (0 for the plugin, which is told nothing) why there is none. The plugin
-// asks for a missing player of the team.
+/**
+ * Starts the vote of the team's opponents, or tells the player who asked
+ * (0 for the plugin, which is told nothing) why there is none. The plugin
+ * asks for a missing player of the team.
+ */
 void Agree_Ask(int team, int client, bool forMissingPlayer) {
-	if (!s_Enabled.BoolValue) {
+	if (!s_CvarEnabled.BoolValue) {
 		Refuse(client, "No pauses left");
 		return;
 	}
@@ -70,7 +78,7 @@ void Agree_Ask(int team, int client, bool forMissingPlayer) {
 		Refuse(client, "Agree wait", RoundToCeil(s_MayAskAt[roster] - now));
 		return;
 	}
-	int opponents = Match_OpponentOf(team);
+	int opponents = Game_OpponentOf(team);
 	int voters = CountPlayers(opponents);
 	if (voters == 0) {
 		Refuse(client, "Agree nobody");
@@ -80,7 +88,7 @@ void Agree_Ask(int team, int client, bool forMissingPlayer) {
 	s_VoteEndsAt = now + float(VOTE_SECONDS);
 	s_MayAskAt[roster] = now + ASK_INTERVAL;
 	s_ForMissingPlayer = forMissingPlayer;
-	s_YesNeeded = s_Min.IntValue < voters ? s_Min.IntValue : voters;
+	s_YesNeeded = s_CvarMin.IntValue < voters ? s_CvarMin.IntValue : voters;
 
 	char asking[ESCAPED_TEAM_NAME_LENGTH];
 	Match_GetEscapedTeamName(team, asking, sizeof(asking));
@@ -89,6 +97,10 @@ void Agree_Ask(int team, int client, bool forMissingPlayer) {
 	ETF2L_PrintToChatAll("{warning}%t", "Agree ask", asking, asked, s_YesNeeded, VOTE_SECONDS);
 }
 
+/**
+ * Settles a running vote: ended by another pause or the match's end, a
+ * pause once enough players agreed, declined when its time is up.
+ */
 void Agree_OnGameFrame() {
 	if (s_AskingTeam == TEAM_NONE) {
 		return;
@@ -99,7 +111,7 @@ void Agree_OnGameFrame() {
 		EndVote();
 		return;
 	}
-	if (CountAgreed(Match_OpponentOf(team)) >= s_YesNeeded) {
+	if (CountAgreed(Game_OpponentOf(team)) >= s_YesNeeded) {
 		bool forMissingPlayer = s_ForMissingPlayer;
 		EndVote();
 		Pause_ByAgreement(team, forMissingPlayer);
@@ -112,23 +124,34 @@ void Agree_OnGameFrame() {
 	char asking[ESCAPED_TEAM_NAME_LENGTH];
 	Match_GetEscapedTeamName(team, asking, sizeof(asking));
 	char asked[ESCAPED_TEAM_NAME_LENGTH];
-	Match_GetEscapedTeamName(Match_OpponentOf(team), asked, sizeof(asked));
+	Match_GetEscapedTeamName(Game_OpponentOf(team), asked, sizeof(asked));
 	ETF2L_PrintToChatAll("{warning}%t", "Agree declined", asked, asking);
 }
 
+/**
+ * Forgets the agreement of a player who left.
+ */
 void Agree_OnClientDisconnect(int client) {
 	s_Agreed[client] = false;
 }
 
+/**
+ * Whether a team without a pause left may ask its opponents for one.
+ */
 bool Agree_IsEnabled() {
-	return s_Enabled.BoolValue;
+	return s_CvarEnabled.BoolValue;
 }
 
-// The team whose vote runs, TEAM_NONE without one.
+/**
+ * The team whose vote runs, TEAM_NONE without one.
+ */
 int Agree_AskingTeam() {
 	return s_AskingTeam;
 }
 
+/**
+ * The seconds left of the running vote, 0 without one.
+ */
 int Agree_SecondsLeft() {
 	if (s_AskingTeam == TEAM_NONE) {
 		return 0;
@@ -137,33 +160,44 @@ int Agree_SecondsLeft() {
 	return left > 0.0 ? RoundToCeil(left) : 0;
 }
 
-// How many more players of the asked team must agree.
+/**
+ * How many more players of the asked team must agree.
+ */
 int Agree_MoreNeeded() {
 	if (s_AskingTeam == TEAM_NONE) {
 		return 0;
 	}
-	int more = s_YesNeeded - CountAgreed(Match_OpponentOf(s_AskingTeam));
+	int more = s_YesNeeded - CountAgreed(Game_OpponentOf(s_AskingTeam));
 	return more > 0 ? more : 0;
 }
 
-// The seconds until the team may ask again, 0 when it may.
+/**
+ * The seconds until the team may ask again, 0 when it may.
+ */
 int Agree_SecondsUntilAsk(int team) {
 	float wait = s_MayAskAt[Match_RosterOf(team)] - GetEngineTime();
 	return wait > 0.0 ? RoundToCeil(wait) : 0;
 }
 
-// Whether the client is a player of the team that is asked.
+/**
+ * Whether the client is a player of the team that is asked.
+ */
 bool Agree_IsAsked(int client) {
 	return s_AskingTeam != TEAM_NONE
 		&& Match_IsPlayer(client)
-		&& GetClientTeam(client) == Match_OpponentOf(s_AskingTeam);
+		&& GetClientTeam(client) == Game_OpponentOf(s_AskingTeam);
 }
 
+/**
+ * Whether the client agreed in the running vote.
+ */
 bool Agree_HasAgreed(int client) {
 	return s_Agreed[client];
 }
 
-// An asked player agrees to the pause.
+/**
+ * An asked player agrees to the pause.
+ */
 void Agree_Accept(int client) {
 	if (!Agree_IsAsked(client)) {
 		ThrowError("Client %d is not asked for a pause", client);

@@ -172,7 +172,7 @@ public void Test_PauseByTheGameIsNoticed() {
 	g_Paused = true;
 	Runner.Frames(1);
 	Assert.FloatEqual(FindConVar("sm_flood_time").FloatValue, 0.0, 0.0001, "the pause chat is on");
-	Assert.ClientMenu(kaiser, "Paused for 0:00");
+	Assert.ClientMenu(kaiser, "Paused for 00:00");
 }
 
 public void Test_UnpauseByTheGameEndsTheCountdownSilently() {
@@ -194,7 +194,7 @@ public void Test_PauseRightAfterAnUnpauseByTheGameIsANewPause() {
 	g_Paused = false;
 	Runner.ClientCommand(kaiser, "pause");
 	Runner.ClientCommand(kaiser, "sm_pause");
-	Assert.ClientMenu(kaiser, "Paused for 0:00");
+	Assert.ClientMenu(kaiser, "Paused for 00:00");
 }
 
 public void Test_MapChangeDuringTheCountdownEndsThePause() {

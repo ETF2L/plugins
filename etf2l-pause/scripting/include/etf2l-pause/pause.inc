@@ -25,8 +25,8 @@
 #endif
 #define _etf2l_pause_pause_included
 
-static ConVar s_Pausable;
-static ConVar s_CountdownSeconds;
+static ConVar s_CvarPausable;
+static ConVar s_CvarCountdownSeconds;
 // The timer of the countdown's next step, null without a countdown.
 static Handle s_Countdown;
 static int s_SecondsLeft;
@@ -52,21 +52,26 @@ static bool s_ForMissingPlayer;
 // unpauses. A pause something else started may end by itself.
 static bool s_Own;
 
+/**
+ * Finds sv_pausable and creates sm_etf2l_pause_countdown.
+ */
 void Pause_Init() {
-	s_Pausable = FindConVar("sv_pausable");
-	s_CountdownSeconds = CreateConVar("sm_etf2l_pause_countdown", "5",
-	                                  "Seconds of the countdown before the game is unpaused, 0 unpauses at once",
-	                                  _, true, 0.0);
+	s_CvarPausable = FindConVar("sv_pausable");
+	s_CvarCountdownSeconds = CreateConVar("sm_etf2l_pause_countdown", "5",
+	                                      "Seconds of the countdown before the game is unpaused, 0 unpauses at once",
+	                                      _, true, 0.0);
 	AddCommandListener(OnPauseCommand, "pause");
 	AddCommandListener(OnSetPauseCommand, "setpause");
 	AddCommandListener(OnUnpauseCommand, "unpause");
 }
 
-// Whether the client may pause and unpause: the console, and clients in the
-// game, while sv_pausable allows pausing; in a live match its players and
-// the referees only.
+/**
+ * Whether the client may pause and unpause: the console, and clients in the
+ * game, while sv_pausable allows pausing; in a live match its players and
+ * the referees only.
+ */
 bool Pause_MayUse(int client) {
-	if (!s_Pausable.BoolValue) {
+	if (!s_CvarPausable.BoolValue) {
 		return false;
 	}
 	if (client == 0) {
@@ -78,52 +83,75 @@ bool Pause_MayUse(int client) {
 	return !Match_IsLive() || Match_IsPlayer(client) || Match_IsReferee(client);
 }
 
-// Whether a pause the client starts is the pause of the client's team,
-// bound by the match rules: a player's in a live match.
+/**
+ * Whether a pause the client starts is the pause of the client's team,
+ * bound by the match rules: a player's in a live match.
+ */
 bool Pause_IsTeamPause(int client) {
 	return Match_IsLive() && !Match_IsReferee(client);
 }
 
-// Whether the client's unpause goes through the ready vote: a player's
-// while the vote is required.
+/**
+ * Whether the client's unpause goes through the ready vote: a player's
+ * while the vote is required.
+ */
 bool Pause_IsUnpauseVoted(int client) {
 	return Ready_IsRequired() && !Match_IsReferee(client);
 }
 
-// The team the running pause belongs to, TEAM_NONE for nobody's.
+/**
+ * The team the running pause belongs to, TEAM_NONE for nobody's.
+ */
 int Pause_Team() {
 	return s_Team;
 }
 
+/**
+ * The kind of the running pause.
+ */
 PauseKind Pause_Kind() {
 	return s_Kind;
 }
 
-// Whether the plugin started the running pause, without an end of its own.
+/**
+ * Whether the plugin started the running pause, without an end of its own.
+ */
 bool Pause_IsOwn() {
 	return s_Own;
 }
 
-// The seconds the game has been paused, whoever paused it, 0 while it runs.
+/**
+ * The seconds the game has been paused, whoever paused it, 0 while it runs.
+ */
 float Pause_SecondsPaused() {
 	return s_WasPaused ? GetEngineTime() - s_PausedSince : 0.0;
 }
 
+/**
+ * Whether the countdown to unpause runs.
+ */
 bool Pause_IsCountingDown() {
 	return s_Countdown != null;
 }
 
-// Whether the running countdown ends with the pause's time, which no pause
-// command cancels.
+/**
+ * Whether the running countdown ends with the pause's time, which no pause
+ * command cancels.
+ */
 bool Pause_IsCountdownForced() {
 	return s_Countdown != null && s_CountdownForced;
 }
 
+/**
+ * The seconds left of the countdown to unpause, 0 without one.
+ */
 int Pause_CountdownSecondsLeft() {
 	return s_Countdown != null ? s_SecondsLeft : 0;
 }
 
-// The pause panel's actions, with the same checks as the pause commands.
+/**
+ * The pause panel's actions, with the same checks as the pause commands.
+ */
 void Pause_Start(int client) {
 	if (!Pause_MayUseCommands(client) || Engine_IsPaused()) {
 		return;
@@ -131,6 +159,9 @@ void Pause_Start(int client) {
 	RequestPause(client);
 }
 
+/**
+ * The client asks to unpause, where they may use the pause commands.
+ */
 void Pause_Unpause(int client) {
 	if (!Pause_MayUseCommands(client)) {
 		return;
@@ -138,6 +169,10 @@ void Pause_Unpause(int client) {
 	Pause_RequestUnpause(client);
 }
 
+/**
+ * The client stops the countdown to unpause, where they may use the pause
+ * commands.
+ */
 void Pause_CancelUnpause(int client) {
 	if (!Pause_MayUseCommands(client) || s_Countdown == null) {
 		return;
@@ -145,7 +180,9 @@ void Pause_CancelUnpause(int client) {
 	CancelCountdown(client);
 }
 
-// Ends a pause whose time is up, so that the unpause comes with it.
+/**
+ * Ends a pause whose time is up, so that the unpause comes with it.
+ */
 void Pause_OnGameFrame() {
 	NoticeChange();
 	if (s_Countdown != null || !IsTimeRunningOut()) {
@@ -155,6 +192,9 @@ void Pause_OnGameFrame() {
 	StartCountdown();
 }
 
+/**
+ * Forgets the pause and its countdown at the end of the map.
+ */
 void Pause_OnMapEnd() {
 	// The timer does not outlive the map (TIMER_FLAG_NO_MAPCHANGE), and the
 	// pause no longer belongs to anyone: the budgets start anew.
@@ -162,10 +202,12 @@ void Pause_OnMapEnd() {
 	ForgetPause();
 }
 
-// Pauses a live match for a team from its budget, or asks its opponents
-// when it has none. The client is the player who asked, 0 for the plugin.
+/**
+ * Pauses a live match for a team from its budget, or asks its opponents
+ * when it has none. The client is the player who asked, 0 for the plugin.
+ */
 void Pause_ForTeam(int team, PauseKind kind, int client) {
-	if (!s_Pausable.BoolValue || Engine_IsPaused()) {
+	if (!s_CvarPausable.BoolValue || Engine_IsPaused()) {
 		return;
 	}
 	bool forMissingPlayer = kind == PauseKind_Auto;
@@ -177,16 +219,20 @@ void Pause_ForTeam(int team, PauseKind kind, int client) {
 	PauseGame(team, kind, client, forMissingPlayer);
 }
 
-// Pauses for a team whose opponents agreed to it, asked for a missing
-// player of the team or by one of its players.
+/**
+ * Pauses for a team whose opponents agreed to it, asked for a missing
+ * player of the team or by one of its players.
+ */
 void Pause_ByAgreement(int team, bool forMissingPlayer) {
-	if (!s_Pausable.BoolValue || Engine_IsPaused()) {
+	if (!s_CvarPausable.BoolValue || Engine_IsPaused()) {
 		return;
 	}
 	PauseGame(team, PauseKind_Agreed, 0, forMissingPlayer);
 }
 
-// A player or referee asks for the unpause of the paused game.
+/**
+ * A player or referee asks for the unpause of the paused game.
+ */
 void Pause_RequestUnpause(int client) {
 	if (!Engine_IsPaused() || s_Countdown != null) {
 		return;
@@ -201,7 +247,9 @@ void Pause_RequestUnpause(int client) {
 	StartCountdown();
 }
 
-// Unpauses after the countdown once every player is ready.
+/**
+ * Unpauses after the countdown once every player is ready.
+ */
 void Pause_OnEveryoneReady() {
 	if (!Engine_IsPaused() || s_Countdown != null) {
 		return;
@@ -244,15 +292,17 @@ static Action OnUnpauseCommand(int client, const char[] command, int argc) {
 	return Plugin_Handled;
 }
 
-// Pause_MayUse for a pause command, sm_ready or the panel, which tells a
-// client in the game who may not use it why: sv_pausable 0, or a live
-// match it does not play in.
+/**
+ * Pause_MayUse for a pause command, sm_ready or the panel, which tells a
+ * client in the game who may not use it why: sv_pausable 0, or a live
+ * match it does not play in.
+ */
 bool Pause_MayUseCommands(int client) {
 	if (Pause_MayUse(client)) {
 		return true;
 	}
 	if (client != 0 && IsClientInGame(client)) {
-		ETF2L_PrintToChat(client, "{warning}%t", s_Pausable.BoolValue ? "Not in match" : "Not pausable");
+		ETF2L_PrintToChat(client, "{warning}%t", s_CvarPausable.BoolValue ? "Not in match" : "Not pausable");
 	}
 	return false;
 }
@@ -298,7 +348,7 @@ static void AnnouncePause(int client) {
 		}
 		case PauseKind_Agreed: {
 			char opponents[ESCAPED_TEAM_NAME_LENGTH];
-			Match_GetEscapedTeamName(Match_OpponentOf(s_Team), opponents, sizeof(opponents));
+			Match_GetEscapedTeamName(Game_OpponentOf(s_Team), opponents, sizeof(opponents));
 			ETF2L_PrintToChatAll("{highlight}%t", "Paused by agreement", opponents, team);
 		}
 	}
@@ -307,7 +357,7 @@ static void AnnouncePause(int client) {
 		return;
 	}
 	char length[16];
-	FormatClock(RoundToFloor(seconds), length, sizeof(length));
+	Duration_Format(RoundToFloor(seconds), length, sizeof(length));
 	ETF2L_PrintToChatAll("{muted}%t", "Pause ends", length);
 }
 
@@ -357,14 +407,14 @@ static void ForgetPause() {
 // countdown lasts.
 static bool IsTimeRunningOut() {
 	float secondsLeft = Budget_PauseSecondsLeft();
-	return secondsLeft != NO_TIME_LIMIT && secondsLeft <= float(s_CountdownSeconds.IntValue);
+	return secondsLeft != NO_TIME_LIMIT && secondsLeft <= float(s_CvarCountdownSeconds.IntValue);
 }
 
 // Starts the countdown, which ends the ready vote and ends with the pause's
 // time when that comes first: its first step is then shorter than a second.
 static void StartCountdown() {
 	Ready_Reset();
-	float seconds = float(s_CountdownSeconds.IntValue);
+	float seconds = float(s_CvarCountdownSeconds.IntValue);
 	s_CountdownForced = IsTimeRunningOut();
 	if (s_CountdownForced) {
 		seconds = Budget_PauseSecondsLeft();

@@ -18,8 +18,6 @@
 #endif
 #define _etf2l_pause_panel_included
 
-#define PANEL_MENU_ENTRY "pause"
-#define PANEL_MENU_ORDER 20
 #define PANEL_REDRAW_INTERVAL 1.0
 // The forced panel is sent for this long and redrawn every second while the
 // game is paused. Cancelling a menu sends nothing to the client, so after
@@ -79,15 +77,16 @@ static PanelAction s_ShownAction[MAXPLAYERS + 1] = {PanelAction_None, ...};
 static float s_ActionSettlesAt[MAXPLAYERS + 1];
 static float s_NextRedraw;
 
+/**
+ * Registers sm_pause, which shows the pause panel.
+ */
 void Panel_Init() {
 	RegConsoleCmd("sm_pause", OnPauseCommand, "Shows the pause panel");
 }
 
-// Adds the entry to the ETF2L menu, whenever the etf2l plugin is (re)loaded.
-void Panel_AddMenuEntry() {
-	ETF2L_AddMenuEntry(PANEL_MENU_ENTRY, "Pause", OnMenuEntrySelect, PANEL_MENU_ORDER, 0, OnMenuEntryDisplay);
-}
-
+/**
+ * Opens the panel for everyone at the start of a pause.
+ */
 void Panel_OnPaused() {
 	for (int client = 1; client <= MaxClients; client++) {
 		s_SeenThisPause[client] = s_Origin[client] != PanelOrigin_None;
@@ -95,7 +94,9 @@ void Panel_OnPaused() {
 	ForceOpen();
 }
 
-// The forced panels close; the ones the players opened stay.
+/**
+ * The forced panels close; the ones the players opened stay.
+ */
 void Panel_OnUnpaused() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (s_Origin[client] != PanelOrigin_Forced) {
@@ -109,6 +110,10 @@ void Panel_OnUnpaused() {
 	RedrawAll();
 }
 
+/**
+ * Redraws the open panels every PANEL_REDRAW_INTERVAL, and opens them for
+ * everyone during a pause.
+ */
 void Panel_OnGameFrame() {
 	float now = GetEngineTime();
 	if (now < s_NextRedraw) {
@@ -121,12 +126,18 @@ void Panel_OnGameFrame() {
 	RedrawAll();
 }
 
+/**
+ * Forgets every client's panel.
+ */
 void Panel_OnMapEnd() {
 	for (int client = 1; client <= MaxClients; client++) {
 		Panel_OnClientDisconnect(client);
 	}
 }
 
+/**
+ * Forgets the panel of a client who left.
+ */
 void Panel_OnClientDisconnect(int client) {
 	s_Origin[client] = PanelOrigin_None;
 	s_SeenThisPause[client] = false;
@@ -143,16 +154,22 @@ static Action OnPauseCommand(int client, int args) {
 	return Plugin_Handled;
 }
 
-static void OnMenuEntrySelect(int client, const char[] id) {
+/**
+ * Opens the panel from the entry of the ETF2L menu, with Back to it.
+ */
+void Panel_OpenFromMenu(int client) {
 	Open(client, PanelOrigin_Menu);
 }
 
-static void OnMenuEntryDisplay(int client, const char[] id, char[] label, int maxlength) {
+/**
+ * The label of the entry of the ETF2L menu: the pause's state.
+ */
+void Panel_FormatMenuEntry(int client, char[] label, int maxlength) {
 	if (Pause_IsCountingDown()) {
 		FormatEx(label, maxlength, "%T", "Entry unpausing", client);
 	} else if (Engine_IsPaused()) {
 		char clock[16];
-		FormatClock(RoundToFloor(Pause_SecondsPaused()), clock, sizeof(clock));
+		Duration_Format(RoundToFloor(Pause_SecondsPaused()), clock, sizeof(clock));
 		FormatEx(label, maxlength, "%T", "Entry paused", client, clock);
 	} else if (Agree_AskingTeam() != TEAM_NONE) {
 		char team[TEAM_NAME_LENGTH];
@@ -277,7 +294,7 @@ static void FormatTitle(int client, char[] title, int maxlength) {
 		return;
 	}
 	char clock[16];
-	FormatClock(RoundToFloor(Pause_SecondsPaused()), clock, sizeof(clock));
+	Duration_Format(RoundToFloor(Pause_SecondsPaused()), clock, sizeof(clock));
 	int owner = Pause_Team();
 	char team[TEAM_NAME_LENGTH];
 	if (owner != TEAM_NONE) {
@@ -326,7 +343,7 @@ static void AddState(ETF2LPanel panel, int client) {
 	if (Engine_IsPaused()) {
 		float secondsLeft = Budget_PauseSecondsLeft();
 		if (secondsLeft != NO_TIME_LIMIT) {
-			FormatClock(RoundToCeil(secondsLeft), clock, sizeof(clock));
+			Duration_Format(RoundToCeil(secondsLeft), clock, sizeof(clock));
 			FormatEx(line, sizeof(line), "%T", "Panel time left", client, clock);
 			panel.AddText("%s", line);
 		}
@@ -340,7 +357,7 @@ static void AddState(ETF2LPanel panel, int client) {
 	if (asking == TEAM_NONE) {
 		return;
 	}
-	int asked = Match_OpponentOf(asking);
+	int asked = Game_OpponentOf(asking);
 	char askingName[TEAM_NAME_LENGTH];
 	Match_TeamName(asking, askingName, sizeof(askingName));
 	char askedName[TEAM_NAME_LENGTH];
@@ -355,7 +372,7 @@ static void AddState(ETF2LPanel panel, int client) {
 	}
 	panel.AddText("%s", line);
 	panel.AddText(" ");
-	FormatClock(Agree_SecondsLeft(), clock, sizeof(clock));
+	Duration_Format(Agree_SecondsLeft(), clock, sizeof(clock));
 	FormatEx(line, sizeof(line), "%T", "Panel request needed", client, Agree_MoreNeeded(), askedName, clock);
 	panel.AddText("%s", line);
 }
@@ -436,8 +453,8 @@ static PanelAction PausedActionOf(int client) {
 static void FormatAction(int client, PanelAction action, char[] label, int maxlength) {
 	int team = GetClientTeam(client);
 	char opponents[TEAM_NAME_LENGTH];
-	if (Match_IsTeam(team)) {
-		Match_TeamName(Match_OpponentOf(team), opponents, sizeof(opponents));
+	if (Game_IsPlayingTeam(team)) {
+		Match_TeamName(Game_OpponentOf(team), opponents, sizeof(opponents));
 	}
 	char clock[16];
 	switch (action) {
@@ -448,7 +465,7 @@ static void FormatAction(int client, PanelAction action, char[] label, int maxle
 			FormatEx(label, maxlength, "%T", "Panel ask", client, opponents);
 		}
 		case PanelAction_AskLater: {
-			FormatClock(Agree_SecondsUntilAsk(team), clock, sizeof(clock));
+			Duration_Format(Agree_SecondsUntilAsk(team), clock, sizeof(clock));
 			FormatEx(label, maxlength, "%T", "Panel ask later", client, opponents, clock);
 		}
 		case PanelAction_NoPauseLeft: {

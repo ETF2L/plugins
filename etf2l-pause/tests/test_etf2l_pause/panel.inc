@@ -41,8 +41,8 @@ public void Test_PanelIsForcedOpenOnAPauseWithoutTheZeroKey() {
 	int kaiser = Player("kaiser", TEAM_RED);
 	int zed = Player("zed", TEAM_BLU);
 	Runner.Command("pause");
-	Assert.ClientMenu(zed, "Paused for 0:00\n \n->6. Unpause\n \n->8. [X] Automatic pause if I disconnect");
-	Assert.ClientMenu(kaiser, "Paused for 0:00");
+	Assert.ClientMenu(zed, "Paused for 00:00\n \n->6. Unpause\n \n->8. [X] Automatic pause if I disconnect");
+	Assert.ClientMenu(kaiser, "Paused for 00:00");
 	Assert.Equal(Runner.ClientMenuKeys(zed) & BIT_ZERO, 0, "no 0 key");
 }
 
@@ -64,7 +64,7 @@ public void Test_PanelIsRedrawnEverySecond() {
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
 	Runner.Seconds(3.5);
-	Assert.ClientMenu(kaiser, "Paused for 0:03");
+	Assert.ClientMenu(kaiser, "Paused for 00:03");
 }
 
 public void Test_ForcedPanelClosesWithTheUnpause() {
@@ -88,7 +88,7 @@ public void Test_ForcedPanelStaysOnTheScreenWhilePaused() {
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
 	Runner.Seconds(10.0);
-	Assert.ClientMenu(kaiser, "Paused for 0:");
+	Assert.ClientMenu(kaiser, "Paused for 00:");
 }
 
 public void Test_PanelOpenedByThePlayerStaysAfterTheUnpause() {
@@ -163,8 +163,8 @@ public void Test_PanelShowsTheMatchPause() {
 	int kaiser = Player("kaiser", TEAM_RED);
 	Player("zed", TEAM_BLU);
 	PauseBy(kaiser);
-	Assert.ClientMenu(kaiser, "Paused for 0:00 - Red, manual\n \nRed: paused once (0:00)\nBlue: no pause yet\n \n"
-	                  ... "Time left: 1:00\n");
+	Assert.ClientMenu(kaiser, "Paused for 00:00 - Red, manual\n \nRed: paused once (00:00)\nBlue: no pause yet\n \n"
+	                  ... "Time left: 01:00\n");
 }
 
 public void Test_PanelShowsWhatTheTeamsPaused() {
@@ -174,7 +174,7 @@ public void Test_PanelShowsWhatTheTeamsPaused() {
 	Runner.Seconds(10.5);
 	UnpauseNow();
 	Runner.ClientCommand(kaiser, "sm_pause");
-	Assert.ClientMenu(kaiser, "Red: paused once (0:10)\nBlue: no pause yet");
+	Assert.ClientMenu(kaiser, "Red: paused once (00:10)\nBlue: no pause yet");
 }
 
 public void Test_PanelShowsTheBudgetsLeft() {
@@ -182,7 +182,7 @@ public void Test_PanelShowsTheBudgetsLeft() {
 	StartMatch();
 	int kaiser = Player("kaiser", TEAM_RED);
 	PauseBy(kaiser);
-	Assert.ClientMenu(kaiser, "Red: 1 manual, 5:00 left\nBlue: 2 manual, 5:00 left");
+	Assert.ClientMenu(kaiser, "Red: 1 manual, 05:00 left\nBlue: 2 manual, 05:00 left");
 }
 
 public void Test_PanelShowsPausesOfBothKinds() {
@@ -218,7 +218,7 @@ public void Test_PanelAsksTheOpponents() {
 	Assert.Equal(Runner.ClientMenuKeys(kaiser) & BIT_ACTION, 0, "the asking team has no key 6");
 
 	Runner.ClientCommand(zed, "sm_pause");
-	Assert.ClientMenu(zed, "Red asks for a pause!\n \nAt least 1 more Blue player(s) need to accept (0:20)");
+	Assert.ClientMenu(zed, "Red asks for a pause!\n \nAt least 1 more Blue player(s) need to accept (00:20)");
 	Runner.ClientCommand(tobi, "sm_pause");
 	Assert.ClientMenu(tobi, "Red asks Blue for a pause.");
 
@@ -236,7 +236,7 @@ public void Test_PanelShowsTheWaitBeforeTheNextAsk() {
 	Runner.ClientCommand(kaiser, "pause");
 	Runner.Seconds(20.5);
 	Runner.ClientCommand(kaiser, "sm_pause");
-	Assert.ClientMenu(kaiser, "\n6. Ask Blue again in 0:40\n");
+	Assert.ClientMenu(kaiser, "\n6. Ask Blue again in 00:40\n");
 }
 
 public void Test_PanelHasNoActionForSpectatorsInAMatch() {

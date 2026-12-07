@@ -14,8 +14,6 @@
 #define _etf2l_pause_match_included
 
 #define TEAM_NONE 0
-#define TEAM_RED 2
-#define TEAM_BLU 3
 // The size of an array indexed by team.
 #define TEAM_SLOTS 4
 // The two teams by the side they started the map on, which they keep through
@@ -29,78 +27,89 @@
 #define REFEREE_OVERRIDE "sm_etf2l_pause_referee"
 #define REFEREE_FLAG ADMFLAG_GENERIC
 
-static ConVar s_Tournament;
+static ConVar s_CvarTournament;
 // The game rules can only be read while a map runs.
 static bool s_MapRunning;
 
+/**
+ * Finds mp_tournament.
+ */
 void Match_Init() {
-	s_Tournament = FindConVar("mp_tournament");
+	s_CvarTournament = FindConVar("mp_tournament");
 }
 
+/**
+ * A map runs.
+ */
 void Match_OnMapStart() {
 	s_MapRunning = true;
 }
 
+/**
+ * No map runs.
+ */
 void Match_OnMapEnd() {
 	s_MapRunning = false;
 }
 
+/**
+ * Whether a tournament match is live: a map runs, the teams readied up and
+ * the game is not over.
+ */
 bool Match_IsLive() {
 	return s_MapRunning
-		&& s_Tournament.BoolValue
+		&& s_CvarTournament.BoolValue
 		&& GameRules_GetProp("m_bAwaitingReadyRestart") == 0
 		&& GameRules_GetProp("m_bInWaitingForPlayers") == 0
 		&& GameRules_GetRoundState() != RoundState_GameOver;
 }
 
-bool Match_IsTeam(int team) {
-	return team == TEAM_RED || team == TEAM_BLU;
-}
-
-int Match_OpponentOf(int team) {
-	return team == TEAM_RED ? TEAM_BLU : TEAM_RED;
-}
-
-// Whether the teams play on the other side than at the start of the map.
-bool Match_AreTeamsSwitched() {
-	return GameRules_GetProp("m_bTeamsSwitched") != 0;
-}
-
-// The roster that plays as the team now: 0 for the one that started the map
-// as RED, 1 for the other.
+/**
+ * The roster that plays as the team now: 0 for the one that started the map
+ * as RED, 1 for the other.
+ */
 int Match_RosterOf(int team) {
-	if (!Match_IsTeam(team)) {
+	if (!Game_IsPlayingTeam(team)) {
 		ThrowError("Team %d is no roster", team);
 	}
-	bool startedAsRed = (team == TEAM_RED) != Match_AreTeamsSwitched();
+	bool startedAsRed = (team == TEAM_RED) != Game_AreTeamsSwitched();
 	return startedAsRed ? 0 : 1;
 }
 
-// A human on one of the two teams. Bots never count.
+/**
+ * A human on one of the two teams. Bots never count.
+ */
 bool Match_IsPlayer(int client) {
 	return client > 0
 		&& IsClientInGame(client)
 		&& !IsFakeClient(client)
-		&& Match_IsTeam(GetClientTeam(client));
+		&& Game_IsPlayingTeam(GetClientTeam(client));
 }
 
-// The console, RCON, and admins in the game on neither team: no rule binds
-// them. A client still connecting has no team and is no referee yet.
+/**
+ * The console, RCON, and admins in the game on neither team: no rule binds
+ * them. A client still connecting has no team and is no referee yet.
+ */
 bool Match_IsReferee(int client) {
 	if (client == 0) {
 		return true;
 	}
 	return IsClientInGame(client)
-		&& !Match_IsTeam(GetClientTeam(client))
+		&& !Game_IsPlayingTeam(GetClientTeam(client))
 		&& CheckCommandAccess(client, REFEREE_OVERRIDE, REFEREE_FLAG, true);
 }
 
+/**
+ * The game's name of the team ("Red" or "Blue").
+ */
 void Match_TeamName(int team, char[] name, int length) {
 	GetTeamName(team, name, length);
 }
 
-// The game's name of the team ("Red" or "Blue"), escaped as outside text for
-// a message.
+/**
+ * The game's name of the team ("Red" or "Blue"), escaped as outside text for
+ * a message.
+ */
 void Match_GetEscapedTeamName(int team, char[] name, int length) {
 	char raw[TEAM_NAME_LENGTH];
 	Match_TeamName(team, raw, sizeof(raw));

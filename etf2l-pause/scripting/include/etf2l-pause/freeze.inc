@@ -24,27 +24,31 @@
 // The position of "paused" among the arguments of ProcessUsercmds.
 #define PARAM_PAUSED 5
 
-static ConVar s_Freeze;
+static ConVar s_CvarFreeze;
 
+/**
+ * Creates sm_etf2l_pause_freeze and detours the player's simulation and
+ * user commands.
+ */
 void Freeze_Init(GameData gamedata) {
-	s_Freeze = CreateConVar("sm_etf2l_pause_freeze", "1",
-	                        "Whether players are frozen while the game is paused: "
-	                        ... "1 skips their simulation and user commands, 0 is the game's own behaviour",
-	                        _, true, 0.0, true, 1.0);
-	Detour_Enable(gamedata, PROCESS_USERCMDS, OnProcessUsercmds);
-	Detour_Enable(gamedata, PHYSICS_SIMULATE, OnPhysicsSimulate);
+	s_CvarFreeze = CreateConVar("sm_etf2l_pause_freeze", "1",
+	                            "Whether players are frozen while the game is paused: "
+	                            ... "1 skips their simulation and user commands, 0 is the game's own behaviour",
+	                            _, true, 0.0, true, 1.0);
+	Detours_Require(gamedata, PROCESS_USERCMDS, OnProcessUsercmds);
+	Detours_Require(gamedata, PHYSICS_SIMULATE, OnPhysicsSimulate);
 }
 
 static MRESReturn OnProcessUsercmds(int client, DHookParam params) {
 	bool paused = params.Get(PARAM_PAUSED);
-	if (!paused || !s_Freeze.BoolValue) {
+	if (!paused || !s_CvarFreeze.BoolValue) {
 		return MRES_Ignored;
 	}
 	return MRES_Supercede;
 }
 
 static MRESReturn OnPhysicsSimulate(int client) {
-	if (!s_Freeze.BoolValue || !Engine_IsPausedThisFrame()) {
+	if (!s_CvarFreeze.BoolValue || !Engine_IsPausedThisFrame()) {
 		return MRES_Ignored;
 	}
 	return MRES_Supercede;

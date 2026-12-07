@@ -27,20 +27,23 @@
 #pragma newdecls required
 
 #define GAMEDATA "etf2l-pause.games"
+#define MENU_ENTRY_ID "pause"
+#define MENU_ENTRY_ORDER 20
 
-#include "etf2l-pause/clock.inc"
-#include "etf2l-pause/detour.inc"
-#include "etf2l-pause/engine.inc"
-#include "etf2l-pause/match.inc"
-#include "etf2l-pause/budget.inc"
-#include "etf2l-pause/freeze.inc"
-#include "etf2l-pause/chat.inc"
-#include "etf2l-pause/pause.inc"
-#include "etf2l-pause/agree.inc"
-#include "etf2l-pause/ready.inc"
-#include "etf2l-pause/auto.inc"
-#include "etf2l-pause/join.inc"
-#include "etf2l-pause/panel.inc"
+#include <etf2l-common/detours>
+#include <etf2l-common/duration>
+#include <etf2l-common/game>
+#include <etf2l-pause/engine>
+#include <etf2l-pause/match>
+#include <etf2l-pause/budget>
+#include <etf2l-pause/freeze>
+#include <etf2l-pause/chat>
+#include <etf2l-pause/pause>
+#include <etf2l-pause/agree>
+#include <etf2l-pause/ready>
+#include <etf2l-pause/auto>
+#include <etf2l-pause/join>
+#include <etf2l-pause/panel>
 
 // The release version: CI passes ETF2L_VERSION to spcomp from the VERSION file.
 #if !defined ETF2L_VERSION
@@ -83,14 +86,27 @@ public void OnPluginStart() {
 
 public void OnAllPluginsLoaded() {
 	if (LibraryExists("etf2l")) {
-		Panel_AddMenuEntry();
+		RegisterWithEtf2l();
 	}
 }
 
 public void OnLibraryAdded(const char[] name) {
 	if (StrEqual(name, "etf2l")) {
-		Panel_AddMenuEntry();
+		RegisterWithEtf2l();
 	}
+}
+
+// The entry of the ETF2L menu, whenever the etf2l plugin is (re)loaded.
+static void RegisterWithEtf2l() {
+	ETF2L_AddMenuEntry(MENU_ENTRY_ID, "Pause", Menu_OnSelect, MENU_ENTRY_ORDER, 0, Menu_OnDisplay);
+}
+
+static void Menu_OnSelect(int client, const char[] id) {
+	Panel_OpenFromMenu(client);
+}
+
+static void Menu_OnDisplay(int client, const char[] id, char[] label, int maxlength) {
+	Panel_FormatMenuEntry(client, label, maxlength);
 }
 
 public void OnPluginEnd() {

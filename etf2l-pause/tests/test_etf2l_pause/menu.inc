@@ -19,7 +19,7 @@ public void Test_MenuEntryShowsThePause() {
 	Runner.Command("pause");
 	Runner.Seconds(2.0);
 	Runner.ClientCommand(tobi, "sm_etf2l");
-	Assert.ClientMenu(tobi, "->1. Pause (paused 0:02)");
+	Assert.ClientMenu(tobi, "->1. Pause (paused 00:02)");
 }
 
 public void Test_MenuEntryShowsTheCountdown() {

@@ -27,6 +27,10 @@ static Handle s_GetPlayerSlot;
 // Whether the game is paused, as of the start of the running game frame.
 static bool s_PausedThisFrame;
 
+/**
+ * Prepares the calls into the engine; fails the plugin when one cannot be
+ * found.
+ */
 void Engine_Init(GameData gamedata) {
 	StartPrepSDKCall(SDKCall_Engine);
 	PrepSDKCall_SetFromConf(gamedata, SDKConf_Signature, "CVEngineServer::IsPaused");
@@ -50,35 +54,48 @@ void Engine_Init(GameData gamedata) {
 	s_PausedThisFrame = Engine_IsPaused();
 }
 
-// Called first in every game frame, before the game simulates anything.
+/**
+ * Called first in every game frame, before the game simulates anything.
+ */
 void Engine_OnGameFrame() {
 	s_PausedThisFrame = Engine_IsPaused();
 }
 
+/**
+ * Whether the engine is paused.
+ */
 bool Engine_IsPaused() {
 	return SDKCall(s_IsPaused);
 }
 
-// Engine_IsPaused without asking the engine, for the game frame's hooks.
+/**
+ * Engine_IsPaused without asking the engine, for the game frame's hooks.
+ */
 bool Engine_IsPausedThisFrame() {
 	return s_PausedThisFrame;
 }
 
-// Pauses or unpauses and tells every client. Pausing a paused game only
-// tells the clients again, which a player who joined during the pause needs.
+/**
+ * Pauses or unpauses and tells every client. Pausing a paused game only
+ * tells the clients again, which a player who joined during the pause needs.
+ */
 void Engine_SetPaused(bool paused) {
 	SDKCall(s_SetPausedForced, paused, PAUSE_WITHOUT_END);
 	s_PausedThisFrame = paused;
 }
 
-// Makes the engine send entity snapshots at the end of this frame although
-// the game is paused.
+/**
+ * Makes the engine send entity snapshots at the end of this frame although
+ * the game is paused.
+ */
 void Engine_SendSnapshotsThisFrame() {
 	SDKCall(s_ForceSend);
 }
 
-// The client index of the engine's CGameClient at the address, as the
-// engine hands it to the detours of its methods.
+/**
+ * The client index of the engine's CGameClient at the address, as the
+ * engine hands it to the detours of its methods.
+ */
 int Engine_ClientOf(Address gameClient) {
 	int slot = SDKCall(s_GetPlayerSlot, gameClient);
 	return slot + 1;

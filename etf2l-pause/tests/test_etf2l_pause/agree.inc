@@ -44,7 +44,7 @@ public void Test_AgreedPauseCostsNothing() {
 	AskForAgreement(kaiser);
 	Runner.ClientCommand(zed, "sm_agree");
 	Runner.Frames(1);
-	Assert.ClientMenu(kaiser, "Paused for 0:00 - agreed for Red");
+	Assert.ClientMenu(kaiser, "Paused for 00:00 - agreed for Red");
 	NotReceived(kaiser, "at the latest");
 	Runner.Seconds(15.0);
 	Assert.True(g_Paused, "the team's time does not end it");

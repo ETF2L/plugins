@@ -13,7 +13,7 @@ public void Test_DisconnectPausesForTheTeam() {
 	Runner.Frames(1);
 	Assert.True(g_Paused, "paused at once");
 	Received(kaiser, "[ETF2L|Pause] Game paused automatically: Red is missing a player.");
-	Assert.ClientMenu(kaiser, "Paused for 0:00 - Red, automatic");
+	Assert.ClientMenu(kaiser, "Paused for 00:00 - Red, automatic");
 }
 
 public void Test_TeamNameShowsAsWritten() {
@@ -107,7 +107,7 @@ public void Test_CooldownAfterAnAutomaticPause() {
 	Runner.Disconnect(zed);
 	Runner.Frames(1);
 	Assert.False(g_Paused, "within the cooldown");
-	Received(kaiser, "No automatic pause for Red: cooldown, 0:50 left.");
+	Received(kaiser, "No automatic pause for Red: cooldown, 00:50 left.");
 }
 
 public void Test_CooldownIsAnnouncedOnce() {

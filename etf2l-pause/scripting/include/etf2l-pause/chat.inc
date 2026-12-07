@@ -28,10 +28,18 @@ static float s_LastTalk[MAXPLAYERS + 1];
 static bool s_FloodTimeHeld;
 static float s_FloodTime;
 
+/**
+ * Detours CBasePlayer::CanPlayerTalk, which the game answers with false
+ * while paused.
+ */
 void Chat_Init(GameData gamedata) {
-	Detour_Enable(gamedata, CAN_PLAYER_TALK, OnCanPlayerTalk);
+	Detours_Require(gamedata, CAN_PLAYER_TALK, OnCanPlayerTalk);
 }
 
+/**
+ * Clears the players' last talk times and turns antiflood's flood time off
+ * for the pause.
+ */
 void Chat_OnPaused() {
 	for (int client = 1; client <= MaxClients; client++) {
 		s_LastTalk[client] = 0.0;
@@ -46,6 +54,9 @@ void Chat_OnPaused() {
 	floodTime.FloatValue = FLOOD_TIME_OFF;
 }
 
+/**
+ * Gives antiflood its flood time back.
+ */
 void Chat_OnUnpaused() {
 	if (!s_FloodTimeHeld) {
 		return;

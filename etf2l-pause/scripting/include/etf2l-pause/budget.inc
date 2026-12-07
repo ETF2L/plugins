@@ -38,11 +38,11 @@ enum PauseKind {
 #define NO_TIME_LIMIT -1.0
 #define RESET_COMMAND "sm_etf2l_pause_reset"
 
-static ConVar s_ManualLimit;
-static ConVar s_AutoLimit;
-static ConVar s_Limit;
-static ConVar s_Length;
-static ConVar s_LengthTotal;
+static ConVar s_CvarManualLimit;
+static ConVar s_CvarAutoLimit;
+static ConVar s_CvarLimit;
+static ConVar s_CvarLength;
+static ConVar s_CvarLengthTotal;
 static int s_ManualPauses[ROSTERS];
 static int s_AutoPauses[ROSTERS];
 static float s_SecondsPaused[ROSTERS];
@@ -54,27 +54,33 @@ static PauseKind s_PausingKind = PauseKind_Unbound;
 static float s_ClockStart;
 static float s_PauseLength = NO_TIME_LIMIT;
 
+/**
+ * Creates the cvars of the teams' pause budgets.
+ */
 void Budget_Init() {
-	s_ManualLimit = CreateConVar("sm_etf2l_pause_manual_limit", "-1",
-	                             "How many times per map the players of a team may pause a match, -1 for no limit",
-	                             _, true, -1.0);
-	s_AutoLimit = CreateConVar("sm_etf2l_pause_auto_limit", "-1",
-	                           "How many times per map a match is paused automatically for a team, -1 for no limit",
+	s_CvarManualLimit = CreateConVar("sm_etf2l_pause_manual_limit", "-1",
+	                                 "How many times per map the players of a team may pause a match, -1 for no limit",
+	                                 _, true, -1.0);
+	s_CvarAutoLimit = CreateConVar("sm_etf2l_pause_auto_limit", "-1",
+	                               "How many times per map a match is paused automatically for a team, -1 for no limit",
+	                               _, true, -1.0);
+	s_CvarLimit = CreateConVar("sm_etf2l_pause_limit", "-1",
+	                           "How many pauses per map a team has in a match, manual and automatic ones together, "
+	                           ... "-1 for no limit",
 	                           _, true, -1.0);
-	s_Limit = CreateConVar("sm_etf2l_pause_limit", "-1",
-	                       "How many pauses per map a team has in a match, manual and automatic ones together, "
-	                       ... "-1 for no limit",
-	                       _, true, -1.0);
-	s_Length = CreateConVar("sm_etf2l_pause_length", "0",
-	                        "Seconds a single pause of a team may last in a match, 0 for no limit",
-	                        _, true, 0.0);
-	s_LengthTotal = CreateConVar("sm_etf2l_pause_length_total", "0",
-	                             "Seconds all pauses of a team may last combined per map, 0 for no limit",
-	                             _, true, 0.0);
+	s_CvarLength = CreateConVar("sm_etf2l_pause_length", "0",
+	                            "Seconds a single pause of a team may last in a match, 0 for no limit",
+	                            _, true, 0.0);
+	s_CvarLengthTotal = CreateConVar("sm_etf2l_pause_length_total", "0",
+	                                 "Seconds all pauses of a team may last combined per map, 0 for no limit",
+	                                 _, true, 0.0);
 	RegAdminCmd(RESET_COMMAND, OnResetCommand, ADMFLAG_GENERIC,
 	            "Gives both teams all their pauses and pause time back");
 }
 
+/**
+ * Gives both rosters their full budgets again.
+ */
 void Budget_Reset() {
 	for (int roster = 0; roster < ROSTERS; roster++) {
 		s_ManualPauses[roster] = 0;
@@ -83,19 +89,23 @@ void Budget_Reset() {
 	}
 }
 
-// Whether the team can start a manual or automatic pause from its budget.
+/**
+ * Whether the team can start a manual or automatic pause from its budget.
+ */
 bool Budget_Has(int team, PauseKind kind) {
 	return Budget_PausesLeft(team, kind) != 0 && Budget_SecondsLeft(team) != 0.0;
 }
 
-// The team's pauses of a kind (manual or automatic) that are left, or
-// NO_LIMIT.
+/**
+ * The team's pauses of a kind (manual or automatic) that are left, or
+ * NO_LIMIT.
+ */
 int Budget_PausesLeft(int team, PauseKind kind) {
 	int roster = RosterOf(team);
 	int ofKind = kind == PauseKind_Manual
-		? PausesLeftOf(s_ManualLimit.IntValue, s_ManualPauses[roster])
-		: PausesLeftOf(s_AutoLimit.IntValue, s_AutoPauses[roster]);
-	int ofBoth = PausesLeftOf(s_Limit.IntValue, s_ManualPauses[roster] + s_AutoPauses[roster]);
+		? PausesLeftOf(s_CvarManualLimit.IntValue, s_ManualPauses[roster])
+		: PausesLeftOf(s_CvarAutoLimit.IntValue, s_AutoPauses[roster]);
+	int ofBoth = PausesLeftOf(s_CvarLimit.IntValue, s_ManualPauses[roster] + s_AutoPauses[roster]);
 	if (ofKind == NO_LIMIT) {
 		return ofBoth;
 	}
@@ -105,9 +115,11 @@ int Budget_PausesLeft(int team, PauseKind kind) {
 	return ofKind < ofBoth ? ofKind : ofBoth;
 }
 
-// The seconds the team's pauses may still last, or NO_TIME_LIMIT.
+/**
+ * The seconds the team's pauses may still last, or NO_TIME_LIMIT.
+ */
 float Budget_SecondsLeft(int team) {
-	float total = s_LengthTotal.FloatValue;
+	float total = s_CvarLengthTotal.FloatValue;
 	if (total <= 0.0) {
 		return NO_TIME_LIMIT;
 	}
@@ -115,13 +127,15 @@ float Budget_SecondsLeft(int team) {
 	return left > 0.0 ? left : 0.0;
 }
 
-// The game got paused for the team with a pause of the kind: its clock
-// starts and its length is fixed.
+/**
+ * The game got paused for the team with a pause of the kind: its clock
+ * starts and its length is fixed.
+ */
 void Budget_StartTeamPause(int team, PauseKind kind) {
 	if (s_PausingTeam != TEAM_NONE) {
 		ThrowError("A pause of team %d starts while one of team %d runs", team, s_PausingTeam);
 	}
-	if (!Match_IsTeam(team)) {
+	if (!Game_IsPlayingTeam(team)) {
 		ThrowError("Team %d has no pause budget", team);
 	}
 	s_PausingTeam = team;
@@ -130,8 +144,10 @@ void Budget_StartTeamPause(int team, PauseKind kind) {
 	s_PauseLength = LengthOf(team, kind);
 }
 
-// The game got unpaused: the ended team pause's charge, if one ran, is
-// taken from its team.
+/**
+ * The game got unpaused: the ended team pause's charge, if one ran, is
+ * taken from its team.
+ */
 void Budget_EndTeamPause() {
 	if (s_PausingTeam == TEAM_NONE) {
 		return;
@@ -140,18 +156,24 @@ void Budget_EndTeamPause() {
 	ForgetTeamPause();
 }
 
-// The running pause no longer belongs to anyone: the budgets start anew
-// with the next map.
+/**
+ * The running pause no longer belongs to anyone: the budgets start anew
+ * with the next map.
+ */
 void Budget_OnMapEnd() {
 	ForgetTeamPause();
 }
 
-// The seconds the running team pause may last, or NO_TIME_LIMIT.
+/**
+ * The seconds the running team pause may last, or NO_TIME_LIMIT.
+ */
 float Budget_PauseLength() {
 	return s_PauseLength;
 }
 
-// The seconds the running team pause may still last, or NO_TIME_LIMIT.
+/**
+ * The seconds the running team pause may still last, or NO_TIME_LIMIT.
+ */
 float Budget_PauseSecondsLeft() {
 	if (s_PausingTeam == TEAM_NONE || s_PauseLength == NO_TIME_LIMIT) {
 		return NO_TIME_LIMIT;
@@ -163,7 +185,7 @@ float Budget_PauseSecondsLeft() {
 // The seconds a pause of the team that starts now may last, or
 // NO_TIME_LIMIT. A pause that costs no time is not held against the team's.
 static float LengthOf(int team, PauseKind kind) {
-	float single = s_Length.FloatValue > 0.0 ? s_Length.FloatValue : NO_TIME_LIMIT;
+	float single = s_CvarLength.FloatValue > 0.0 ? s_CvarLength.FloatValue : NO_TIME_LIMIT;
 	if (!IsCharged(kind)) {
 		return single;
 	}
@@ -177,7 +199,9 @@ static float LengthOf(int team, PauseKind kind) {
 	return single < left ? single : left;
 }
 
-// Takes one manual or automatic pause from the team.
+/**
+ * Takes one manual or automatic pause from the team.
+ */
 void Budget_SpendPause(int team, PauseKind kind) {
 	int roster = RosterOf(team);
 	switch (kind) {
@@ -222,21 +246,25 @@ static int PausesLeftOf(int limit, int used) {
 }
 
 static int RosterOf(int team) {
-	if (!Match_IsTeam(team)) {
+	if (!Game_IsPlayingTeam(team)) {
 		ThrowError("Team %d has no pause budget", team);
 	}
 	return Match_RosterOf(team);
 }
 
-// Whether the client may give the teams their pauses back: the console and
-// referees with access to the command. An admin on a team is a player.
+/**
+ * Whether the client may give the teams their pauses back: the console and
+ * referees with access to the command. An admin on a team is a player.
+ */
 bool Budget_MayReset(int client) {
 	return Match_IsReferee(client) && CheckCommandAccess(client, RESET_COMMAND, ADMFLAG_GENERIC);
 }
 
-// Gives both teams all their pauses back, for the client (0 for the
-// console), and tells everyone. A running team pause starts anew with the
-// time the reset gave its team.
+/**
+ * Gives both teams all their pauses back, for the client (0 for the
+ * console), and tells everyone. A running team pause starts anew with the
+ * time the reset gave its team.
+ */
 void Budget_ResetBy(int client) {
 	Budget_Reset();
 	if (s_PausingTeam != TEAM_NONE) {
@@ -248,9 +276,11 @@ void Budget_ResetBy(int client) {
 	ETF2L_PrintToChatAll("{admin}%t", "Budgets reset", name);
 }
 
-// The team's budget in words for the client, without the team: only the
-// limits the cvars set, or what the team paused when nothing is limited.
-// The running pause counts already.
+/**
+ * The team's budget in words for the client, without the team: only the
+ * limits the cvars set, or what the team paused when nothing is limited.
+ * The running pause counts already.
+ */
 void Budget_Describe(int team, int client, char[] text, int maxlength) {
 	int roster = RosterOf(team);
 	int pausesTaken = s_ManualPauses[roster] + s_AutoPauses[roster];
@@ -265,7 +295,7 @@ void Budget_Describe(int team, int client, char[] text, int maxlength) {
 		return;
 	}
 	char parts[96];
-	if (s_ManualLimit.IntValue != NO_LIMIT || s_AutoLimit.IntValue != NO_LIMIT) {
+	if (s_CvarManualLimit.IntValue != NO_LIMIT || s_CvarAutoLimit.IntValue != NO_LIMIT) {
 		AppendCount(parts, sizeof(parts), client, "Budget manual", Budget_PausesLeft(team, PauseKind_Manual));
 		AppendCount(parts, sizeof(parts), client, "Budget auto", Budget_PausesLeft(team, PauseKind_Auto));
 	} else {
@@ -273,7 +303,7 @@ void Budget_Describe(int team, int client, char[] text, int maxlength) {
 	}
 	if (secondsLeft != NO_TIME_LIMIT) {
 		char clock[16];
-		FormatClock(RoundToCeil(secondsLeft), clock, sizeof(clock));
+		Duration_Format(RoundToCeil(secondsLeft), clock, sizeof(clock));
 		AppendPart(parts, sizeof(parts), clock);
 	}
 	FormatEx(text, maxlength, "%T", "Budget left", client, parts);
@@ -291,10 +321,10 @@ static float SecondsLeftNow(int team) {
 
 // Whether any cvar limits the number or the time of a team's pauses.
 static bool IsLimited() {
-	return s_ManualLimit.IntValue != NO_LIMIT
-		|| s_AutoLimit.IntValue != NO_LIMIT
-		|| s_Limit.IntValue != NO_LIMIT
-		|| s_LengthTotal.FloatValue > 0.0;
+	return s_CvarManualLimit.IntValue != NO_LIMIT
+		|| s_CvarAutoLimit.IntValue != NO_LIMIT
+		|| s_CvarLimit.IntValue != NO_LIMIT
+		|| s_CvarLengthTotal.FloatValue > 0.0;
 }
 
 static void DescribeTaken(int client, int pauses, float seconds, char[] text, int maxlength) {
@@ -303,7 +333,7 @@ static void DescribeTaken(int client, int pauses, float seconds, char[] text, in
 		return;
 	}
 	char clock[16];
-	FormatClock(RoundToFloor(seconds), clock, sizeof(clock));
+	Duration_Format(RoundToFloor(seconds), clock, sizeof(clock));
 	FormatEx(text, maxlength, "%T", pauses == 1 ? "Budget taken once" : "Budget taken", client, pauses, clock);
 }
 

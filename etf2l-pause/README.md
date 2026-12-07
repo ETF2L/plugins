@@ -82,18 +82,18 @@ A RED player pauses. Chat shows:
 ```
 [ETF2L|Pause] kaiser paused the game.
 [ETF2L|Pause] Red has 1 more pause(s) on this map.
-[ETF2L|Pause] This pause ends after 2:00 at the latest.
+[ETF2L|Pause] This pause ends after 02:00 at the latest.
 ```
 
 35 seconds into the pause, RED's players see:
 
 ```
-Paused for 0:35 - Red, manual
+Paused for 00:35 - Red, manual
 
-Red: 1 manual, 1 auto, 4:25 left
-Blue: 2 manual, 1 auto, 5:00 left
+Red: 1 manual, 1 auto, 04:25 left
+Blue: 2 manual, 1 auto, 05:00 left
 
-Time left: 1:25
+Time left: 01:25
 Ready: 4 Red, 3 Blue (7 of 12)
 
 6. [ ] Ready to continue
@@ -296,7 +296,7 @@ Its items are on fixed keys **from 6 on**, so pressing a weapon key (1 to 5) sel
 Key 6 is one of:
 
 - **Pause now**;
-- **Ask Blue for a pause**, greyed out as "Ask Blue again in 0:40" during the wait between two asks;
+- **Ask Blue for a pause**, greyed out as "Ask Blue again in 00:40" during the wait between two asks;
 - **No pause left**, greyed out;
 - **[ ] Accept** an asked pause, greyed out as **[X] Accept** once the player accepted;
 - **[ ] Ready to continue**, with the ready vote; **[X] Ready to continue** takes the ready back;
@@ -318,28 +318,28 @@ and neither have the players of a team while its own request runs.
 
   | Pause | Title |
   |---|---|
-  | a player's | `Paused for 0:35 - Red, manual` |
-  | automatic | `Paused for 0:35 - Red, automatic` |
-  | agreed | `Paused for 0:35 - agreed for Red` |
-  | a pause of no team | `Paused for 0:35 - referee` |
-  | outside a live match | `Paused for 0:35` |
+  | a player's | `Paused for 00:35 - Red, manual` |
+  | automatic | `Paused for 00:35 - Red, automatic` |
+  | agreed | `Paused for 00:35 - agreed for Red` |
+  | a pause of no team | `Paused for 00:35 - referee` |
+  | outside a live match | `Paused for 00:35` |
 
-- **In a live match, a line per team** with what it has left: `Red: 1 manual, 2 auto, 4:10 left`,
-  `Red: 2 pause(s) left`, `Red: 4:10 left` (only the total time is limited) or
+- **In a live match, a line per team** with what it has left: `Red: 1 manual, 2 auto, 04:10 left`,
+  `Red: 2 pause(s) left`, `Red: 04:10 left` (only the total time is limited) or
   `Red: no pause left`. Without a limit on the number or total time of pauses
-  (`sm_etf2l_pause_length` alone is none), what it used: `Red: paused once (0:10)`,
-  `Red: paused 3 times (5:20)` or `Blue: no pause yet`.
-- **During a pause:** `Time left: 0:25` when its length is limited, and with the ready vote
+  (`sm_etf2l_pause_length` alone is none), what it used: `Red: paused once (00:10)`,
+  `Red: paused 3 times (05:20)` or `Blue: no pause yet`.
+- **During a pause:** `Time left: 00:25` when its length is limited, and with the ready vote
   `Ready: 4 Red, 3 Blue (7 of 12)`, or `Waiting for: kaiser, mirai` when at most three players
   are not ready. The ready line is hidden during the countdown.
 - **During an asked pause:** who asks whom (`Red asks for a pause!` for BLU's players,
   `Asked for a pause, waiting for Blue.` for RED's, `Red asks Blue for a pause.` for everyone
-  else), and `At least 2 more Blue player(s) need to accept (0:14)`.
+  else), and `At least 2 more Blue player(s) need to accept (00:14)`.
 
 A pause outside a match, as a player on a team sees the forced panel:
 
 ```
-Paused for 0:12
+Paused for 00:12
 
 6. Unpause
 
@@ -349,7 +349,7 @@ Paused for 0:12
 ### The menu entry
 
 With the [etf2l](../etf2l/) plugin, the ETF2L menu has the entry "Pause". Its label shows the
-state: `Pause`, `Pause (Red asks)` during an agreement vote, `Pause (paused 0:35)` during a pause
+state: `Pause`, `Pause (Red asks)` during an agreement vote, `Pause (paused 00:35)` during a pause
 and `Pause (unpausing)` during the countdown.
 
 ## Console variables
