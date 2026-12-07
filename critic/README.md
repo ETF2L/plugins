@@ -22,6 +22,11 @@ pawncritic --explain ETF2L::ProhibitRawOutput
 | `ETF2L::RequireTranslatedMessages` | 4 | A message to players (the ETF2L chat, console, reply and activity stocks, hint and center texts, the title, texts and item labels of an ETF2LPanel) whose format has words but no `%t` or `%T`, also through a buffer built with `Format`, `FormatEx`, `strcopy` or `StrCat` earlier in the same function. When the format is not translated, the texts it formats in, such as a literal or a buffer for `%s`, are checked the same way. Logs are not checked. |
 | `ETF2L::ProhibitPlayerNamesInMessages` | 4 | `%N` in the format of an ETF2L message or log stock, or of a `Format` or `FormatEx` whose format holds a color or emote code: a name goes in escaped, from `ETF2L_GetEscapedName` with `%s`. Phrases are not checked. |
 | `ETF2L::ProhibitNativeMenus` | 4 | A SourceMod `Menu`, `Panel`, `TopMenu` or menu vote of one's own: players see only ETF2L panels. Adding a category or items to SourceMod's admin menu (`GetAdminTopMenu`) is allowed. |
+| `ETF2L::ProhibitStockOutsideSharedIncludes` | 4 | A `stock` function outside the includes other plugins use: `common/scripting/include/`, a public include directly in `<plugin>/scripting/include/`, and `etf2l/scripting/include/etf2l/` (option `shared`, Lua patterns matched against `/` and the path). |
+| `ETF2L::RequireCvarNames` | 4 | A global `ConVar` not named `g_Cvar<Name>` or `s_Cvar<Name>`; the hint gives the name. |
+| `ETF2L::RequireMaxlengthParameter` | 4 | A parameter named `maxlen`, `maxLen`, `maxLength`, `maxsize` or `maxSize`: a buffer's size is `maxlength`. |
+| `ETF2L::RequireFormatEx` | 4 | A `Format` whose buffer (also `buffer[offset]`) is none of its format and values: `FormatEx` does the same without copying them. |
+| `ETF2L::ProhibitRewrittenSharedHelpers` | 4 | A function with the name of a known copy of a helper of etf2l.inc or `common/` (option `helpers`, entries `Name=Replacement`, such as `IsNativeAvailable=ETF2L_IsPluginNativeAvailable`). |
 
 A deliberate exception carries a `no critic` annotation with its reason, such as the stocks of etf2l.inc that wrap the
 functions they replace:
