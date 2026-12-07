@@ -7,9 +7,9 @@
  * their plugin or a reload, a plugin that requires etf2l, the menu with its
  * entries, labels per player and Back to SourceMod's admin menu, the panels of the include (pages, Back,
  * Exit, child panels, fixed keys, redraw, close reasons), the messages with
- * prefix, tags, roles, emotes and colors.cfg, branding.cfg with its names,
- * prefix and commands, the logs by level, and the phrases in English and
- * German.
+ * prefix, tags, roles, emotes and colors.cfg, the answers after a command,
+ * branding.cfg with its names, prefix and commands, the logs by level, and
+ * the phrases in English and German.
  *
  * Nothing is faked: smrunner runs the real etf2l plugin, the real getopt
  * extension and SourceMod's adminmenu and basecommands. This test plugin is
@@ -80,6 +80,8 @@ public void OnPluginStart() {
 	}
 	ETF2L_SetTag("Test");
 	LoadTranslations("etf2l.phrases");
+	// ETF2L_AnswerLines points to the console with a phrase of common/.
+	LoadTranslations("etf2l-common.phrases");
 	RecordEarlyNatives();
 
 	g_GreetSpec = ETF2L_CreateCommandSpec("greet");
@@ -532,3 +534,4 @@ public void OnTestBoot(const char[] test) {
 #include "test_etf2l/messages.inc"
 #include "test_etf2l/style.inc"
 #include "test_etf2l/branding.inc"
+#include "test_etf2l/asker.inc"

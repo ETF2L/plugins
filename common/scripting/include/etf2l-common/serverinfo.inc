@@ -3,8 +3,8 @@
  *
  * What a server runs, for the plugins that report it
  * (etf2l-demo-additions-server-info, etf2l-feedback): the loaded plugins with
- * their info and status, and the running extensions with the file SourceMod
- * loads for each.
+ * their info and status, the running extensions with the file SourceMod
+ * loads for each, and whether smcrypto can hash those files.
  *
  * SourceMod gives plugins no list of its extensions, only the state of one by
  * name, so every extension file of the server's extension directory is asked.
@@ -79,6 +79,15 @@ stock bool ServerInfo_ReadExtensionDirectory(char[] directory, int maxlength, ch
 	}
 	BuildPath(Path_SM, directory, maxlength, bits == 64 ? "extensions/x64" : "extensions");
 	return true;
+}
+
+/**
+ * Whether the files of plugins and extensions can be hashed: the smcrypto
+ * extension runs and its natives are bound. SourceMod binds the natives of
+ * an extension loaded after the plugin only when the plugin loads again.
+ */
+stock bool ServerInfo_CanHash() {
+	return GetFeatureStatus(FeatureType_Native, "Crypto.HashFile") == FeatureStatus_Available;
 }
 
 /**

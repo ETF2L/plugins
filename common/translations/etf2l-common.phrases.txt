@@ -1,0 +1,157 @@
+"Phrases"
+{
+	"ETF2L common: Cvar locked"
+	{
+		// 1: cvar name, 2: the value it keeps
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} is locked to \"{2}\" until the plugin is reloaded or the server restarts"
+		"de"		"{1} ist auf \"{2}\" gesperrt, bis das Plugin neu geladen oder der Server neu gestartet wird"
+	}
+	"ETF2L common: More in console"
+	{
+		"#format"	"{1:d}"
+		"en"		"... and {1} more, see your console."
+		"de"		"... und {1} weitere, siehe Konsole."
+	}
+	"ETF2L common: Day"
+	{
+		// 1: day of the month, 2: English month abbreviation, 3: month number
+		"#format"	"{1:d},{2:s},{3:d}"
+		"en"		"{1} {2}"
+		"de"		"{1}.{3}."
+	}
+	"ETF2L common: Day and time"
+	{
+		// 1: weekday, 2: day of the month, 3: English month abbreviation, 4: month number, 5: time of day
+		"#format"	"{1:s},{2:d},{3:s},{4:d},{5:s}"
+		"en"		"{1} {2} {3} {5}"
+		"de"		"{1} {2}.{4}. {5}"
+	}
+	"ETF2L common: Date"
+	{
+		// 1: day of the month, 2: English month abbreviation, 3: month number, 4: year
+		"#format"	"{1:d},{2:s},{3:d},{4:d}"
+		"en"		"{1} {2} {4}"
+		"de"		"{1}.{3}.{4}"
+	}
+	"ETF2L common: Long date"
+	{
+		// 1: day of the month, 2: name of the month, 3: year
+		"#format"	"{1:d},{2:s},{3:d}"
+		"en"		"{1} {2} {3}"
+		"de"		"{1}. {2} {3}"
+	}
+	"ETF2L common: Month 1"
+	{
+		"en"		"January"
+		"de"		"Januar"
+	}
+	"ETF2L common: Month 2"
+	{
+		"en"		"February"
+		"de"		"Februar"
+	}
+	"ETF2L common: Month 3"
+	{
+		"en"		"March"
+		"de"		"März"
+	}
+	"ETF2L common: Month 4"
+	{
+		"en"		"April"
+		"de"		"April"
+	}
+	"ETF2L common: Month 5"
+	{
+		"en"		"May"
+		"de"		"Mai"
+	}
+	"ETF2L common: Month 6"
+	{
+		"en"		"June"
+		"de"		"Juni"
+	}
+	"ETF2L common: Month 7"
+	{
+		"en"		"July"
+		"de"		"Juli"
+	}
+	"ETF2L common: Month 8"
+	{
+		"en"		"August"
+		"de"		"August"
+	}
+	"ETF2L common: Month 9"
+	{
+		"en"		"September"
+		"de"		"September"
+	}
+	"ETF2L common: Month 10"
+	{
+		"en"		"October"
+		"de"		"Oktober"
+	}
+	"ETF2L common: Month 11"
+	{
+		"en"		"November"
+		"de"		"November"
+	}
+	"ETF2L common: Month 12"
+	{
+		"en"		"December"
+		"de"		"Dezember"
+	}
+	"ETF2L common: Weekday 0"
+	{
+		// 0 is Sunday
+		"en"		"Sun"
+		"de"		"So"
+	}
+	"ETF2L common: Weekday 1"
+	{
+		"en"		"Mon"
+		"de"		"Mo"
+	}
+	"ETF2L common: Weekday 2"
+	{
+		"en"		"Tue"
+		"de"		"Di"
+	}
+	"ETF2L common: Weekday 3"
+	{
+		"en"		"Wed"
+		"de"		"Mi"
+	}
+	"ETF2L common: Weekday 4"
+	{
+		"en"		"Thu"
+		"de"		"Do"
+	}
+	"ETF2L common: Weekday 5"
+	{
+		"en"		"Fri"
+		"de"		"Fr"
+	}
+	"ETF2L common: Weekday 6"
+	{
+		"en"		"Sat"
+		"de"		"Sa"
+	}
+	"ETF2L common: Never"
+	{
+		"en"		"never"
+		"de"		"noch nie"
+	}
+	"ETF2L common: Minutes ago"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} min ago"
+		"de"		"vor {1} Min."
+	}
+	"ETF2L common: Hours ago"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} hours ago"
+		"de"		"vor {1} Stunden"
+	}
+}

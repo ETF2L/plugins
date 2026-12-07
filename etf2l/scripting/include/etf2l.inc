@@ -364,6 +364,7 @@ stock void ETF2L_GetLongName(char[] name, int maxlength) {
 #include <etf2l/chat>
 #include <etf2l/log>
 #include <etf2l/panel>
+#include <etf2l/asker>
 
 public SharedPlugin __pl_etf2l = {
 	name = "etf2l",

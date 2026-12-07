@@ -18,10 +18,10 @@
 #           scripting with the includes), with sha256sums.txt, the SHA-256 of
 #           every .smx (artifact plugins).
 # smrunner: runs the sm-runner tests (<plugin>/tests/test_*.sp) of each plugin
-#           on smrunner (32-bit), one matrix entry per plugin, against the
-#           build's plugins; a plugin whose tests need extensions smrunner
-#           cannot load is compiled again with those includes made optional
-#           (shadow).
+#           and of common/ on smrunner (32-bit), one matrix entry each,
+#           against the build's plugins; a plugin whose tests need extensions
+#           smrunner cannot load is compiled again with those includes made
+#           optional (shadow).
 # tools:    runs the unit tests of etf2l-demo-additions/tools/, the Perl
 #           distribution Games::TF2::DemoAdditions, and packs it with make dist
 #           as Games-TF2-DemoAdditions-<version>.tar.gz.
@@ -249,6 +249,10 @@ jobs:
               ServerLang=de
               --core
               AllowClLanguageVar=Off
+          - plugin: common
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
           - plugin: etf2l-api
             extensions: smjansson
             plugins: |

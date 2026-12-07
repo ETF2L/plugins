@@ -1,0 +1,58 @@
+/**
+ * Copyright 2026 ETF2L Contributors, davenonymous
+ *
+ * Detours of the server's functions by their name in a gamedata file, with
+ * one wording for a function that cannot be found or detoured. A plugin
+ * that cannot work without a detour fails to load (Detours_Require); one
+ * that only loses a feature logs what is missing and goes on (Detours_Try).
+ */
+
+#if defined _etf2l_common_detours_included
+#endinput
+#endif
+#define _etf2l_common_detours_included
+
+#include <dhooks>
+
+#undef REQUIRE_PLUGIN
+#include <etf2l>
+#define REQUIRE_PLUGIN
+
+/**
+ * Detours a function the plugin cannot work without.
+ *
+ * @return           The enabled detour.
+ * @error            Fails the plugin's load when the function cannot be
+ *                   found or detoured.
+ */
+stock DynamicDetour Detours_Require(GameData gamedata, const char[] name, HookMode mode, DHookCallback callback) {
+	DynamicDetour detour = DynamicDetour.FromConf(gamedata, name);
+	if (detour == null) {
+		SetFailState("Cannot find %s in the server's binaries (Linux servers only)", name);
+	}
+	if (!detour.Enable(mode, callback)) {
+		SetFailState("Cannot detour %s", name);
+	}
+	return detour;
+}
+
+/**
+ * Detours a function a feature needs; when that fails, logs it with what
+ * is missing without it, such as "status shows no SDR lines".
+ *
+ * @return           The enabled detour, or null.
+ */
+stock DynamicDetour Detours_Try(GameData gamedata, const char[] name, HookMode mode, DHookCallback callback,
+                                const char[] withoutIt) {
+	DynamicDetour detour = DynamicDetour.FromConf(gamedata, name);
+	if (detour == null) {
+		ETF2L_LogError("Cannot find %s in the server's binaries (Linux servers only): %s", name, withoutIt);
+		return null;
+	}
+	if (!detour.Enable(mode, callback)) {
+		ETF2L_LogError("Cannot detour %s: %s", name, withoutIt);
+		delete detour;
+		return null;
+	}
+	return detour;
+}

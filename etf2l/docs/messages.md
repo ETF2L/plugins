@@ -18,6 +18,7 @@ configures them while it runs (see [Running without this plugin](../README.md#ru
 - [Long messages](#long-messages)
 - [Admin activity](#admin-activity)
 - [Messages for your own output](#messages-for-your-own-output)
+- [Answers after the command](#answers-after-the-command)
 - [Logs](#logs)
 - [Other stocks and constants](#other-stocks-and-constants)
 
@@ -230,6 +231,49 @@ MOTD page, a file, a menu text), and a third sends a message you formatted yours
 
 `ETF2L_GetTag` returns your tag, `ETF2L_GetPrefixTemplate` the unexpanded prefix with `{tag}`
 filled in.
+
+## Answers after the command
+
+Some answers arrive frames after their command returned, after an HTTP request or a worker
+thread. An `ETF2LAsker` remembers who gave the command and where it came from, so the answer
+still goes there: to chat for a command typed in chat, else to the client's or the server's
+console, in the asker's language. An answer to a client who left is dropped.
+
+```sourcepawn
+public Action Command_Status(int client, int args) {
+	ETF2LAsker asker;
+	ETF2L_AskerOfCommand(client, asker);
+	DataPack pack = new DataPack();
+	ETF2L_WriteAsker(asker, pack);
+	StartRequest(OnAnswered, pack);
+	return Plugin_Handled;
+}
+
+void OnAnswered(bool isUp, DataPack pack) {
+	pack.Reset();
+	ETF2LAsker asker;
+	ETF2L_ReadAsker(pack, asker);
+	delete pack;
+	ETF2L_Answer(asker, "{success}%t", isUp ? "Status up" : "Status down");
+}
+```
+
+| Stock | What it does |
+|---|---|
+| `ETF2L_AskerOfCommand(client, asker)` | The asker of the command running now; client 0 is the server console. |
+| `ETF2L_AskerInChat(userid, asker)` | A client whose answers go to chat, as for a panel's key or a notice. |
+| `ETF2L_WriteAsker(asker, pack)`, `ETF2L_ReadAsker(pack, asker)` | Carry an asker through a `DataPack`. |
+| `ETF2L_GetAskerClient(asker)` | The client, 0 for the server console and for a client who left or is not in game. |
+| `ETF2L_IsAskerGone(asker)` | Whether a client asked and left. |
+| `ETF2L_GetAskerLanguage(asker)` | The client, or `LANG_SERVER` for the console, for `%T`. |
+| `ETF2L_BeginAnswer(asker)` | Makes the asker's language the one of the next `Format`; false when they left. |
+| `ETF2L_PrintToAsker(asker, text)` | Prints a text formatted after `ETF2L_BeginAnswer`. |
+| `ETF2L_Answer(asker, format, ...)` | Formats in the asker's language and prints; nothing when they left. |
+| `ETF2L_AnswerLines(asker, heading, lines)` | A heading and an `ArrayList` of lines: in chat at most `ETF2L_ASKER_CHAT_LINES` (5) of them and a pointer to the console, which gets all of them. |
+
+`ETF2L_AnswerLines` points to the console with the phrase `ETF2L common: More in console` of
+`etf2l-common.phrases.txt` (in `common/translations/`): a plugin that uses it ships that file and
+loads it with `LoadTranslations("etf2l-common.phrases")`.
 
 ## Logs
 
