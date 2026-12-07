@@ -62,8 +62,8 @@ request fails as if the network were down.
 
 On its first start the plugin writes `cfg/sourcemod/etf2l-api.cfg` with its cvars. It creates the
 directory `addons/sourcemod/data/etf2l-api/` with two subdirectories: `cache/` for the stored
-answers and `tmp/` for answers on their way from Steam's HTTP client to the plugin, which is
-emptied at every plugin start.
+answers and `tmp/` for answers on their way from Steam's HTTP client to the plugin, whose leftovers
+of this server are deleted at every plugin start.
 
 The plugin has no commands, no menus and no admin overrides. Its only phrase is the cvar lock's
 message on the server console, from `translations/etf2l-common.phrases.txt`, shared with the other

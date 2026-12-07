@@ -79,7 +79,9 @@ A query's parameters are sorted before the request is made, so the same filters 
 make the same request and use the same file.
 
 The answer bodies pass through `addons/sourcemod/data/etf2l-api/tmp/`, where they are read and
-deleted at once. Whatever is left there is deleted at every plugin start.
+deleted at once. Their names carry the mark `.etf2l-api-<port>-` of the server that wrote them: at
+every start the plugin deletes what its own server left there, and the files of another server
+sharing the directory once they are a day old.
 
 ## Shared requests
 

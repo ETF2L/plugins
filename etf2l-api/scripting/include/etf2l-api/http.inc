@@ -27,6 +27,8 @@
 #endif
 #define _etf2l_api_http_included
 
+#include <etf2l-common/tempfiles>
+
 #include <SteamWorks>
 #include <etf2l-api>
 #include <etf2l-api/json>
@@ -39,6 +41,8 @@
 // The longest path, with its query, of a request.
 #define HTTP_PATH_LENGTH 512
 #define HTTP_TRANSFER_SUBDIRECTORY "tmp"
+// The owner of the transfer files, in their mark (etf2l-common/tempfiles.inc).
+#define HTTP_TEMP_OWNER "etf2l-api"
 #define HTTP_BODY_LENGTH 1024
 #define HTTP_HEADER_NAME_LENGTH 64
 #define HTTP_HEADER_VALUE_LENGTH 32
@@ -162,8 +166,8 @@ static void Enqueue(const char[] path, JsonObject body, int order, Function onAn
 	SendQueued();
 }
 
-// Creates the directory of the transfer files and deletes what earlier runs
-// left in it.
+// Creates the directory of the transfer files and deletes those an earlier
+// run of this server left in it, and stale ones of other servers sharing it.
 static void PrepareTransferDirectory() {
 	if (!Util_PrepareDataDirectory(HTTP_TRANSFER_SUBDIRECTORY, s_TransferDirectory, sizeof(s_TransferDirectory))) {
 		char directory[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
@@ -173,21 +177,7 @@ static void PrepareTransferDirectory() {
 		return;
 	}
 
-	DirectoryListing directory = OpenDirectory(s_TransferDirectory);
-	if (directory == null) {
-		return;
-	}
-	char name[PLATFORM_MAX_PATH];
-	FileType type;
-	while (directory.GetNext(name, sizeof(name), type)) {
-		if (type != FileType_File) {
-			continue;
-		}
-		char path[PLATFORM_MAX_PATH];
-		FormatEx(path, sizeof(path), "%s/%s", s_TransferDirectory, name);
-		DeleteFile(path);
-	}
-	delete directory;
+	TempFiles_RemoveIn(s_TransferDirectory, HTTP_TEMP_OWNER);
 }
 
 // Puts the ticket into the queue after every ticket with a lower or the
@@ -371,8 +361,10 @@ static ETF2LStatus Classify(SteamWorksHTTPRequest request, bool hasAnswer, EHTTP
 // object.
 static bool ReadBody(SteamWorksHTTPRequest request, JsonObject &body) {
 	body = null;
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark(HTTP_TEMP_OWNER, mark, sizeof(mark));
 	char bodyPath[PLATFORM_MAX_PATH];
-	FormatEx(bodyPath, sizeof(bodyPath), "%s/%d.body", s_TransferDirectory, ++s_LastTransfer);
+	FormatEx(bodyPath, sizeof(bodyPath), "%s/%s%d.body", s_TransferDirectory, mark, ++s_LastTransfer);
 	// SteamWorks throws when it cannot open the file, which would leave the
 	// request unfinished for good; a file that opens here opens there too.
 	File probe = OpenFile(bodyPath, "wb");

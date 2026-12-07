@@ -64,8 +64,10 @@ public void Test_RequestsSayWhoAndWhatTheyAccept() {
 	Assert.StrContains(value, "tf2-etf2l-api/" ... PLUGIN_VERSION);
 }
 
-public void Test_TransferDirectoryIsEmptiedAtStart() {
-	Assert.False(FileExists("addons/sourcemod/data/etf2l-api/tmp/1.body"));
+public void Test_LeftoverTransferFilesAreDeletedAtStart() {
+	char leftOver[PLATFORM_MAX_PATH];
+	LeftoverTransferFile(leftOver, sizeof(leftOver));
+	Assert.False(FileExists(leftOver));
 	char path[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, path, sizeof(path), "data/etf2l-api/tmp");
 	Assert.True(DirExists(path), "the directory itself stays");

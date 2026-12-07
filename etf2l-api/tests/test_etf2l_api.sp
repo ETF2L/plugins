@@ -31,6 +31,7 @@
 #include <smrunner>
 #include <smrunner-steamworks>
 #include <etf2l-api>
+#include <etf2l-common/tempfiles>
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -85,9 +86,11 @@ public void OnTestBoot(const char[] test) {
 		StoreAnswer("player/5001", "player/5001.json", 0);
 		Runner.MockNative("GetFileTime", Mock_GetFileTime);
 	}
-	if (StrEqual(test, "Test_TransferDirectoryIsEmptiedAtStart")) {
+	if (StrEqual(test, "Test_LeftoverTransferFilesAreDeletedAtStart")) {
 		CreateDataDirectory("tmp");
-		WriteText("addons/sourcemod/data/etf2l-api/tmp/1.body", "left over");
+		char leftOver[PLATFORM_MAX_PATH];
+		LeftoverTransferFile(leftOver, sizeof(leftOver));
+		WriteText(leftOver, "left over");
 	}
 }
 
@@ -295,6 +298,13 @@ void OnPlayerListStatus(ETF2LStatus status, ETF2LPlayerList players, any data) {
 }
 
 // ------------------------------------------------------------------ tests
+
+// A transfer file of this server that an earlier run left behind.
+void LeftoverTransferFile(char[] path, int maxlength) {
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark("etf2l-api", mark, sizeof(mark));
+	FormatEx(path, maxlength, "addons/sourcemod/data/etf2l-api/tmp/%s1.body", mark);
+}
 
 #include "test_etf2l_api/basics.inc"
 #include "test_etf2l_api/teams.inc"
