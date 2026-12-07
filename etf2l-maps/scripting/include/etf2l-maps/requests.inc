@@ -5,7 +5,7 @@
  * queuing and cancelling for a client with what is told and logged, and
  * every result told to who asked for it and who holds a command for it
  * (Downloads_OnFinished, Downloads_OnIdle). Messages about a map show it in
- * the highlight color (TellMap, TellRequester).
+ * the highlight color (Requests_TellMap, Requests_TellRequester).
  *
  * Part of etf2l-maps.sp, included at its end: it reads the plugin's cvar
  * sm_etf2l_maps_download and calls holds.inc and progress.inc.
@@ -19,20 +19,20 @@
 #include <etf2l-maps/download>
 
 /** Whether a client may download maps: downloads are on and they have the flag; the console always may. */
-bool CanDownload(int client) {
-	if (!g_cvDownload.BoolValue) {
+bool Requests_CanDownload(int client) {
+	if (!g_CvarDownload.BoolValue) {
 		return false;
 	}
 	return client == 0 || CheckCommandAccess(client, DOWNLOAD_OVERRIDE, ADMFLAG_CHANGEMAP, true);
 }
 
-/** CanDownload, telling the client why not. */
-bool IsDownloadAllowed(int client) {
-	if (!g_cvDownload.BoolValue) {
+/** Requests_CanDownload, telling the client why not. */
+bool Requests_IsDownloadAllowed(int client) {
+	if (!g_CvarDownload.BoolValue) {
 		Tell(client, "{warning}", "ETF2L maps: Downloads disabled");
 		return false;
 	}
-	if (!CanDownload(client)) {
+	if (!Requests_CanDownload(client)) {
 		Tell(client, "{error}", "ETF2L maps: No download access");
 		return false;
 	}
@@ -47,17 +47,17 @@ bool IsDownloadAllowed(int client) {
  * @return            The download job's id, 0 when nothing was queued (told
  *                    why).
  */
-int RequestDownload(int client, const char[] map, bool isForced) {
-	if (!IsDownloadAllowed(client)) {
+int Requests_Download(int client, const char[] map, bool isForced) {
+	if (!Requests_IsDownloadAllowed(client)) {
 		return 0;
 	}
 	int jobId = QueueDownload(client, map, isForced);
 	if (jobId != 0) {
-		TellMap(client, "{success}", "ETF2L maps: Download queued", map);
+		Requests_TellMap(client, "{success}", "ETF2L maps: Download queued", map);
 		return jobId;
 	}
 	if (Downloads_IsQueued(map)) {
-		TellMap(client, "{warning}", "ETF2L maps: Already queued", map);
+		Requests_TellMap(client, "{warning}", "ETF2L maps: Already queued", map);
 	}
 	return 0;
 }
@@ -68,8 +68,8 @@ int RequestDownload(int client, const char[] map, bool isForced) {
  * they are downloading already when none was (another admin may have queued
  * them since the menu was drawn). The access is checked once.
  */
-void RequestDownloadsOf(int client, ArrayList maps) {
-	if (!IsDownloadAllowed(client)) {
+void Requests_DownloadAll(int client, ArrayList maps) {
+	if (!Requests_IsDownloadAllowed(client)) {
 		return;
 	}
 	int queued = 0;
@@ -87,7 +87,7 @@ void RequestDownloadsOf(int client, ArrayList maps) {
 		return;
 	}
 	if (queued == 1) {
-		TellMap(client, "{success}", "ETF2L maps: Download queued", queuedMap);
+		Requests_TellMap(client, "{success}", "ETF2L maps: Download queued", queuedMap);
 		return;
 	}
 	Tell(client, "{success}", "ETF2L maps: Downloads queued", queued);
@@ -97,10 +97,10 @@ void RequestDownloadsOf(int client, ArrayList maps) {
 // no map's, which is told, or a map that is downloading or queued already.
 static int QueueDownload(int client, const char[] map, bool isForced) {
 	if (!MapFiles_IsValidName(map)) {
-		TellMap(client, "{error}", "ETF2L maps: Invalid map name", map);
+		Requests_TellMap(client, "{error}", "ETF2L maps: Invalid map name", map);
 		return 0;
 	}
-	int jobId = Downloads_Enqueue(map, isForced, UserIdOf(client));
+	int jobId = Downloads_Enqueue(map, isForced, Requests_UserIdOf(client));
 	if (jobId != 0) {
 		LogAction(client, -1, "\"%L\" queued the download of \"%s\"%s", client, map, isForced ? " (forced)" : "");
 	}
@@ -108,7 +108,7 @@ static int QueueDownload(int client, const char[] map, bool isForced) {
 }
 
 /** The user id of a client, 0 for the server console. */
-int UserIdOf(int client) {
+int Requests_UserIdOf(int client) {
 	return client == 0 ? 0 : GetClientUserId(client);
 }
 
@@ -125,9 +125,9 @@ static void Tell(int client, const char[] color, const char[] phrase, any argume
 }
 
 /** Tells a client (0: the console) a phrase about a map, the map highlighted. */
-void TellMap(int client, const char[] color, const char[] phrase, const char[] map) {
+void Requests_TellMap(int client, const char[] color, const char[] phrase, const char[] map) {
 	char shown[SHOWN_MAP_LENGTH];
-	HighlightMap(map, shown, sizeof(shown));
+	Requests_HighlightMap(map, shown, sizeof(shown));
 	if (client == 0) {
 		ETF2L_PrintToServer("%s%t", color, phrase, shown);
 		return;
@@ -139,21 +139,21 @@ void TellMap(int client, const char[] color, const char[] phrase, const char[] m
  * The map in the highlight color, for an argument of a phrase: escaped, as
  * it may be a name a command was given.
  */
-void HighlightMap(const char[] map, char[] shown, int maxlength) {
+void Requests_HighlightMap(const char[] map, char[] shown, int maxlength) {
 	char escaped[MAP_NAME_LENGTH + 1 + ETF2L_ESCAPE_BYTES];
 	ETF2L_Escape(map, escaped, sizeof(escaped));
 	FormatEx(shown, maxlength, "{highlight}%s{default}", escaped);
 }
 
 /** Cancels every download for a client (0 for the console), told to everyone. */
-void CancelDownloads(int client) {
-	if (!IsDownloadAllowed(client)) {
+void Requests_CancelDownloads(int client) {
+	if (!Requests_IsDownloadAllowed(client)) {
 		return;
 	}
 	int cancelled = Downloads_CancelAll();
 	DownloadProgress progress;
 	if (cancelled == 0 && Downloads_IsFinishingFastdl() && Downloads_GetProgress(progress)) {
-		TellMap(client, "{warning}", "ETF2L maps: Fastdl finishing", progress.map);
+		Requests_TellMap(client, "{warning}", "ETF2L maps: Fastdl finishing", progress.map);
 		return;
 	}
 	if (cancelled == 0) {
@@ -164,6 +164,10 @@ void CancelDownloads(int client) {
 	LogAction(client, -1, "\"%L\" cancelled %d map downloads", client, cancelled);
 }
 
+/**
+ * download.inc's hook: a download job finished; tells its requester and
+ * who holds a command for it.
+ */
 void Downloads_OnFinished(DownloadJob job, DownloadResult result, FastdlResult fastdl) {
 	char color[16];
 	char phrase[64];
@@ -228,6 +232,9 @@ static void DescribeDone(FastdlResult fastdl, char[] phrase, int maxlength) {
 	}
 }
 
+/**
+ * download.inc's hook: no download runs or waits any more.
+ */
 void Downloads_OnIdle() {
 	Holds_OnIdle();
 	Progress_OnIdle();
@@ -237,10 +244,10 @@ void Downloads_OnIdle() {
 // someone else.
 static void TellJob(DownloadJob job, const char[] color, const char[] phrase) {
 	int maxMegabytes = job.maxBytes / BYTES_PER_MEGABYTE_INT;
-	TellRequester(job.requester, color, phrase, job.map, maxMegabytes);
+	Requests_TellRequester(job.requester, color, phrase, job.map, maxMegabytes);
 	int holder = Holds_HolderOf(job.id);
 	if (holder != -1 && holder != job.requester) {
-		TellRequester(holder, color, phrase, job.map, maxMegabytes);
+		Requests_TellRequester(holder, color, phrase, job.map, maxMegabytes);
 	}
 }
 
@@ -248,9 +255,10 @@ static void TellJob(DownloadJob job, const char[] color, const char[] phrase) {
  * Tells a user (by user id, 0 for the server console) a phrase about a map,
  * if still there; maxMegabytes is the size limit of a download too large.
  */
-void TellRequester(int requester, const char[] color, const char[] phrase, const char[] map, int maxMegabytes = 0) {
+void Requests_TellRequester(int requester, const char[] color, const char[] phrase, const char[] map,
+                            int maxMegabytes = 0) {
 	char shown[SHOWN_MAP_LENGTH];
-	HighlightMap(map, shown, sizeof(shown));
+	Requests_HighlightMap(map, shown, sizeof(shown));
 	if (requester == 0) {
 		ETF2L_PrintToServer("%s%t", color, phrase, shown, maxMegabytes);
 		return;

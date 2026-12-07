@@ -111,7 +111,7 @@ public void Test_LeftoverFastdlTempFilesOfThisServerAreDeleted() {
 
 bool IsCopyingToFastdl() {
 	// DownloadStage_Fastdl
-	return Runner.GetPluginValue(FindPluginByFile("etf2l-maps.smx"), "s_stage") == 2;
+	return Runner.GetPluginValue(FindPluginByFile("etf2l-maps.smx"), "s_Stage") == 2;
 }
 
 public void Test_CancelLetsTheFastdlCopyFinish() {

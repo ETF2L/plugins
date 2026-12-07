@@ -24,20 +24,20 @@
 #define FILE_URL_PREFIX "file://"
 #define FILE_URL_PREFIX_LENGTH 7
 
-/** Called once a copy ended, not after SlicedCopy_Abort. */
+/** Called once a copy ended, not after Copy_Abort. */
 typedef SlicedCopyDone = function void(bool isCopied);
 
-static bool s_isCopying;
+static bool s_IsCopying;
 // Slices carry the generation of their copy; an aborted one's do not match
 // and stop.
-static int s_generation;
-static SlicedCopyDone s_onDone;
-static File s_source;
-static File s_target;
-static char s_sourcePath[PLATFORM_MAX_PATH];
-static char s_targetPath[PLATFORM_MAX_PATH];
-static int s_bytesLeft;
-static int s_buffer[COPY_BUFFER_CELLS];
+static int s_Generation;
+static SlicedCopyDone s_OnDone;
+static File s_Source;
+static File s_Target;
+static char s_SourcePath[PLATFORM_MAX_PATH];
+static char s_TargetPath[PLATFORM_MAX_PATH];
+static int s_BytesLeft;
+static int s_Buffer[COPY_BUFFER_CELLS];
 
 /**
  * Starts copying a file onto another, a slice per frame from the next frame
@@ -47,66 +47,66 @@ static int s_buffer[COPY_BUFFER_CELLS];
  * @param onDone      Called with whether the whole file was copied.
  * @error             A copy is running already.
  */
-stock void SlicedCopy_Start(const char[] source, const char[] target, const char[] mode, SlicedCopyDone onDone) {
-	if (s_isCopying) {
-		ThrowError("Cannot copy %s: the copy of %s is still running", source, s_sourcePath);
+void Copy_Start(const char[] source, const char[] target, const char[] mode, SlicedCopyDone onDone) {
+	if (s_IsCopying) {
+		ThrowError("Cannot copy %s: the copy of %s is still running", source, s_SourcePath);
 	}
-	s_isCopying = true;
-	s_onDone = onDone;
-	strcopy(s_sourcePath, sizeof(s_sourcePath), source);
-	strcopy(s_targetPath, sizeof(s_targetPath), target);
-	s_bytesLeft = FileSize(source);
-	s_source = OpenFile(source, "rb");
-	if (s_source == null || s_bytesLeft < 0) {
+	s_IsCopying = true;
+	s_OnDone = onDone;
+	strcopy(s_SourcePath, sizeof(s_SourcePath), source);
+	strcopy(s_TargetPath, sizeof(s_TargetPath), target);
+	s_BytesLeft = FileSize(source);
+	s_Source = OpenFile(source, "rb");
+	if (s_Source == null || s_BytesLeft < 0) {
 		char shownSource[SHOWN_PATH_LENGTH];
 		Copy_GetShownPath(source, shownSource, sizeof(shownSource));
 		ETF2L_LogError("Cannot read %s to copy it", shownSource);
 		EndCopy(false);
 		return;
 	}
-	s_target = OpenFile(target, mode);
-	if (s_target == null) {
+	s_Target = OpenFile(target, mode);
+	if (s_Target == null) {
 		char shownTarget[SHOWN_PATH_LENGTH];
 		Copy_GetShownPath(target, shownTarget, sizeof(shownTarget));
 		ETF2L_LogError("Cannot write %s; check the directory's permissions", shownTarget);
 		EndCopy(false);
 		return;
 	}
-	RequestFrame(CopySlice, s_generation);
+	RequestFrame(CopySlice, s_Generation);
 }
 
 /** Stops the running copy, if any, and closes its files; its callback is not called. */
-stock void SlicedCopy_Abort() {
+void Copy_Abort() {
 	CloseFiles();
-	s_isCopying = false;
-	s_generation++;
+	s_IsCopying = false;
+	s_Generation++;
 }
 
 /** Where a path starts for the log: file:// paths without their prefix. */
-stock int Copy_DisplayOffset(const char[] path) {
+static int DisplayOffset(const char[] path) {
 	return StrContains(path, FILE_URL_PREFIX) == 0 ? FILE_URL_PREFIX_LENGTH : 0;
 }
 
 /**
- * A path for the log from where Copy_DisplayOffset starts it, escaped: the
+ * A path for the log from where DisplayOffset starts it, escaped: the
  * fast download directory comes from a cvar. The buffer is SHOWN_PATH_LENGTH.
  */
-stock void Copy_GetShownPath(const char[] path, char[] shown, int maxlength) {
-	ETF2L_Escape(path[Copy_DisplayOffset(path)], shown, maxlength);
+void Copy_GetShownPath(const char[] path, char[] shown, int maxlength) {
+	ETF2L_Escape(path[DisplayOffset(path)], shown, maxlength);
 }
 
 static void CopySlice(int generation) {
-	if (generation != s_generation) {
+	if (generation != s_Generation) {
 		return;
 	}
-	int sliceEnd = s_bytesLeft > COPY_BYTES_PER_FRAME ? s_bytesLeft - COPY_BYTES_PER_FRAME : 0;
-	while (s_bytesLeft > sliceEnd) {
+	int sliceEnd = s_BytesLeft > COPY_BYTES_PER_FRAME ? s_BytesLeft - COPY_BYTES_PER_FRAME : 0;
+	while (s_BytesLeft > sliceEnd) {
 		if (!CopyPiece()) {
 			EndCopy(false);
 			return;
 		}
 	}
-	if (s_bytesLeft > 0) {
+	if (s_BytesLeft > 0) {
 		RequestFrame(CopySlice, generation);
 		return;
 	}
@@ -117,27 +117,27 @@ static void CopySlice(int generation) {
 // the last ones a byte per cell: File.Read with one byte per cell reads them
 // one at a time.
 static bool CopyPiece() {
-	int cellBytes = s_bytesLeft >= 4 ? 4 : 1;
-	int cells = s_bytesLeft / cellBytes;
-	if (cells > sizeof(s_buffer)) {
-		cells = sizeof(s_buffer);
+	int cellBytes = s_BytesLeft >= 4 ? 4 : 1;
+	int cells = s_BytesLeft / cellBytes;
+	if (cells > sizeof(s_Buffer)) {
+		cells = sizeof(s_Buffer);
 	}
-	int read = s_source.Read(s_buffer, cells, cellBytes);
+	int read = s_Source.Read(s_Buffer, cells, cellBytes);
 	if (read <= 0) {
 		char shownSource[SHOWN_PATH_LENGTH];
-		Copy_GetShownPath(s_sourcePath, shownSource, sizeof(shownSource));
+		Copy_GetShownPath(s_SourcePath, shownSource, sizeof(shownSource));
 		char shownTarget[SHOWN_PATH_LENGTH];
-		Copy_GetShownPath(s_targetPath, shownTarget, sizeof(shownTarget));
+		Copy_GetShownPath(s_TargetPath, shownTarget, sizeof(shownTarget));
 		ETF2L_LogError("Cannot read %s to copy it onto %s", shownSource, shownTarget);
 		return false;
 	}
-	if (!s_target.Write(s_buffer, read, cellBytes)) {
+	if (!s_Target.Write(s_Buffer, read, cellBytes)) {
 		char shownTarget[SHOWN_PATH_LENGTH];
-		Copy_GetShownPath(s_targetPath, shownTarget, sizeof(shownTarget));
+		Copy_GetShownPath(s_TargetPath, shownTarget, sizeof(shownTarget));
 		ETF2L_LogError("Cannot write %s; the disk may be full", shownTarget);
 		return false;
 	}
-	s_bytesLeft -= read * cellBytes;
+	s_BytesLeft -= read * cellBytes;
 	return true;
 }
 
@@ -145,13 +145,13 @@ static bool CopyPiece() {
 // next copy.
 static void EndCopy(bool isCopied) {
 	CloseFiles();
-	s_isCopying = false;
-	Call_StartFunction(null, s_onDone);
+	s_IsCopying = false;
+	Call_StartFunction(null, s_OnDone);
 	Call_PushCell(isCopied);
 	Call_Finish();
 }
 
 static void CloseFiles() {
-	delete s_source;
-	delete s_target;
+	delete s_Source;
+	delete s_Target;
 }

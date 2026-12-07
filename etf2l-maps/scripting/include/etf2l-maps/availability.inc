@@ -57,14 +57,14 @@ enum struct MapAvailability {
 }
 
 /** Finds how a map stands on this server. */
-stock void Availability_Find(const char[] map, MapAvailability availability) {
+void Availability_Find(const char[] map, MapAvailability availability) {
 	availability.standing = FindStanding(map, availability.resolved, sizeof(availability.resolved));
 	availability.isReplaceable =
 		FindReplaceablePath(map, availability.replaceablePath, sizeof(availability.replaceablePath));
 }
 
 /** Whether a map name is the map the server runs. */
-stock bool Availability_IsCurrentMap(const char[] map) {
+bool Availability_IsCurrentMap(const char[] map) {
 	char current[PLATFORM_MAX_PATH];
 	GetCurrentMap(current, sizeof(current));
 	return StrEqual(current, map, false);

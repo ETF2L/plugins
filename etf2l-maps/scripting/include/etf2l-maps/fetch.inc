@@ -32,6 +32,7 @@
 #include <SteamWorks>
 #include <etf2l-maps/copy>
 #include <etf2l-maps/mapfiles>
+#include <etf2l-common/math>
 
 #define FETCH_URL_LENGTH 512
 // The URL of the fetch, escaped for the log (GetShownUrl).
@@ -63,27 +64,27 @@ enum struct FetchProgress {
 	int percent;    /**< also while a probe without ranges brings the whole file and bytesTotal is 0 */
 }
 
-static bool s_isFetching;
+static bool s_IsFetching;
 // Answers carry the generation of their fetch; an aborted one's do not match
 // and are dropped.
-static int s_generation;
-static FetchDone s_onDone;
-static char s_url[FETCH_URL_LENGTH];
-static char s_path[PLATFORM_MAX_PATH];
-static char s_chunkPath[PLATFORM_MAX_PATH];
-static int s_maxBytes;
+static int s_Generation;
+static FetchDone s_OnDone;
+static char s_Url[FETCH_URL_LENGTH];
+static char s_Path[PLATFORM_MAX_PATH];
+static char s_ChunkPath[PLATFORM_MAX_PATH];
+static int s_MaxBytes;
 
-static bool s_isProbing;
-static int s_bytesTotal;
-static int s_bytesDone;
-static int s_chunkBytes;
-static bool s_isAppending;
+static bool s_IsProbing;
+static int s_BytesTotal;
+static int s_BytesDone;
+static int s_ChunkBytes;
+static bool s_IsAppending;
 // The running probe or range; deleting it aborts it.
-static SteamWorksHTTPRequest s_request;
+static SteamWorksHTTPRequest s_Request;
 // The answer WriteBody is writing into a file; still set on the next frame
 // when SteamWorks threw a native error and ended the callback.
-static SteamWorksHTTPRequest s_writingResponse;
-static char s_writingPath[PLATFORM_MAX_PATH];
+static SteamWorksHTTPRequest s_WritingResponse;
+static char s_WritingPath[PLATFORM_MAX_PATH];
 
 /**
  * Starts fetching a URL into a file; onDone gets the result, at once or on a
@@ -94,78 +95,78 @@ static char s_writingPath[PLATFORM_MAX_PATH];
  * @param maxBytes    The largest file to fetch.
  * @error             A fetch is running already.
  */
-stock void Fetch_Start(const char[] url, const char[] path, const char[] chunkPath, int maxBytes, FetchDone onDone) {
-	if (s_isFetching) {
-		ThrowError("Cannot fetch %s: the fetch of %s is still running", url, s_url);
+void Fetch_Start(const char[] url, const char[] path, const char[] chunkPath, int maxBytes, FetchDone onDone) {
+	if (s_IsFetching) {
+		ThrowError("Cannot fetch %s: the fetch of %s is still running", url, s_Url);
 	}
-	s_isFetching = true;
-	s_generation++;
-	s_onDone = onDone;
-	strcopy(s_url, sizeof(s_url), url);
-	strcopy(s_path, sizeof(s_path), path);
-	strcopy(s_chunkPath, sizeof(s_chunkPath), chunkPath);
-	s_maxBytes = maxBytes;
-	s_isProbing = true;
-	s_bytesTotal = 0;
-	s_bytesDone = 0;
-	s_chunkBytes = 0;
-	DeleteFile(s_path);
+	s_IsFetching = true;
+	s_Generation++;
+	s_OnDone = onDone;
+	strcopy(s_Url, sizeof(s_Url), url);
+	strcopy(s_Path, sizeof(s_Path), path);
+	strcopy(s_ChunkPath, sizeof(s_ChunkPath), chunkPath);
+	s_MaxBytes = maxBytes;
+	s_IsProbing = true;
+	s_BytesTotal = 0;
+	s_BytesDone = 0;
+	s_ChunkBytes = 0;
+	DeleteFile(s_Path);
 
 	// A server without ranges answers with the whole file.
-	int timeoutSeconds = Max(FETCH_PROBE_TIMEOUT, s_maxBytes / FETCH_MIN_BYTES_PER_SECOND);
+	int timeoutSeconds = Math_Max(FETCH_PROBE_TIMEOUT, s_MaxBytes / FETCH_MIN_BYTES_PER_SECOND);
 	if (!SendRequest("bytes=0-0", timeoutSeconds, OnProbed)) {
 		EndFetch(FetchResult_Failed);
 	}
 }
 
 /** Stops the running fetch, if any, at once; its callback is not called. */
-stock void Fetch_Abort() {
-	if (!s_isFetching) {
+void Fetch_Abort() {
+	if (!s_IsFetching) {
 		return;
 	}
-	delete s_request;
-	if (s_isAppending) {
-		SlicedCopy_Abort();
-		s_isAppending = false;
+	delete s_Request;
+	if (s_IsAppending) {
+		Copy_Abort();
+		s_IsAppending = false;
 	}
-	DeleteFile(s_chunkPath);
-	s_generation++;
-	s_isFetching = false;
+	DeleteFile(s_ChunkPath);
+	s_Generation++;
+	s_IsFetching = false;
 }
 
 /** The progress of the running fetch, or how far the last one got. */
-stock void Fetch_GetProgress(FetchProgress progress) {
-	progress.bytesTotal = s_bytesTotal;
-	progress.bytesDone = s_bytesDone + RunningChunkBytes();
-	if (s_bytesTotal == 0) {
+void Fetch_GetProgress(FetchProgress progress) {
+	progress.bytesTotal = s_BytesTotal;
+	progress.bytesDone = s_BytesDone + RunningChunkBytes();
+	if (s_BytesTotal == 0) {
 		progress.percent = RunningProbePercent();
 		return;
 	}
-	progress.percent = RoundToFloor(100.0 * float(progress.bytesDone) / float(s_bytesTotal));
+	progress.percent = RoundToFloor(100.0 * float(progress.bytesDone) / float(s_BytesTotal));
 }
 
 // The bytes of the running range received so far, from Steam's progress,
 // which stays 0 until the answer's headers are in.
 static int RunningChunkBytes() {
-	if (s_isProbing || s_request == null) {
+	if (s_IsProbing || s_Request == null) {
 		return 0;
 	}
 	float percent;
-	if (!s_request.GetDownloadProgressPct(percent)) {
+	if (!s_Request.GetDownloadProgressPct(percent)) {
 		return 0;
 	}
-	int bytes = RoundToFloor(float(s_chunkBytes) * percent / 100.0);
-	return bytes < 0 ? 0 : Min(bytes, s_chunkBytes);
+	int bytes = RoundToFloor(float(s_ChunkBytes) * percent / 100.0);
+	return bytes < 0 ? 0 : Math_Min(bytes, s_ChunkBytes);
 }
 
 // Steam's progress of a running probe: 0 for a range server's one byte, the
 // whole file's progress for a server without ranges.
 static int RunningProbePercent() {
-	if (!s_isProbing || s_request == null) {
+	if (!s_IsProbing || s_Request == null) {
 		return 0;
 	}
 	float percent;
-	if (!s_request.GetDownloadProgressPct(percent)) {
+	if (!s_Request.GetDownloadProgressPct(percent)) {
 		return 0;
 	}
 	return RoundToFloor(percent);
@@ -176,7 +177,7 @@ static int RunningProbePercent() {
 // Sends a GET of the URL as the running request, with a range unless it is
 // empty; false when it cannot be created or sent, which is logged.
 static bool SendRequest(const char[] range, int timeoutSeconds, SteamWorksHTTPRequestCompleted onDone) {
-	SteamWorksHTTPRequest request = new SteamWorksHTTPRequest(k_EHTTPMethodGET, s_url);
+	SteamWorksHTTPRequest request = new SteamWorksHTTPRequest(k_EHTTPMethodGET, s_Url);
 	if (request == null) {
 		char shownUrl[SHOWN_URL_LENGTH];
 		GetShownUrl(shownUrl, sizeof(shownUrl));
@@ -188,7 +189,7 @@ static bool SendRequest(const char[] range, int timeoutSeconds, SteamWorksHTTPRe
 	}
 	request.SetAbsoluteTimeoutMS(timeoutSeconds * 1000);
 	request.SetNetworkActivityTimeout(FETCH_STALL_TIMEOUT);
-	request.SetContextValue(s_generation);
+	request.SetContextValue(s_Generation);
 	request.SetCallbacks(onDone);
 	if (!request.Send()) {
 		delete request;
@@ -197,24 +198,24 @@ static bool SendRequest(const char[] range, int timeoutSeconds, SteamWorksHTTPRe
 		ETF2L_LogError("The request for %s could not be sent", shownUrl);
 		return false;
 	}
-	s_request = request;
+	s_Request = request;
 	return true;
 }
 
 // Whether a finished request belongs to the running fetch, which then lets go
 // of it; an aborted fetch deleted its request already.
 static bool IsRunningRequest(Handle request, any generation) {
-	if (generation != s_generation || request != s_request) {
+	if (generation != s_Generation || request != s_Request) {
 		return false;
 	}
-	s_request = null;
+	s_Request = null;
 	return true;
 }
 
 // The URL of the fetch, escaped for the log: its server part comes from a
 // cvar.
 static void GetShownUrl(char[] shown, int maxlength) {
-	ETF2L_Escape(s_url, shown, maxlength);
+	ETF2L_Escape(s_Url, shown, maxlength);
 }
 
 // Why a request brought no answer, for the log.
@@ -240,11 +241,11 @@ static bool WriteBody(SteamWorksHTTPRequest response, const char[] path) {
 		ETF2L_LogError("Cannot write %s for %s; check the directory's permissions", path, shownUrl);
 		return false;
 	}
-	s_writingResponse = response;
-	strcopy(s_writingPath, sizeof(s_writingPath), path);
-	RequestFrame(CheckBodyWritten, s_generation);
+	s_WritingResponse = response;
+	strcopy(s_WritingPath, sizeof(s_WritingPath), path);
+	RequestFrame(CheckBodyWritten, s_Generation);
 	bool isWritten = response.WriteResponseBodyToFile(path);
-	s_writingResponse = null;
+	s_WritingResponse = null;
 	delete response;
 	if (!isWritten) {
 		char shownUrl[SHOWN_URL_LENGTH];
@@ -255,18 +256,18 @@ static bool WriteBody(SteamWorksHTTPRequest response, const char[] path) {
 }
 
 static void CheckBodyWritten(int generation) {
-	if (s_writingResponse == null) {
+	if (s_WritingResponse == null) {
 		return;
 	}
-	SteamWorksHTTPRequest response = s_writingResponse;
-	s_writingResponse = null;
+	SteamWorksHTTPRequest response = s_WritingResponse;
+	s_WritingResponse = null;
 	delete response;
-	if (generation != s_generation || !s_isFetching) {
+	if (generation != s_Generation || !s_IsFetching) {
 		return;
 	}
 	char shownUrl[SHOWN_URL_LENGTH];
 	GetShownUrl(shownUrl, sizeof(shownUrl));
-	ETF2L_LogError("Writing the answer of %s to %s failed with an error", shownUrl, s_writingPath);
+	ETF2L_LogError("Writing the answer of %s to %s failed with an error", shownUrl, s_WritingPath);
 	EndFetch(FetchResult_Failed);
 }
 
@@ -329,15 +330,15 @@ static void TakeSize(int total) {
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	if (total > s_maxBytes) {
+	if (total > s_MaxBytes) {
 		EndFetch(FetchResult_TooLarge);
 		return;
 	}
 	char shownUrl[SHOWN_URL_LENGTH];
 	GetShownUrl(shownUrl, sizeof(shownUrl));
 	ETF2L_LogInfo("Downloading %s (%d bytes)", shownUrl, total);
-	s_isProbing = false;
-	s_bytesTotal = total;
+	s_IsProbing = false;
+	s_BytesTotal = total;
 	FetchNextChunk();
 }
 
@@ -354,7 +355,7 @@ static void TakeWholeFile(SteamWorksHTTPRequest response) {
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	if (size > s_maxBytes) {
+	if (size > s_MaxBytes) {
 		delete response;
 		EndFetch(FetchResult_TooLarge);
 		return;
@@ -362,27 +363,27 @@ static void TakeWholeFile(SteamWorksHTTPRequest response) {
 	char shownUrl[SHOWN_URL_LENGTH];
 	GetShownUrl(shownUrl, sizeof(shownUrl));
 	ETF2L_LogInfo("Downloaded %s in one answer (%d bytes; the server serves no ranges)", shownUrl, size);
-	s_bytesTotal = size;
-	if (!WriteBody(response, s_path)) {
+	s_BytesTotal = size;
+	if (!WriteBody(response, s_Path)) {
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	if (FileSize(s_path) != size) {
-		ETF2L_LogError("%s sent %d bytes instead of %d", shownUrl, FileSize(s_path), size);
+	if (FileSize(s_Path) != size) {
+		ETF2L_LogError("%s sent %d bytes instead of %d", shownUrl, FileSize(s_Path), size);
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	s_bytesDone = size;
+	s_BytesDone = size;
 	EndFetch(FetchResult_Done);
 }
 
 // ------------------------------------------------------------------- ranges
 
 static void FetchNextChunk() {
-	DeleteFile(s_chunkPath);
-	s_chunkBytes = Min(FETCH_CHUNK_BYTES, s_bytesTotal - s_bytesDone);
+	DeleteFile(s_ChunkPath);
+	s_ChunkBytes = Math_Min(FETCH_CHUNK_BYTES, s_BytesTotal - s_BytesDone);
 	char range[64];
-	FormatEx(range, sizeof(range), "bytes=%d-%d", s_bytesDone, s_bytesDone + s_chunkBytes - 1);
+	FormatEx(range, sizeof(range), "bytes=%d-%d", s_BytesDone, s_BytesDone + s_ChunkBytes - 1);
 	if (!SendRequest(range, FETCH_CHUNK_TIMEOUT, OnChunkFetched)) {
 		EndFetch(FetchResult_Failed);
 	}
@@ -412,15 +413,15 @@ static void OnChunkFetched(Handle requestHandle, bool isFailure, bool isAnswered
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	if (!WriteBody(response, s_chunkPath)) {
+	if (!WriteBody(response, s_ChunkPath)) {
 		EndFetch(FetchResult_Failed);
 		return;
 	}
-	int size = FileSize(s_chunkPath);
-	if (size != s_chunkBytes) {
+	int size = FileSize(s_ChunkPath);
+	if (size != s_ChunkBytes) {
 		char shownUrl[SHOWN_URL_LENGTH];
 		GetShownUrl(shownUrl, sizeof(shownUrl));
-		ETF2L_LogError("%s sent %d bytes instead of %d", shownUrl, size, s_chunkBytes);
+		ETF2L_LogError("%s sent %d bytes instead of %d", shownUrl, size, s_ChunkBytes);
 		EndFetch(FetchResult_Failed);
 		return;
 	}
@@ -430,15 +431,15 @@ static void OnChunkFetched(Handle requestHandle, bool isFailure, bool isAnswered
 // The first chunk becomes the file; later ones are copied onto its end, a
 // slice per frame (OnChunkAppended). Their bytes count as done meanwhile.
 static void AppendChunk() {
-	bool isFirst = s_bytesDone == 0;
-	s_bytesDone += s_chunkBytes;
+	bool isFirst = s_BytesDone == 0;
+	s_BytesDone += s_ChunkBytes;
 	if (!isFirst) {
-		s_isAppending = true;
-		SlicedCopy_Start(s_chunkPath, s_path, "ab", OnChunkAppended);
+		s_IsAppending = true;
+		Copy_Start(s_ChunkPath, s_Path, "ab", OnChunkAppended);
 		return;
 	}
-	if (!RenameFile(s_path, s_chunkPath)) {
-		ETF2L_LogError("Cannot move %s onto %s", s_chunkPath, s_path);
+	if (!RenameFile(s_Path, s_ChunkPath)) {
+		ETF2L_LogError("Cannot move %s onto %s", s_ChunkPath, s_Path);
 		EndFetch(FetchResult_Failed);
 		return;
 	}
@@ -446,7 +447,7 @@ static void AppendChunk() {
 }
 
 static void OnChunkAppended(bool isCopied) {
-	s_isAppending = false;
+	s_IsAppending = false;
 	if (!isCopied) {
 		EndFetch(FetchResult_Failed);
 		return;
@@ -455,7 +456,7 @@ static void OnChunkAppended(bool isCopied) {
 }
 
 static void OnChunkStored() {
-	if (s_bytesDone < s_bytesTotal) {
+	if (s_BytesDone < s_BytesTotal) {
 		FetchNextChunk();
 		return;
 	}
@@ -467,17 +468,9 @@ static void OnChunkStored() {
 // Deletes the chunk file and hands the result on; the callback may start the
 // next fetch.
 static void EndFetch(FetchResult result) {
-	DeleteFile(s_chunkPath);
-	s_isFetching = false;
-	Call_StartFunction(null, s_onDone);
+	DeleteFile(s_ChunkPath);
+	s_IsFetching = false;
+	Call_StartFunction(null, s_OnDone);
 	Call_PushCell(result);
 	Call_Finish();
-}
-
-static int Min(int a, int b) {
-	return a < b ? a : b;
-}
-
-static int Max(int a, int b) {
-	return a > b ? a : b;
 }

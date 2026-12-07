@@ -18,9 +18,10 @@
  * the menu when it finishes (Menus_OnLoadFinished).
  *
  * Part of etf2l-maps.sp, included at its end: it reads the pools of
- * pools.inc and calls the plugin's LoadPools, CanChangeMap and
- * RequestMapChange and the download requests' CanDownload, RequestDownload
- * and RequestDownloadsOf (requests.inc).
+ * pools.inc and calls the plugin's LoadPools, MapChange_IsAllowed and
+ * MapChange_Request (mapchange.inc) and the download requests'
+ * Requests_CanDownload, Requests_Download and Requests_DownloadAll
+ * (requests.inc).
  */
 
 #if defined _etf2l_maps_menu_included
@@ -45,37 +46,37 @@ enum {
 }
 
 // Whether the client's panel of groups leads back to the menu of sm_etf2l.
-static bool s_backToEtf2l[MAXPLAYERS + 1];
+static bool s_BackToEtf2l[MAXPLAYERS + 1];
 // Whether the client asked for the menu before the pools were there.
-static bool s_isWaitingForPools[MAXPLAYERS + 1];
+static bool s_IsWaitingForPools[MAXPLAYERS + 1];
 // The group whose maps the client was shown last, the maps of that panel in
 // the order of its items, and the map of their map panel.
-static MapGroup s_shownGroup[MAXPLAYERS + 1];
-static ArrayList s_shownMaps[MAXPLAYERS + 1];
-static char s_panelMap[MAXPLAYERS + 1][MAP_NAME_LENGTH];
+static MapGroup s_ShownGroup[MAXPLAYERS + 1];
+static ArrayList s_ShownMaps[MAXPLAYERS + 1];
+static char s_PanelMap[MAXPLAYERS + 1][MAP_NAME_LENGTH];
 
 /**
  * Opens the menu, or makes the client wait for the load of the pools, which
  * starts unless one runs; with backToEtf2l its 0 opens the menu of sm_etf2l.
  */
-stock void Menus_Open(int client, bool backToEtf2l) {
+void Menus_Open(int client, bool backToEtf2l) {
 	if (Pools_IsLoaded()) {
-		Menus_ShowGroups(client, backToEtf2l);
+		ShowGroups(client, backToEtf2l);
 		return;
 	}
-	s_isWaitingForPools[client] = true;
-	s_backToEtf2l[client] = backToEtf2l;
+	s_IsWaitingForPools[client] = true;
+	s_BackToEtf2l[client] = backToEtf2l;
 	LoadPools();
 	ETF2L_PrintToChat(client, "{muted}%t", "ETF2L maps: Loading");
 }
 
 /** Shows the menu to the clients who waited for the pools, or tells them there are none. */
-stock void Menus_OnLoadFinished() {
+void Menus_OnLoadFinished() {
 	for (int client = 1; client <= MaxClients; client++) {
-		if (!s_isWaitingForPools[client]) {
+		if (!s_IsWaitingForPools[client]) {
 			continue;
 		}
-		s_isWaitingForPools[client] = false;
+		s_IsWaitingForPools[client] = false;
 		if (!IsClientInGame(client)) {
 			continue;
 		}
@@ -83,7 +84,7 @@ stock void Menus_OnLoadFinished() {
 			ETF2L_PrintToChat(client, "{warning}%t", "ETF2L maps: No pools");
 			continue;
 		}
-		Menus_ShowGroups(client, s_backToEtf2l[client]);
+		ShowGroups(client, s_BackToEtf2l[client]);
 	}
 }
 
@@ -92,8 +93,8 @@ stock void Menus_OnLoadFinished() {
  * alone (Pools_FindHomeTeamGroup); with backToEtf2l its 0 opens the menu of
  * sm_etf2l.
  */
-stock void Menus_ShowGroups(int client, bool backToEtf2l) {
-	s_backToEtf2l[client] = backToEtf2l;
+static void ShowGroups(int client, bool backToEtf2l) {
+	s_BackToEtf2l[client] = backToEtf2l;
 	MapGroup homeGroup;
 	if (Pools_FindHomeTeamGroup(homeGroup)) {
 		ShowHomeTeamMaps(client, homeGroup);
@@ -130,20 +131,24 @@ stock void Menus_ShowGroups(int client, bool backToEtf2l) {
 }
 
 /** Opens what a client returns to (MenuReturn_* or a group's index). */
-stock void Menus_Return(int client, int returnTo) {
+void Menus_Return(int client, int returnTo) {
 	if (returnTo == MenuReturn_Nothing || !Pools_IsLoaded()) {
 		return;
 	}
 	if (returnTo == MenuReturn_Groups) {
-		Menus_ShowGroups(client, s_backToEtf2l[client]);
+		ShowGroups(client, s_BackToEtf2l[client]);
 		return;
 	}
 	ShowMaps(client, view_as<MapGroup>(returnTo));
 }
 
-stock void Menus_OnClientDisconnect(int client) {
-	s_isWaitingForPools[client] = false;
-	delete s_shownMaps[client];
+/**
+ * Forgets the maps a client who left was shown and their wait for the
+ * pools.
+ */
+void Menus_OnClientDisconnect(int client) {
+	s_IsWaitingForPools[client] = false;
+	delete s_ShownMaps[client];
 }
 
 static void OnGroupSelect(int client, const char[] panelId, const char[] itemId) {
@@ -176,7 +181,7 @@ static void ShowMaps(int client, MapGroup group) {
 		panel.SetTitle("%T", "ETF2L maps: Maps title", client, groupName);
 	}
 
-	bool mayDownload = CanDownload(client);
+	bool mayDownload = Requests_CanDownload(client);
 	int missing = CountMissingMaps(pool.maps);
 	char label[MENU_ITEM_LENGTH];
 	if (mayDownload && missing > 1) {
@@ -184,7 +189,7 @@ static void ShowMaps(int client, MapGroup group) {
 		panel.AddItem(ITEM_DOWNLOAD_ALL, label);
 	}
 
-	bool mayChange = CanChangeMap(client);
+	bool mayChange = MapChange_IsAllowed(client);
 	ArrayList maps = pool.maps;
 	for (int i = 0; i < maps.Length; i++) {
 		char map[MAP_NAME_LENGTH];
@@ -197,17 +202,17 @@ static void ShowMaps(int client, MapGroup group) {
 	MapGroup homeGroup;
 	if (!Pools_FindHomeTeamGroup(homeGroup)) {
 		panel.OnBack(OnMapsBack);
-	} else if (s_backToEtf2l[client]) {
+	} else if (s_BackToEtf2l[client]) {
 		panel.BackToMenu();
 	}
-	delete s_shownMaps[client];
-	s_shownMaps[client] = maps.Clone();
-	s_shownGroup[client] = group;
+	delete s_ShownMaps[client];
+	s_ShownMaps[client] = maps.Clone();
+	s_ShownGroup[client] = group;
 	panel.Show(client, ETF2LPanelPlace_Root);
 }
 
 static void OnMapsBack(int client, const char[] panelId) {
-	Menus_ShowGroups(client, s_backToEtf2l[client]);
+	ShowGroups(client, s_BackToEtf2l[client]);
 }
 
 static int CountMissingMaps(ArrayList maps) {
@@ -262,7 +267,7 @@ static bool AddMapLabel(int client, const char[] map, bool mayChange, bool mayDo
 }
 
 static void OnMapSelect(int client, const char[] panelId, const char[] itemId) {
-	MapGroup group = s_shownGroup[client];
+	MapGroup group = s_ShownGroup[client];
 	int returnTo = view_as<int>(group);
 	if (StrEqual(itemId, ITEM_DOWNLOAD_ALL)) {
 		RequestDownloadOfMissing(client, group);
@@ -270,7 +275,7 @@ static void OnMapSelect(int client, const char[] panelId, const char[] itemId) {
 		return;
 	}
 	char map[MAP_NAME_LENGTH];
-	s_shownMaps[client].GetString(StringToInt(itemId), map, sizeof(map));
+	s_ShownMaps[client].GetString(StringToInt(itemId), map, sizeof(map));
 	if (Downloads_IsQueued(map)) {
 		Progress_Watch(client, returnTo);
 		return;
@@ -279,22 +284,22 @@ static void OnMapSelect(int client, const char[] panelId, const char[] itemId) {
 	MapAvailability availability;
 	Availability_Find(map, availability);
 	if (!availability.IsOnServer()) {
-		RequestDownload(client, map, false);
+		Requests_Download(client, map, false);
 		Progress_Watch(client, returnTo);
 		return;
 	}
-	if (CanDownload(client)) {
+	if (Requests_CanDownload(client)) {
 		ShowMapPanel(client, group, map, availability);
 		return;
 	}
-	RequestMapChange(client, map);
+	MapChange_Request(client, map);
 }
 
 static void RequestDownloadOfMissing(int client, MapGroup group) {
 	MapPool pool;
 	Pools_Get(group, pool);
 	ArrayList missing = MissingMapsOf(pool.maps);
-	RequestDownloadsOf(client, missing);
+	Requests_DownloadAll(client, missing);
 	delete missing;
 }
 
@@ -302,8 +307,8 @@ static void RequestDownloadOfMissing(int client, MapGroup group) {
 
 // A map the server has: change to it, or download it again.
 static void ShowMapPanel(int client, MapGroup group, const char[] map, MapAvailability availability) {
-	strcopy(s_panelMap[client], sizeof(s_panelMap[]), map);
-	s_shownGroup[client] = group;
+	strcopy(s_PanelMap[client], sizeof(s_PanelMap[]), map);
+	s_ShownGroup[client] = group;
 
 	ETF2LPanel panel = new ETF2LPanel(PANEL_MAP, OnMapPanelSelect);
 	panel.SetTitle("%s", map);
@@ -317,7 +322,7 @@ static void ShowMapPanel(int client, MapGroup group, const char[] map, MapAvaila
 
 	char text[MENU_ITEM_LENGTH];
 	FormatEx(text, sizeof(text), "%T", "ETF2L maps: Change to map", client);
-	panel.AddItem(ITEM_CHANGE, text, !CanChangeMap(client));
+	panel.AddItem(ITEM_CHANGE, text, !MapChange_IsAllowed(client));
 	FormatEx(text, sizeof(text), "%T", "ETF2L maps: Download again", client);
 	panel.AddItem(ITEM_DOWNLOAD_AGAIN, text, !isReplaceable);
 	panel.OnBack(OnMapPanelBack);
@@ -326,13 +331,13 @@ static void ShowMapPanel(int client, MapGroup group, const char[] map, MapAvaila
 
 static void OnMapPanelSelect(int client, const char[] panelId, const char[] itemId) {
 	if (StrEqual(itemId, ITEM_CHANGE)) {
-		RequestMapChange(client, s_panelMap[client]);
+		MapChange_Request(client, s_PanelMap[client]);
 		return;
 	}
-	RequestDownload(client, s_panelMap[client], true);
-	Progress_Watch(client, view_as<int>(s_shownGroup[client]));
+	Requests_Download(client, s_PanelMap[client], true);
+	Progress_Watch(client, view_as<int>(s_ShownGroup[client]));
 }
 
 static void OnMapPanelBack(int client, const char[] panelId) {
-	ShowMaps(client, s_shownGroup[client]);
+	ShowMaps(client, s_ShownGroup[client]);
 }

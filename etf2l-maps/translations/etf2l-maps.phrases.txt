@@ -344,11 +344,4 @@
 		"en"		"The download of {1} failed; the error log tells why."
 		"de"		"Der Download von {1} ist fehlgeschlagen; das Fehlerlog sagt warum."
 	}
-	"ETF2L maps: Cvar locked"
-	{
-		// 1: cvar name, 2: the value it keeps
-		"#format"	"{1:s},{2:s}"
-		"en"		"{1} is locked to \"{2}\" until the plugin is reloaded or the server restarts"
-		"de"		"{1} bleibt bis zum Neuladen des Plugins oder zum Neustart des Servers auf \"{2}\""
-	}
 }

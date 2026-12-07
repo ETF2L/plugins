@@ -88,8 +88,8 @@ group level and opens directly with the 6v6 maps.
 1. Install etf2l-api with its extensions, and the getopt extension.
 2. Copy `addons/sourcemod/plugins/etf2l-maps.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
-3. Copy `translations/etf2l-maps.phrases.txt` to `addons/sourcemod/translations/`. It has English
-   and German.
+3. Copy `translations/etf2l-maps.phrases.txt` and `translations/etf2l-common.phrases.txt`, shared
+   with other ETF2L plugins, to `addons/sourcemod/translations/`. Both have English and German.
 4. Load the plugin or change the map. It writes `cfg/sourcemod/etf2l-maps.cfg` on first start.
 
 ## The map menu

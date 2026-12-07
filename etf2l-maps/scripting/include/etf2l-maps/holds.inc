@@ -22,8 +22,8 @@
  *     again without end.
  *
  * Part of etf2l-maps.sp, included at its end: it calls the download
- * requests' CanDownload, RequestDownload, UserIdOf, TellMap and
- * TellRequester (requests.inc) and the progress panel's Progress_Watch.
+ * requests' Requests_CanDownload, Requests_Download, Requests_UserIdOf, Requests_TellMap and
+ * Requests_TellRequester (requests.inc) and the progress panel's Progress_Watch.
  */
 
 #if defined _etf2l_maps_holds_included
@@ -48,26 +48,33 @@ enum struct Hold {
 	int mapSerial; /**< the map start the command was given on */
 }
 
-static ArrayList s_holds; // Hold, one per job at most
+static ArrayList s_Holds; // Hold, one per job at most
 // Counts map starts; a command is given again only on the one it was held on.
-static int s_mapSerial;
+static int s_MapSerial;
 // The map whose command is given again now, which the listeners let through
 // once.
-static char s_letThroughMap[MAP_NAME_LENGTH];
+static char s_LetThroughMap[MAP_NAME_LENGTH];
 
 /** Starts holding sm_map and changelevel. */
-stock void Holds_Init() {
-	s_holds = new ArrayList(sizeof(Hold));
+void Holds_Init() {
+	s_Holds = new ArrayList(sizeof(Hold));
 	AddCommandListener(Listener_SmMap, "sm_map");
 	AddCommandListener(Listener_Changelevel, "changelevel");
 }
 
-stock void Holds_OnMapStart() {
-	s_mapSerial++;
+/**
+ * Counts the map, so that a hold of the last map never lets a command
+ * through on this one.
+ */
+void Holds_OnMapStart() {
+	s_MapSerial++;
 }
 
-stock void Holds_OnMapEnd() {
-	s_letThroughMap[0] = '\0';
+/**
+ * Forgets the map let through once.
+ */
+void Holds_OnMapEnd() {
+	s_LetThroughMap[0] = '\0';
 }
 
 /**
@@ -75,36 +82,36 @@ stock void Holds_OnMapEnd() {
  *
  * @return            The user id, 0 for the server console, -1 for nobody.
  */
-stock int Holds_HolderOf(int jobId) {
-	int index = s_holds.FindValue(jobId, Hold::jobId);
-	return index == -1 ? -1 : s_holds.Get(index, Hold::by);
+int Holds_HolderOf(int jobId) {
+	int index = s_Holds.FindValue(jobId, Hold::jobId);
+	return index == -1 ? -1 : s_Holds.Get(index, Hold::by);
 }
 
 /**
  * Ends the hold of a finished download job: its command is given again when
  * the map is on the server now and the map did not change since.
  */
-stock void Holds_OnDownloadFinished(DownloadJob job, bool isOnServer) {
-	int index = s_holds.FindValue(job.id, Hold::jobId);
+void Holds_OnDownloadFinished(DownloadJob job, bool isOnServer) {
+	int index = s_Holds.FindValue(job.id, Hold::jobId);
 	if (index == -1) {
 		return;
 	}
 	Hold hold;
-	s_holds.GetArray(index, hold);
-	s_holds.Erase(index);
-	if (!isOnServer || hold.mapSerial != s_mapSerial) {
+	s_Holds.GetArray(index, hold);
+	s_Holds.Erase(index);
+	if (!isOnServer || hold.mapSerial != s_MapSerial) {
 		return;
 	}
 	GiveAgain(hold, job.map);
 }
 
 /** Drops every hold: the queue ran empty, so no held download finishes any more. */
-stock void Holds_OnIdle() {
-	s_holds.Clear();
+void Holds_OnIdle() {
+	s_Holds.Clear();
 }
 
 static Action Listener_SmMap(int client, const char[] command, int argc) {
-	if (argc < 1 || !CanDownload(client) || !CheckCommandAccess(client, "sm_map", ADMFLAG_CHANGEMAP)) {
+	if (argc < 1 || !Requests_CanDownload(client) || !CheckCommandAccess(client, "sm_map", ADMFLAG_CHANGEMAP)) {
 		return Plugin_Continue;
 	}
 	// One cell more than a valid name tells a longer one apart.
@@ -114,7 +121,7 @@ static Action Listener_SmMap(int client, const char[] command, int argc) {
 }
 
 static Action Listener_Changelevel(int client, const char[] command, int argc) {
-	if (client != 0 || argc < 1 || !CanDownload(client)) {
+	if (client != 0 || argc < 1 || !Requests_CanDownload(client)) {
 		return Plugin_Continue;
 	}
 	char map[MAP_NAME_LENGTH + 1];
@@ -132,18 +139,18 @@ static Action HoldForDownload(int client, const char[] map, HeldCommand command)
 		return Plugin_Continue;
 	}
 
-	TellMap(client, "{warning}", "ETF2L maps: Missing, downloading", map);
+	Requests_TellMap(client, "{warning}", "ETF2L maps: Missing, downloading", map);
 	int jobId = Downloads_FindJob(map);
 	if (jobId != 0) {
 		LogAction(client, -1, "\"%L\" asked for \"%s\" once its running download is done", client, map);
-		TellMap(client, "{success}", "ETF2L maps: Follow-up attached", map);
+		Requests_TellMap(client, "{success}", "ETF2L maps: Follow-up attached", map);
 	} else {
-		jobId = RequestDownload(client, map, false);
+		jobId = Requests_Download(client, map, false);
 	}
 	if (jobId == 0) {
 		return Plugin_Handled;
 	}
-	SetHold(jobId, command, UserIdOf(client));
+	SetHold(jobId, command, Requests_UserIdOf(client));
 	if (client != 0) {
 		Progress_Watch(client, MenuReturn_Nothing);
 	}
@@ -153,10 +160,10 @@ static Action HoldForDownload(int client, const char[] map, HeldCommand command)
 // Whether the map is the one whose command is given again now; lets it
 // through only once.
 static bool IsLetThrough(const char[] map) {
-	if (s_letThroughMap[0] == '\0' || !StrEqual(map, s_letThroughMap, false)) {
+	if (s_LetThroughMap[0] == '\0' || !StrEqual(map, s_LetThroughMap, false)) {
 		return false;
 	}
-	s_letThroughMap[0] = '\0';
+	s_LetThroughMap[0] = '\0';
 	return true;
 }
 
@@ -166,13 +173,13 @@ static void SetHold(int jobId, HeldCommand command, int by) {
 	hold.jobId = jobId;
 	hold.command = command;
 	hold.by = by;
-	hold.mapSerial = s_mapSerial;
-	int index = s_holds.FindValue(jobId, Hold::jobId);
+	hold.mapSerial = s_MapSerial;
+	int index = s_Holds.FindValue(jobId, Hold::jobId);
 	if (index == -1) {
-		s_holds.PushArray(hold);
+		s_Holds.PushArray(hold);
 		return;
 	}
-	s_holds.SetArray(index, hold);
+	s_Holds.SetArray(index, hold);
 }
 
 static void GiveAgain(Hold hold, const char[] map) {
@@ -182,7 +189,7 @@ static void GiveAgain(Hold hold, const char[] map) {
 		ETF2L_LogError("%s was downloaded, but the server does not find it (does gameinfo.txt search download/?); "
 		               ... "the %s is given once without holding it", map,
 		               hold.command == HeldCommand_SmMap ? "sm_map" : "changelevel");
-		TellRequester(hold.by, "{error}", "ETF2L maps: Follow-up not found", map);
+		Requests_TellRequester(hold.by, "{error}", "ETF2L maps: Follow-up not found", map);
 	}
 	switch (hold.command) {
 		case HeldCommand_Changelevel: {
@@ -212,5 +219,5 @@ static void GiveSmMapAgain(int by, const char[] map) {
 }
 
 static void LetThroughOnce(const char[] map) {
-	strcopy(s_letThroughMap, sizeof(s_letThroughMap), map);
+	strcopy(s_LetThroughMap, sizeof(s_LetThroughMap), map);
 }

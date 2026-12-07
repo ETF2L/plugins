@@ -36,7 +36,7 @@
  * it was taken off the queue, so that its result never comes before
  * Downloads_Enqueue returned. A cancel aborts the running fetch at once.
  *
- * Temp files carry this server's temp mark (MapFiles_FormatTempMark) in
+ * Temp files carry this server's temp mark (TempFiles_FormatMark) in
  * their names; MapFiles_RemoveTempFiles and Fastdl_RemoveTempFiles delete
  * those a previous run left behind.
  */
@@ -54,6 +54,7 @@
 #include <etf2l-maps/availability>
 #include <etf2l-maps/fetch>
 #include <etf2l-maps/fastdl>
+#include <etf2l-common/directories>
 
 #define DOWNLOAD_URL_LENGTH FETCH_URL_LENGTH
 // The longest base URL whose map URLs, "/", a map name and ".bsp.bz2" on top,
@@ -104,34 +105,37 @@ enum struct DownloadProgress {
 	int remaining; /**< running and queued downloads */
 }
 
-static ArrayList s_queue; // DownloadJob, waiting
-static int s_nextJobId;
-static bool s_isRunning;
-static DownloadJob s_job;
+static ArrayList s_Queue; // DownloadJob, waiting
+static int s_NextJobId;
+static bool s_IsRunning;
+static DownloadJob s_Job;
 // Callbacks of a decompression carry the generation of their download; a
 // cancelled one's do not match and only clean up.
-static int s_generation;
+static int s_Generation;
 
 // As configured, for the next download.
-static char s_baseUrl[DOWNLOAD_URL_LENGTH];
-static int s_maxBytes;
-// As the running download started with; its size limit is in s_job.
-static char s_jobBaseUrl[DOWNLOAD_URL_LENGTH];
-static FastdlDirectory s_jobFastdlDirectory;
-static int s_jobsDone; // of the current run of the queue, for the position
+static char s_BaseUrl[DOWNLOAD_URL_LENGTH];
+static int s_MaxBytes;
+// As the running download started with; its size limit is in s_Job.
+static char s_JobBaseUrl[DOWNLOAD_URL_LENGTH];
+static FastdlDirectory s_JobFastdlDirectory;
+static int s_JobsDone; // of the current run of the queue, for the position
 
-static DownloadStage s_stage;
-static bool s_isCompressed;
-static float s_startTime;
-static char s_url[DOWNLOAD_URL_LENGTH];
-static char s_targetPath[PLATFORM_MAX_PATH];
-static char s_partPath[PLATFORM_MAX_PATH];
-static char s_chunkPath[PLATFORM_MAX_PATH];
-static char s_stagingPath[PLATFORM_MAX_PATH];
-static FastdlResult s_fastdlResult;
+static DownloadStage s_Stage;
+static bool s_IsCompressed;
+static float s_StartTime;
+static char s_Url[DOWNLOAD_URL_LENGTH];
+static char s_TargetPath[PLATFORM_MAX_PATH];
+static char s_PartPath[PLATFORM_MAX_PATH];
+static char s_ChunkPath[PLATFORM_MAX_PATH];
+static char s_StagingPath[PLATFORM_MAX_PATH];
+static FastdlResult s_FastdlResult;
 
-stock void Downloads_Init() {
-	s_queue = new ArrayList(sizeof(DownloadJob));
+/**
+ * Creates the queue of the downloads.
+ */
+void Downloads_Init() {
+	s_Queue = new ArrayList(sizeof(DownloadJob));
 }
 
 /**
@@ -143,21 +147,21 @@ stock void Downloads_Init() {
  *                    logged and taken as none, which fails every download.
  * @param maxBytes    The largest map, compressed and uncompressed.
  */
-stock void Downloads_Configure(const char[] baseUrl, int maxBytes) {
-	strcopy(s_baseUrl, sizeof(s_baseUrl), baseUrl);
-	MapFiles_TrimTrailingSlashes(s_baseUrl);
-	s_maxBytes = maxBytes;
-	if (strlen(s_baseUrl) > DOWNLOAD_MAX_BASE_URL_LENGTH) {
+void Downloads_Configure(const char[] baseUrl, int maxBytes) {
+	strcopy(s_BaseUrl, sizeof(s_BaseUrl), baseUrl);
+	MapFiles_TrimTrailingSlashes(s_BaseUrl);
+	s_MaxBytes = maxBytes;
+	if (strlen(s_BaseUrl) > DOWNLOAD_MAX_BASE_URL_LENGTH) {
 		char shownUrl[SHOWN_URL_LENGTH];
 		ETF2L_Escape(baseUrl, shownUrl, sizeof(shownUrl));
 		ETF2L_LogError("The download URL \"%s\" is longer than %d characters; maps cannot be downloaded", shownUrl,
 		               DOWNLOAD_MAX_BASE_URL_LENGTH);
-		s_baseUrl[0] = '\0';
+		s_BaseUrl[0] = '\0';
 	}
 }
 
 /** Whether maps are asked for as .bz2 first: the smarchive extension is loaded. */
-stock bool Downloads_CanDecompress() {
+static bool CanDecompress() {
 	return GetFeatureStatus(FeatureType_Native, "Compression.DecompressFile") == FeatureStatus_Available;
 }
 
@@ -167,19 +171,19 @@ stock bool Downloads_CanDecompress() {
  * @return            The job's id, 0 when the map is queued or downloading
  *                    already.
  */
-stock int Downloads_Enqueue(const char[] map, bool isForced, int requester) {
+int Downloads_Enqueue(const char[] map, bool isForced, int requester) {
 	if (Downloads_IsQueued(map)) {
 		return 0;
 	}
 	DownloadJob job;
-	job.id = ++s_nextJobId;
+	job.id = ++s_NextJobId;
 	strcopy(job.map, sizeof(job.map), map);
 	job.isForced = isForced;
 	job.requester = requester;
-	s_queue.PushArray(job);
+	s_Queue.PushArray(job);
 
-	if (!s_isRunning) {
-		s_jobsDone = 0;
+	if (!s_IsRunning) {
+		s_JobsDone = 0;
 		StartNext();
 	}
 	return job.id;
@@ -190,13 +194,13 @@ stock int Downloads_Enqueue(const char[] map, bool isForced, int requester) {
  *
  * @return            The job's id, 0 when the map is neither.
  */
-stock int Downloads_FindJob(const char[] map) {
-	if (s_isRunning && StrEqual(s_job.map, map, false)) {
-		return s_job.id;
+int Downloads_FindJob(const char[] map) {
+	if (s_IsRunning && StrEqual(s_Job.map, map, false)) {
+		return s_Job.id;
 	}
 	DownloadJob job;
-	for (int i = 0; i < s_queue.Length; i++) {
-		s_queue.GetArray(i, job);
+	for (int i = 0; i < s_Queue.Length; i++) {
+		s_Queue.GetArray(i, job);
 		if (StrEqual(job.map, map, false)) {
 			return job.id;
 		}
@@ -205,23 +209,23 @@ stock int Downloads_FindJob(const char[] map) {
 }
 
 /** Whether a map is downloading or waiting for its download. */
-stock bool Downloads_IsQueued(const char[] map) {
+bool Downloads_IsQueued(const char[] map) {
 	return Downloads_FindJob(map) != 0;
 }
 
 /** Whether a map is the one downloading right now. */
-stock bool Downloads_IsRunning(const char[] map) {
-	return s_isRunning && StrEqual(s_job.map, map, false);
+bool Downloads_IsRunning(const char[] map) {
+	return s_IsRunning && StrEqual(s_Job.map, map, false);
 }
 
 /** Whether any download runs. */
-stock bool Downloads_IsBusy() {
-	return s_isRunning;
+bool Downloads_IsBusy() {
+	return s_IsRunning;
 }
 
 /** Whether the running download is installed and only its fast download copy runs, which a cancel lets finish. */
-stock bool Downloads_IsFinishingFastdl() {
-	return s_isRunning && s_stage == DownloadStage_Fastdl;
+bool Downloads_IsFinishingFastdl() {
+	return s_IsRunning && s_Stage == DownloadStage_Fastdl;
 }
 
 /**
@@ -229,23 +233,23 @@ stock bool Downloads_IsFinishingFastdl() {
  *
  * @return            False when none runs.
  */
-stock bool Downloads_GetProgress(DownloadProgress progress) {
-	if (!s_isRunning) {
+bool Downloads_GetProgress(DownloadProgress progress) {
+	if (!s_IsRunning) {
 		return false;
 	}
-	strcopy(progress.map, sizeof(progress.map), s_job.map);
-	progress.isCompressed = s_isCompressed;
-	progress.stage = s_stage;
+	strcopy(progress.map, sizeof(progress.map), s_Job.map);
+	progress.isCompressed = s_IsCompressed;
+	progress.stage = s_Stage;
 	FetchProgress fetch;
 	Fetch_GetProgress(fetch);
 	progress.bytesTotal = fetch.bytesTotal;
 	progress.bytesDone = fetch.bytesDone;
 	progress.percent = fetch.percent;
-	float seconds = GetEngineTime() - s_startTime;
+	float seconds = GetEngineTime() - s_StartTime;
 	progress.bytesPerSecond = seconds > 0.5 ? RoundToFloor(float(progress.bytesDone) / seconds) : 0;
-	progress.position = s_jobsDone + 1;
-	progress.count = s_jobsDone + 1 + s_queue.Length;
-	progress.remaining = 1 + s_queue.Length;
+	progress.position = s_JobsDone + 1;
+	progress.count = s_JobsDone + 1 + s_Queue.Length;
+	progress.remaining = 1 + s_Queue.Length;
 	return true;
 }
 
@@ -256,19 +260,19 @@ stock bool Downloads_GetProgress(DownloadProgress progress) {
  *
  * @return            The number of downloads cancelled, running and queued.
  */
-stock int Downloads_CancelAll() {
-	int cancelled = s_queue.Length;
-	s_queue.Clear();
-	if (s_isRunning && s_stage == DownloadStage_Fastdl) {
+int Downloads_CancelAll() {
+	int cancelled = s_Queue.Length;
+	s_Queue.Clear();
+	if (s_IsRunning && s_Stage == DownloadStage_Fastdl) {
 		// The map is installed; its fast download copy finishes, then the
 		// empty queue ends the run.
 		return cancelled;
 	}
-	if (s_isRunning) {
+	if (s_IsRunning) {
 		cancelled++;
 		AbandonRunning();
-		ETF2L_LogInfo("Cancelled the download of %s", s_job.map);
-		s_isRunning = false;
+		ETF2L_LogInfo("Cancelled the download of %s", s_Job.map);
+		s_IsRunning = false;
 	}
 	if (cancelled > 0) {
 		Downloads_OnIdle();
@@ -279,10 +283,10 @@ stock int Downloads_CancelAll() {
 // Aborts the running fetch and deletes its file, or leaves a running
 // decompression's files to its callback, which is now stale.
 static void AbandonRunning() {
-	switch (s_stage) {
+	switch (s_Stage) {
 		case DownloadStage_Fetch: {
 			Fetch_Abort();
-			DeleteTempFile(s_partPath);
+			DeleteTempFile(s_PartPath);
 		}
 		case DownloadStage_Decompress: {
 			// OnDecompressed deletes the part file and the output.
@@ -291,7 +295,7 @@ static void AbandonRunning() {
 			// Downloads_CancelAll lets this stage finish.
 		}
 	}
-	s_generation++;
+	s_Generation++;
 }
 
 // ------------------------------------------------------------------- start
@@ -299,31 +303,31 @@ static void AbandonRunning() {
 // Takes the next job off the queue as the running one, which begins on the
 // next frame (BeginRunning); false when the queue is empty.
 static bool StartNext() {
-	if (s_queue.Length == 0) {
+	if (s_Queue.Length == 0) {
 		return false;
 	}
-	s_queue.GetArray(0, s_job);
-	s_queue.Erase(0);
-	s_isRunning = true;
-	s_generation++;
-	s_fastdlResult = FastdlResult_None;
-	s_stage = DownloadStage_Fetch;
-	s_isCompressed = Downloads_CanDecompress();
-	s_startTime = GetEngineTime();
-	s_partPath[0] = '\0';
-	s_chunkPath[0] = '\0';
-	s_stagingPath[0] = '\0';
-	strcopy(s_jobBaseUrl, sizeof(s_jobBaseUrl), s_baseUrl);
-	s_job.maxBytes = s_maxBytes;
-	Fastdl_GetDirectory(s_jobFastdlDirectory);
-	RequestFrame(BeginRunning, s_generation);
+	s_Queue.GetArray(0, s_Job);
+	s_Queue.Erase(0);
+	s_IsRunning = true;
+	s_Generation++;
+	s_FastdlResult = FastdlResult_None;
+	s_Stage = DownloadStage_Fetch;
+	s_IsCompressed = CanDecompress();
+	s_StartTime = GetEngineTime();
+	s_PartPath[0] = '\0';
+	s_ChunkPath[0] = '\0';
+	s_StagingPath[0] = '\0';
+	strcopy(s_JobBaseUrl, sizeof(s_JobBaseUrl), s_BaseUrl);
+	s_Job.maxBytes = s_MaxBytes;
+	Fastdl_GetDirectory(s_JobFastdlDirectory);
+	RequestFrame(BeginRunning, s_Generation);
 	return true;
 }
 
 // Chooses the running job's files and starts its fetch, unless a cancel
 // since its start changed the generation.
 static void BeginRunning(int generation) {
-	if (generation != s_generation) {
+	if (generation != s_Generation) {
 		return;
 	}
 	DownloadResult refusal;
@@ -331,20 +335,20 @@ static void BeginRunning(int generation) {
 		Finish(refusal);
 		return;
 	}
-	if (s_jobBaseUrl[0] == '\0') {
-		ETF2L_LogError("No download URL for the download of %s; set sm_etf2l_maps_download_url", s_job.map);
+	if (s_JobBaseUrl[0] == '\0') {
+		ETF2L_LogError("No download URL for the download of %s; set sm_etf2l_maps_download_url", s_Job.map);
 		Finish(DownloadResult_Failed);
 		return;
 	}
-	if (!MapFiles_EnsureDirectory(DOWNLOADED_MAPS_DIR)) {
-		ETF2L_LogError("Cannot create %s for the download of %s", DOWNLOADED_MAPS_DIR, s_job.map);
+	if (!Directories_Create(DOWNLOADED_MAPS_DIR, DIRECTORIES_MODE_SHARED)) {
+		ETF2L_LogError("Cannot create %s for the download of %s", DOWNLOADED_MAPS_DIR, s_Job.map);
 		Finish(DownloadResult_Failed);
 		return;
 	}
 	SetTempPaths();
-	if (!MapFiles_CanWrite(s_partPath)) {
-		ETF2L_LogError("Cannot write %s for the download of %s; check the directory's permissions", s_partPath,
-		               s_job.map);
+	if (!MapFiles_CanWrite(s_PartPath)) {
+		ETF2L_LogError("Cannot write %s for the download of %s; check the directory's permissions", s_PartPath,
+		               s_Job.map);
 		Finish(DownloadResult_Failed);
 		return;
 	}
@@ -354,39 +358,39 @@ static void BeginRunning(int generation) {
 // The temp files of the running download, next to its target.
 static void SetTempPaths() {
 	char directory[PLATFORM_MAX_PATH];
-	strcopy(directory, sizeof(directory), s_targetPath);
+	strcopy(directory, sizeof(directory), s_TargetPath);
 	directory[FindCharInString(directory, '/', true)] = '\0';
-	char ownMark[TEMP_MARK_LENGTH];
-	MapFiles_FormatTempMark(ownMark, sizeof(ownMark));
-	FormatEx(s_partPath, sizeof(s_partPath), "%s/%s.bsp%s%d.part", directory, s_job.map, ownMark, s_job.id);
-	FormatEx(s_chunkPath, sizeof(s_chunkPath), "%s/%s.bsp%s%d.chunk", directory, s_job.map, ownMark, s_job.id);
-	FormatEx(s_stagingPath, sizeof(s_stagingPath), "%s/%s.bsp%s%d.new", directory, s_job.map, ownMark, s_job.id);
+	char ownMark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark(TEMP_OWNER, ownMark, sizeof(ownMark));
+	FormatEx(s_PartPath, sizeof(s_PartPath), "%s/%s.bsp%s%d.part", directory, s_Job.map, ownMark, s_Job.id);
+	FormatEx(s_ChunkPath, sizeof(s_ChunkPath), "%s/%s.bsp%s%d.chunk", directory, s_Job.map, ownMark, s_Job.id);
+	FormatEx(s_StagingPath, sizeof(s_StagingPath), "%s/%s.bsp%s%d.new", directory, s_Job.map, ownMark, s_Job.id);
 }
 
 // The file the map goes to; false with the reason when it may not be
 // downloaded (any more).
 static bool ChooseTarget(DownloadResult &refusal) {
 	MapAvailability availability;
-	Availability_Find(s_job.map, availability);
-	if (!s_job.isForced) {
-		FormatEx(s_targetPath, sizeof(s_targetPath), "%s/%s.bsp", DOWNLOADED_MAPS_DIR, s_job.map);
+	Availability_Find(s_Job.map, availability);
+	if (!s_Job.isForced) {
+		FormatEx(s_TargetPath, sizeof(s_TargetPath), "%s/%s.bsp", DOWNLOADED_MAPS_DIR, s_Job.map);
 		refusal = DownloadResult_AlreadyThere;
 		return !availability.IsOnServer();
 	}
 
-	if (Availability_IsCurrentMap(s_job.map)) {
+	if (Availability_IsCurrentMap(s_Job.map)) {
 		refusal = DownloadResult_IsCurrentMap;
 		return false;
 	}
 	if (availability.isReplaceable) {
-		strcopy(s_targetPath, sizeof(s_targetPath), availability.replaceablePath);
+		strcopy(s_TargetPath, sizeof(s_TargetPath), availability.replaceablePath);
 		return true;
 	}
 	if (availability.IsOnServer()) {
 		refusal = DownloadResult_NotReplaceable;
 		return false;
 	}
-	FormatEx(s_targetPath, sizeof(s_targetPath), "%s/%s.bsp", DOWNLOADED_MAPS_DIR, s_job.map);
+	FormatEx(s_TargetPath, sizeof(s_TargetPath), "%s/%s.bsp", DOWNLOADED_MAPS_DIR, s_Job.map);
 	return true;
 }
 
@@ -394,8 +398,8 @@ static bool ChooseTarget(DownloadResult &refusal) {
 
 // Fetches the map as .bsp.bz2 while it is compressed, else as .bsp.
 static void StartFetch() {
-	FormatEx(s_url, sizeof(s_url), "%s/%s.bsp%s", s_jobBaseUrl, s_job.map, s_isCompressed ? ".bz2" : "");
-	Fetch_Start(s_url, s_partPath, s_chunkPath, s_job.maxBytes, OnFetched);
+	FormatEx(s_Url, sizeof(s_Url), "%s/%s.bsp%s", s_JobBaseUrl, s_Job.map, s_IsCompressed ? ".bz2" : "");
+	Fetch_Start(s_Url, s_PartPath, s_ChunkPath, s_Job.maxBytes, OnFetched);
 }
 
 // A server without the .bz2 is asked for the .bsp.
@@ -405,11 +409,11 @@ static void OnFetched(FetchResult result) {
 			OnTransferred();
 		}
 		case FetchResult_NotFound: {
-			if (!s_isCompressed) {
+			if (!s_IsCompressed) {
 				Finish(DownloadResult_NotFound);
 				return;
 			}
-			s_isCompressed = false;
+			s_IsCompressed = false;
 			StartFetch();
 		}
 		case FetchResult_TooLarge: {
@@ -422,26 +426,26 @@ static void OnFetched(FetchResult result) {
 }
 
 static void OnTransferred() {
-	if (s_isCompressed) {
+	if (s_IsCompressed) {
 		Decompress();
 		return;
 	}
-	Install(s_partPath);
+	Install(s_PartPath);
 }
 
 // -------------------------------------------------------------- decompress
 
 static void Decompress() {
-	s_stage = DownloadStage_Decompress;
+	s_Stage = DownloadStage_Decompress;
 	// A cancel bumps the generation and leaves these files to the callback.
 	DataPack pack = new DataPack();
-	pack.WriteCell(s_generation);
-	pack.WriteString(s_partPath);
-	pack.WriteString(s_stagingPath);
+	pack.WriteCell(s_Generation);
+	pack.WriteString(s_PartPath);
+	pack.WriteString(s_StagingPath);
 	// Stops a .bz2 that unpacks to more than a map may have.
 	ArchiveLimits limits = new ArchiveLimits();
-	limits.MaxSize = s_job.maxBytes;
-	Compression.DecompressFile(s_partPath, s_stagingPath, OnDecompressed, pack, CodecFormat_Bzip2, true, false, false,
+	limits.MaxSize = s_Job.maxBytes;
+	Compression.DecompressFile(s_PartPath, s_StagingPath, OnDecompressed, pack, CodecFormat_Bzip2, true, false, false,
 	                           ArchivePriority_Normal, limits);
 	delete limits;
 }
@@ -457,13 +461,13 @@ static void OnDecompressed(ArchiveError error, ArchiveResult result, any data) {
 	pack.ReadString(stagingPath, sizeof(stagingPath));
 	delete pack;
 
-	if (generation != s_generation) {
+	if (generation != s_Generation) {
 		DeleteFile(partPath);
 		DeleteFile(stagingPath);
 		return;
 	}
 	if (error == ArchiveError_LimitSize) {
-		DeleteFile(s_stagingPath);
+		DeleteFile(s_StagingPath);
 		Finish(DownloadResult_TooLarge);
 		return;
 	}
@@ -473,13 +477,13 @@ static void OnDecompressed(ArchiveError error, ArchiveResult result, any data) {
 		char shownMessage[sizeof(message) + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(message, shownMessage, sizeof(shownMessage));
 		char shownUrl[SHOWN_URL_LENGTH];
-		ETF2L_Escape(s_url, shownUrl, sizeof(shownUrl));
+		ETF2L_Escape(s_Url, shownUrl, sizeof(shownUrl));
 		ETF2L_LogError("Cannot decompress %s: %s", shownUrl, shownMessage);
-		DeleteFile(s_stagingPath);
+		DeleteFile(s_StagingPath);
 		Finish(DownloadResult_Failed);
 		return;
 	}
-	Install(s_stagingPath);
+	Install(s_StagingPath);
 }
 
 // ----------------------------------------------------------------- install
@@ -492,20 +496,20 @@ static void Install(const char[] path) {
 		Finish(refusal);
 		return;
 	}
-	if (!RenameFile(s_targetPath, path)) {
-		ETF2L_LogError("Cannot move %s onto %s", path, s_targetPath);
+	if (!RenameFile(s_TargetPath, path)) {
+		ETF2L_LogError("Cannot move %s onto %s", path, s_TargetPath);
 		DeleteFile(path);
 		Finish(DownloadResult_Failed);
 		return;
 	}
 	char shownUrl[SHOWN_URL_LENGTH];
-	ETF2L_Escape(s_url, shownUrl, sizeof(shownUrl));
-	ETF2L_LogInfo("Installed %s from %s", s_targetPath, shownUrl);
+	ETF2L_Escape(s_Url, shownUrl, sizeof(shownUrl));
+	ETF2L_LogInfo("Installed %s from %s", s_TargetPath, shownUrl);
 	PutOnFastdl();
 }
 
 static bool IsAcceptableMap(const char[] path, DownloadResult &refusal) {
-	if (FileSize(path) > s_job.maxBytes) {
+	if (FileSize(path) > s_Job.maxBytes) {
 		refusal = DownloadResult_TooLarge;
 		return false;
 	}
@@ -527,20 +531,20 @@ static bool IsAcceptableMap(const char[] path, DownloadResult &refusal) {
 // Puts the installed map into the local fast download directory, if any;
 // the downloaded .bz2 goes there as it is.
 static void PutOnFastdl() {
-	if (!s_jobFastdlDirectory.IsSet()) {
+	if (!s_JobFastdlDirectory.IsSet()) {
 		Finish(DownloadResult_Done);
 		return;
 	}
-	s_stage = DownloadStage_Fastdl;
+	s_Stage = DownloadStage_Fastdl;
 	char bz2Path[PLATFORM_MAX_PATH];
-	if (s_isCompressed) {
-		strcopy(bz2Path, sizeof(bz2Path), s_partPath);
+	if (s_IsCompressed) {
+		strcopy(bz2Path, sizeof(bz2Path), s_PartPath);
 	}
-	Fastdl_Put(s_jobFastdlDirectory, s_job.map, s_job.id, s_targetPath, bz2Path, s_job.isForced, OnPutOnFastdl);
+	Fastdl_Put(s_JobFastdlDirectory, s_Job.map, s_Job.id, s_TargetPath, bz2Path, s_Job.isForced, OnPutOnFastdl);
 }
 
 static void OnPutOnFastdl(FastdlResult result) {
-	s_fastdlResult = result;
+	s_FastdlResult = result;
 	Finish(DownloadResult_Done);
 }
 
@@ -549,17 +553,17 @@ static void OnPutOnFastdl(FastdlResult result) {
 // The next job runs before the result is told, so that a progress display
 // redrawn for the result shows it.
 static void Finish(DownloadResult result) {
-	DeleteTempFile(s_partPath);
-	DeleteTempFile(s_stagingPath);
+	DeleteTempFile(s_PartPath);
+	DeleteTempFile(s_StagingPath);
 	DownloadJob job;
-	job = s_job;
-	FastdlResult fastdl = s_fastdlResult;
-	s_isRunning = false;
-	s_jobsDone++;
+	job = s_Job;
+	FastdlResult fastdl = s_FastdlResult;
+	s_IsRunning = false;
+	s_JobsDone++;
 
 	bool hasNext = StartNext();
 	Downloads_OnFinished(job, result, fastdl);
-	if (!hasNext && !s_isRunning) {
+	if (!hasNext && !s_IsRunning) {
 		Downloads_OnIdle();
 	}
 }

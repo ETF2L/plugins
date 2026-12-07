@@ -8,7 +8,7 @@
  * to that menu once the queue ran empty or was cancelled.
  *
  * Part of etf2l-maps.sp, included at its end: it calls the download
- * requests' CanDownload and CancelDownloads (requests.inc) and the menu's
+ * requests' Requests_CanDownload and Requests_CancelDownloads (requests.inc) and the menu's
  * Menus_Return.
  */
 
@@ -24,9 +24,9 @@
 #define PANEL_PROGRESS "progress"
 #define ITEM_CANCEL "cancel"
 
-static bool s_isWatching[MAXPLAYERS + 1];
-static int s_returnTo[MAXPLAYERS + 1];
-static Handle s_redrawTimer;
+static bool s_IsWatching[MAXPLAYERS + 1];
+static int s_ReturnTo[MAXPLAYERS + 1];
+static Handle s_RedrawTimer;
 
 /**
  * Shows the progress panel to a client until the downloads end or the client
@@ -34,56 +34,59 @@ static Handle s_redrawTimer;
  *
  * @param returnTo  What opens afterwards: MenuReturn_* or a group's index.
  */
-stock void Progress_Watch(int client, int returnTo) {
-	s_returnTo[client] = returnTo;
+void Progress_Watch(int client, int returnTo) {
+	s_ReturnTo[client] = returnTo;
 	if (!Downloads_IsBusy()) {
-		Progress_StopWatching(client, true);
+		StopWatching(client, true);
 		return;
 	}
 	// Showing it closes the panels the client has open, a progress panel
 	// watched before among them, whose close ends that watching: the
 	// watching starts after it.
 	BuildPanel(client).Show(client, ETF2LPanelPlace_Root);
-	s_isWatching[client] = true;
-	if (s_redrawTimer == null) {
-		s_redrawTimer = CreateTimer(PROGRESS_INTERVAL, Timer_Redraw, _, TIMER_REPEAT);
+	s_IsWatching[client] = true;
+	if (s_RedrawTimer == null) {
+		s_RedrawTimer = CreateTimer(PROGRESS_INTERVAL, Timer_Redraw, _, TIMER_REPEAT);
 	}
 }
 
 /** Redraws every watcher's panel, as when the next download started. */
-stock void Progress_Refresh() {
+void Progress_Refresh() {
 	for (int client = 1; client <= MaxClients; client++) {
-		if (s_isWatching[client]) {
+		if (s_IsWatching[client]) {
 			Redraw(client);
 		}
 	}
 }
 
 /** Takes every watcher back to where they came from; the downloads are over. */
-stock void Progress_OnIdle() {
+void Progress_OnIdle() {
 	for (int client = 1; client <= MaxClients; client++) {
-		if (s_isWatching[client]) {
-			Progress_StopWatching(client, true);
+		if (s_IsWatching[client]) {
+			StopWatching(client, true);
 		}
 	}
-	delete s_redrawTimer;
+	delete s_RedrawTimer;
 }
 
 /** Ends a client's watching, with or without opening where they came from. */
-stock void Progress_StopWatching(int client, bool shouldReturn) {
-	s_isWatching[client] = false;
+static void StopWatching(int client, bool shouldReturn) {
+	s_IsWatching[client] = false;
 	if (shouldReturn && IsClientInGame(client)) {
-		Menus_Return(client, s_returnTo[client]);
+		Menus_Return(client, s_ReturnTo[client]);
 	}
 }
 
-stock void Progress_OnClientDisconnect(int client) {
-	s_isWatching[client] = false;
+/**
+ * Stops showing a client who left the progress.
+ */
+void Progress_OnClientDisconnect(int client) {
+	s_IsWatching[client] = false;
 }
 
 static Action Timer_Redraw(Handle timer) {
 	if (!Downloads_IsBusy()) {
-		s_redrawTimer = null;
+		s_RedrawTimer = null;
 		return Plugin_Stop;
 	}
 	Progress_Refresh();
@@ -95,7 +98,7 @@ static Action Timer_Redraw(Handle timer) {
 static void Redraw(int client) {
 	ETF2LPanel panel = BuildPanel(client);
 	if (panel != null && !panel.Redraw(client)) {
-		s_isWatching[client] = false;
+		s_IsWatching[client] = false;
 	}
 }
 
@@ -117,8 +120,8 @@ static ETF2LPanel BuildPanel(int client) {
 
 	FormatEx(line, sizeof(line), "%T", progress.remaining > 1 ? "ETF2L maps: Cancel all" : "ETF2L maps: Cancel",
 	         client, progress.remaining);
-	panel.AddItem(ITEM_CANCEL, line, !CanDownload(client));
-	if (s_returnTo[client] != MenuReturn_Nothing) {
+	panel.AddItem(ITEM_CANCEL, line, !Requests_CanDownload(client));
+	if (s_ReturnTo[client] != MenuReturn_Nothing) {
 		panel.OnBack(OnProgressBack);
 	}
 	panel.OnClose(OnProgressClose);
@@ -173,19 +176,19 @@ static void FormatBar(DownloadProgress progress, char[] line, int maxlength) {
 // Cancel keeps the panel while something is left to watch; the end of the
 // downloads takes the watcher back.
 static void OnProgressSelect(int client, const char[] panelId, const char[] itemId) {
-	CancelDownloads(client);
-	if (s_isWatching[client]) {
+	Requests_CancelDownloads(client);
+	if (s_IsWatching[client]) {
 		Redraw(client);
 	}
 }
 
 static void OnProgressBack(int client, const char[] panelId) {
-	Progress_StopWatching(client, true);
+	StopWatching(client, true);
 }
 
 // Closed by 0 as Exit, another menu or a timeout: the downloads go on unwatched.
 static void OnProgressClose(int client, const char[] panelId, ETF2LPanelCloseReason reason) {
 	if (reason != ETF2LPanelClose_Selected) {
-		s_isWatching[client] = false;
+		s_IsWatching[client] = false;
 	}
 }

@@ -31,11 +31,11 @@ enum MapGroup {
 }
 
 /** The phrase of each group's name. */
-static const char s_groupPhrases[MapGroup_Count][] = {"ETF2L maps: Group 6v6", "ETF2L maps: Group 9v9",
+static const char s_GroupPhrases[MapGroup_Count][] = {"ETF2L maps: Group 6v6", "ETF2L maps: Group 9v9",
                                                       "ETF2L maps: Group other"};
 
 /** The group of a competition's team type as the API names it ("6v6 Fun Team", "Highlander"). */
-stock MapGroup Pools_GroupOfTeamType(const char[] teamType) {
+MapGroup Pools_GroupOfTeamType(const char[] teamType) {
 	if (StrContains(teamType, "6v6", false) == 0) {
 		return MapGroup_6v6;
 	}
@@ -46,13 +46,13 @@ stock MapGroup Pools_GroupOfTeamType(const char[] teamType) {
 }
 
 /** Whether a group falls back to the newest archived season when no competition of it runs. */
-stock bool Pools_HasArchiveFallback(MapGroup group) {
+bool Pools_HasArchiveFallback(MapGroup group) {
 	return group != MapGroup_Other;
 }
 
 /** Writes a group's name in a client's language (LANG_SERVER for the console). */
-stock void Pools_FormatGroupName(MapGroup group, int client, char[] buffer, int maxlength) {
-	FormatEx(buffer, maxlength, "%T", s_groupPhrases[group], client);
+void Pools_FormatGroupName(MapGroup group, int client, char[] buffer, int maxlength) {
+	FormatEx(buffer, maxlength, "%T", s_GroupPhrases[group], client);
 }
 
 /**
@@ -92,11 +92,11 @@ enum struct MapPool {
 
 	/** Sorts the maps by name; call once all competitions are added. */
 	void Finish() {
-		this.maps.SortCustom(Pools_CompareMapNames);
+		this.maps.SortCustom(CompareMapNames);
 	}
 }
 
-static int Pools_CompareMapNames(int index1, int index2, Handle array, Handle hndl) {
+static int CompareMapNames(int index1, int index2, Handle array, Handle hndl) {
 	ArrayList maps = view_as<ArrayList>(array);
 	char map1[MAP_NAME_LENGTH];
 	maps.GetString(index1, map1, sizeof(map1));
@@ -106,12 +106,12 @@ static int Pools_CompareMapNames(int index1, int index2, Handle array, Handle hn
 }
 
 // The pools of the last successful load, read only once stored.
-static MapPool s_pools[MapGroup_Count];
-static bool s_isLoaded;
+static MapPool s_Pools[MapGroup_Count];
+static bool s_IsLoaded;
 
 /** Whether a load succeeded: the pools are there. */
-stock bool Pools_IsLoaded() {
-	return s_isLoaded;
+bool Pools_IsLoaded() {
+	return s_IsLoaded;
 }
 
 /**
@@ -121,29 +121,29 @@ stock bool Pools_IsLoaded() {
  *
  * @error             No load succeeded yet.
  */
-stock void Pools_Get(MapGroup group, MapPool pool) {
-	if (!s_isLoaded) {
+void Pools_Get(MapGroup group, MapPool pool) {
+	if (!s_IsLoaded) {
 		ThrowError("The map pools are not loaded yet");
 	}
-	pool = s_pools[group];
+	pool = s_Pools[group];
 }
 
 /** Stores the pools of a load, MapGroup_Count of them, deleting the ones before. */
-stock void Pools_Replace(const MapPool[] pools) {
+void Pools_Replace(const MapPool[] pools) {
 	for (MapGroup group; group < MapGroup_Count; group++) {
-		if (s_isLoaded) {
-			s_pools[group].Dispose();
+		if (s_IsLoaded) {
+			s_Pools[group].Dispose();
 		}
-		s_pools[group] = pools[group];
+		s_Pools[group] = pools[group];
 	}
-	s_isLoaded = true;
+	s_IsLoaded = true;
 }
 
 /**
  * The group of the home team's type, the only one shown when it is known:
  * false unless etf2l-team runs and its team is a 6v6 or a Highlander team.
  */
-stock bool Pools_FindHomeTeamGroup(MapGroup &group) {
+bool Pools_FindHomeTeamGroup(MapGroup &group) {
 	if (GetFeatureStatus(FeatureType_Native, "ETF2LHomeTeam.GetType") != FeatureStatus_Available) {
 		return false;
 	}

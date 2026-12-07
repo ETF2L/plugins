@@ -51,20 +51,20 @@ enum struct LoaderCompetition {
 	ArrayList maps; /**< its map pool once its answer arrived, else null */
 }
 
-static bool s_isLoading;
-static int s_maxAge;
-static ArrayList s_competitions;         // LoaderCompetition, in the API's order: newest first
-static bool s_isRunning[MapGroup_Count]; // a running competition of the group was found
+static bool s_IsLoading;
+static int s_MaxAge;
+static ArrayList s_Competitions;         // LoaderCompetition, in the API's order: newest first
+static bool s_IsRunning[MapGroup_Count]; // a running competition of the group was found
 // The archived season of each group that falls back to it, empty until its
 // newest competition is found; complete once an older season's came.
-static char s_seasonName[MapGroup_Count][COMPETITION_NAME_LENGTH];
-static bool s_isSeasonComplete[MapGroup_Count];
-static int s_poolsOutstanding;
-static bool s_hasFailed;
+static char s_SeasonName[MapGroup_Count][COMPETITION_NAME_LENGTH];
+static bool s_IsSeasonComplete[MapGroup_Count];
+static int s_PoolsOutstanding;
+static bool s_HasFailed;
 
 /** Whether a load runs. */
-stock bool Loader_IsLoading() {
-	return s_isLoading;
+bool Loader_IsLoading() {
+	return s_IsLoading;
 }
 
 /**
@@ -73,20 +73,20 @@ stock bool Loader_IsLoading() {
  * @param maxAge    Seconds a stored answer of the etf2l-api plugin is used.
  * @return          False when a load already runs.
  */
-stock bool Loader_Start(int maxAge) {
-	if (s_isLoading) {
+bool Loader_Start(int maxAge) {
+	if (s_IsLoading) {
 		return false;
 	}
-	s_isLoading = true;
-	s_maxAge = maxAge;
-	s_competitions = new ArrayList(sizeof(LoaderCompetition));
+	s_IsLoading = true;
+	s_MaxAge = maxAge;
+	s_Competitions = new ArrayList(sizeof(LoaderCompetition));
 	for (MapGroup group; group < MapGroup_Count; group++) {
-		s_isRunning[group] = false;
-		s_seasonName[group][0] = '\0';
-		s_isSeasonComplete[group] = false;
+		s_IsRunning[group] = false;
+		s_SeasonName[group][0] = '\0';
+		s_IsSeasonComplete[group] = false;
 	}
-	s_poolsOutstanding = 0;
-	s_hasFailed = false;
+	s_PoolsOutstanding = 0;
+	s_HasFailed = false;
 
 	FetchCompetitionPage(false, 1);
 	return true;
@@ -97,7 +97,7 @@ static void FetchCompetitionPage(bool archived, int page) {
 	query.Archived = archived;
 	query.Limit = LOADER_PAGE_LIMIT;
 	query.Page = page;
-	ETF2LCompetitionList.Fetch(archived ? OnArchivedPage : OnRunningPage, 0, query, s_maxAge);
+	ETF2LCompetitionList.Fetch(archived ? OnArchivedPage : OnRunningPage, 0, query, s_MaxAge);
 }
 
 // ------------------------------------------------------------ 1: running
@@ -114,7 +114,7 @@ static void OnRunningPage(ETF2LStatus status, ETF2LCompetitionList list, any dat
 			continue;
 		}
 		AddCompetition(competition);
-		s_isRunning[GroupOf(competition)] = true;
+		s_IsRunning[GroupOf(competition)] = true;
 	}
 	if (list.HasNextPage) {
 		FetchCompetitionPage(false, list.Page + 1);
@@ -150,7 +150,7 @@ static void OnArchivedPage(ETF2LStatus status, ETF2LCompetitionList list, any da
 
 /** Whether a group falls back to the archive and its archived season may have more competitions. */
 static bool IsSeasonWanted(MapGroup group) {
-	return Pools_HasArchiveFallback(group) && !s_isRunning[group] && !s_isSeasonComplete[group];
+	return Pools_HasArchiveFallback(group) && !s_IsRunning[group] && !s_IsSeasonComplete[group];
 }
 
 static bool IsArchiveNeeded() {
@@ -177,10 +177,10 @@ static void TakeArchivedSeasonCompetition(ETF2LCompetition competition) {
 	competition.GetName(name, sizeof(name));
 	char season[COMPETITION_NAME_LENGTH];
 	SeasonNameOf(name, season, sizeof(season));
-	if (s_seasonName[group][0] == '\0') {
-		strcopy(s_seasonName[group], sizeof(s_seasonName[]), season);
-	} else if (!IsSameSeason(s_seasonName[group], season)) {
-		s_isSeasonComplete[group] = true;
+	if (s_SeasonName[group][0] == '\0') {
+		strcopy(s_SeasonName[group], sizeof(s_SeasonName[]), season);
+	} else if (!IsSameSeason(s_SeasonName[group], season)) {
+		s_IsSeasonComplete[group] = true;
 		return;
 	}
 	AddCompetition(competition);
@@ -215,7 +215,7 @@ static void SeasonKeyOf(const char[] season, char[] key, int maxlength) {
 
 static void LogMissingArchivedSeasons() {
 	for (MapGroup group; group < MapGroup_Count; group++) {
-		if (!Pools_HasArchiveFallback(group) || s_isRunning[group] || s_seasonName[group][0] != '\0') {
+		if (!Pools_HasArchiveFallback(group) || s_IsRunning[group] || s_SeasonName[group][0] != '\0') {
 			continue;
 		}
 		char name[32];
@@ -228,36 +228,36 @@ static void LogMissingArchivedSeasons() {
 // --------------------------------------------------------------- 3: pools
 
 static void FetchPools() {
-	s_poolsOutstanding = s_competitions.Length;
-	if (s_poolsOutstanding == 0) {
+	s_PoolsOutstanding = s_Competitions.Length;
+	if (s_PoolsOutstanding == 0) {
 		Finish();
 		return;
 	}
 	LoaderCompetition competition;
-	for (int i = 0; i < s_competitions.Length; i++) {
-		s_competitions.GetArray(i, competition);
-		ETF2LCompetition.Fetch(competition.id, OnPoolAnswered, 0, s_maxAge);
+	for (int i = 0; i < s_Competitions.Length; i++) {
+		s_Competitions.GetArray(i, competition);
+		ETF2LCompetition.Fetch(competition.id, OnPoolAnswered, 0, s_MaxAge);
 	}
 }
 
 static void OnPoolAnswered(ETF2LStatus status, ETF2LCompetition answer, any data) {
-	s_poolsOutstanding--;
+	s_PoolsOutstanding--;
 	if (!IsAnswered(status)) {
 		ETF2L_LogError("No map pool of an ETF2L competition (status %d)", status);
-		s_hasFailed = true;
+		s_HasFailed = true;
 	} else {
 		StorePool(answer);
 	}
-	if (s_poolsOutstanding == 0) {
+	if (s_PoolsOutstanding == 0) {
 		Finish();
 	}
 }
 
 static void StorePool(ETF2LCompetition answer) {
-	int index = s_competitions.FindValue(answer.Id, LoaderCompetition::id);
+	int index = s_Competitions.FindValue(answer.Id, LoaderCompetition::id);
 	if (index == -1) {
 		ETF2L_LogError("The API answered competition %d, which was not asked for", answer.Id);
-		s_hasFailed = true;
+		s_HasFailed = true;
 		return;
 	}
 
@@ -275,18 +275,18 @@ static void StorePool(ETF2LCompetition answer) {
 		}
 		maps.PushString(map);
 	}
-	s_competitions.Set(index, maps, LoaderCompetition::maps);
+	s_Competitions.Set(index, maps, LoaderCompetition::maps);
 }
 
 // ------------------------------------------------------------------ finish
 
 static void Finish() {
-	bool success = !s_hasFailed;
+	bool success = !s_HasFailed;
 	if (success) {
 		HandOverPools();
 	}
 	DisposeCompetitions();
-	s_isLoading = false;
+	s_IsLoading = false;
 	Loader_OnFinished(success);
 }
 
@@ -297,12 +297,12 @@ static void HandOverPools() {
 		pools[group].Init();
 	}
 	LoaderCompetition competition;
-	for (int i = 0; i < s_competitions.Length; i++) {
-		s_competitions.GetArray(i, competition);
+	for (int i = 0; i < s_Competitions.Length; i++) {
+		s_Competitions.GetArray(i, competition);
 		pools[competition.group].AddCompetition(competition.name, competition.maps);
 		if (competition.archived) {
 			pools[competition.group].fromArchive = true;
-			strcopy(pools[competition.group].season, COMPETITION_NAME_LENGTH, s_seasonName[competition.group]);
+			strcopy(pools[competition.group].season, COMPETITION_NAME_LENGTH, s_SeasonName[competition.group]);
 		}
 	}
 	for (MapGroup group; group < MapGroup_Count; group++) {
@@ -316,7 +316,7 @@ static void HandOverPools() {
 // Adds a competition once: list pages are stored answers of their own ages,
 // so a competition that moved between two pages' answers comes twice.
 static void AddCompetition(ETF2LCompetition answer) {
-	if (s_competitions.FindValue(answer.Id, LoaderCompetition::id) != -1) {
+	if (s_Competitions.FindValue(answer.Id, LoaderCompetition::id) != -1) {
 		return;
 	}
 	LoaderCompetition competition;
@@ -325,7 +325,7 @@ static void AddCompetition(ETF2LCompetition answer) {
 	competition.archived = answer.Archived;
 	answer.GetName(competition.name, sizeof(competition.name));
 	competition.maps = null;
-	s_competitions.PushArray(competition);
+	s_Competitions.PushArray(competition);
 }
 
 static MapGroup GroupOf(ETF2LCompetition competition) {
@@ -340,17 +340,17 @@ static bool IsAnswered(ETF2LStatus status) {
 
 static void Fail(const char[] what, ETF2LStatus status) {
 	ETF2L_LogError("The ETF2L API gave no list of %s (status %d)", what, status);
-	s_hasFailed = true;
+	s_HasFailed = true;
 	Finish();
 }
 
 static void DisposeCompetitions() {
-	if (s_competitions == null) {
+	if (s_Competitions == null) {
 		return;
 	}
-	for (int i = 0; i < s_competitions.Length; i++) {
-		ArrayList maps = s_competitions.Get(i, LoaderCompetition::maps);
+	for (int i = 0; i < s_Competitions.Length; i++) {
+		ArrayList maps = s_Competitions.Get(i, LoaderCompetition::maps);
 		delete maps;
 	}
-	delete s_competitions;
+	delete s_Competitions;
 }
