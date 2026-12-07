@@ -194,9 +194,9 @@ public void Test_ResultsWithCompetitionLabels() {
 	Runner.SelectMenuItem(member, "Results");
 	char menu[MENU_LENGTH];
 	Assert.True(Runner.GetClientMenu(member, menu, sizeof(menu)), "the Results panel is shown");
-	AssertInOrder(menu, "1. 24.11. S53 Div2 vs Full Tilt 3:1", "2. 23.11. S53 Prem vs Prem Guys 0:2");
-	AssertInOrder(menu, "2. 23.11. S53 Prem vs Prem Guys 0:2", "3. 22.11. Cup vs Cuppers 1:1");
-	AssertInOrder(menu, "3. 22.11. Cup vs Cuppers 1:1", "4. 21.11. Special Season F vs Finalists 2:0");
+	AssertInOrder(menu, "1. 24 Nov S53 Div2 vs Full Tilt 3:1", "2. 23 Nov S53 Prem vs Prem Guys 0:2");
+	AssertInOrder(menu, "2. 23 Nov S53 Prem vs Prem Guys 0:2", "3. 22 Nov Cup vs Cuppers 1:1");
+	AssertInOrder(menu, "3. 22 Nov Cup vs Cuppers 1:1", "4. 21 Nov Special Season F vs Finalists 2:0");
 	Assert.StrContains(menu, "S53 Div6B vs Filler 0 1:0");
 	Assert.StrContains(menu, "9. Next", "eleven results take two pages");
 	Runner.SelectMenu(member, 9);
@@ -213,9 +213,9 @@ public void Test_FixturesShowTheNextMatchFirst() {
 	Runner.SelectMenuItem(member, "Upcoming fixtures");
 	char menu[MENU_LENGTH];
 	Assert.True(Runner.GetClientMenu(member, menu, sizeof(menu)), "the Fixtures panel is shown");
-	AssertInOrder(menu, "Next: vs Next Team", "Sun 29.11. 00:00");
-	AssertInOrder(menu, "Sun 29.11. 00:00", "Maps: cp_process_f12, koth_product_final");
-	AssertInOrder(menu, "Maps: cp_process_f12, koth_product_final", "1. 05.12. vs Later Team");
+	AssertInOrder(menu, "Next: vs Next Team", "Sun 29 Nov 00:00");
+	AssertInOrder(menu, "Sun 29 Nov 00:00", "Maps: cp_process_f12, koth_product_final");
+	AssertInOrder(menu, "Maps: cp_process_f12, koth_product_final", "1. 5 Dec vs Later Team");
 	Assert.StrContains(menu, "2. not scheduled vs TBA", "a match without a date comes last");
 }
 
@@ -237,7 +237,7 @@ public void Test_PlayerHistory() {
 	Runner.SelectMenuItem(member, "Player history");
 	char menu[MENU_LENGTH];
 	Assert.True(Runner.GetClientMenu(member, menu, sizeof(menu)), "the history panel is shown");
-	AssertInOrder(menu, "1. 24.11. Zed joined", "2. 23.11. Gone left");
+	AssertInOrder(menu, "1. 24 Nov Zed joined", "2. 23 Nov Gone left");
 }
 
 public void Test_FunTeamEmptyListsSaySo() {

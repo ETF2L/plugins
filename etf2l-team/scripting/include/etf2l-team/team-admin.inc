@@ -19,9 +19,9 @@
 
 #include <etf2l-team/roster>
 #include <etf2l-team/rights>
-#include <etf2l-team/clients>
+#include <etf2l-common/clientinfo>
 #include <etf2l-team/home-team>
-#include <etf2l-team/lock>
+#include <etf2l-common/cvarlock>
 
 // What a player online is to the team admin decision.
 enum TeamAdminStanding {
@@ -38,39 +38,51 @@ enum TeamAdminStanding {
 static ConVar s_CvarEnabled;
 static bool s_IsEnabled;
 
-// Creates sm_etf2l_team_admins_enable under the lock.
-stock void TeamAdmin_Init() {
+/**
+ * Creates sm_etf2l_team_admins_enable under the lock.
+ */
+void TeamAdmin_Init() {
 	s_CvarEnabled = CreateConVar("sm_etf2l_team_admins_enable", "1",
 	                             "Give the members of the team admin rights by their role; locked after server start",
 	                             _, true, 0.0, true, 1.0);
-	Lock_Guard(s_CvarEnabled);
+	CvarLock_Guard(s_CvarEnabled);
 }
 
-// Reads the locked sm_etf2l_team_admins_enable.
-stock void TeamAdmin_Load() {
+/**
+ * Reads the locked sm_etf2l_team_admins_enable.
+ */
+void TeamAdmin_Load() {
 	s_IsEnabled = s_CvarEnabled.BoolValue;
 }
 
-// Whether the plugin grants anything: enabled, with a home team.
-stock bool TeamAdmin_IsActive() {
+/**
+ * Whether the plugin grants anything: enabled, with a home team.
+ */
+bool TeamAdmin_IsActive() {
 	return s_IsEnabled && HomeTeam_Id() != 0;
 }
 
-// The level of the rights the role grants on this server, none while the
-// plugin grants nothing.
-stock RightsLevel TeamAdmin_LevelOf(ETF2LTeamRole role) {
+/**
+ * The level of the rights the role grants on this server, none while the
+ * plugin grants nothing.
+ */
+RightsLevel TeamAdmin_LevelOf(ETF2LTeamRole role) {
 	return TeamAdmin_IsActive() ? Rights_Level(role) : RightsLevel_None;
 }
 
-// The member the SteamID64 is a team admin as.
-stock bool TeamAdmin_Find(const char[] steamId64, RosterMember member) {
+/**
+ * The member the SteamID64 is a team admin as.
+ */
+bool TeamAdmin_Find(const char[] steamId64, RosterMember member) {
 	return TeamAdmin_IsActive() && Roster_Find(steamId64, member) && Rights_Grants(member.role)
-		&& !TeamAdmin_IsExplicitAdmin(steamId64);
+		&& !IsExplicitAdmin(steamId64);
 }
 
-// The effective rights of the SteamID64 as a team admin, what the plugin
-// gives or would give that player in game.
-stock bool TeamAdmin_FindRights(const char[] steamId64, int &flags, char[] group, int maxlength, int &immunity) {
+/**
+ * The effective rights of the SteamID64 as a team admin, what the plugin
+ * gives or would give that player in game.
+ */
+bool TeamAdmin_FindRights(const char[] steamId64, int &flags, char[] group, int maxlength, int &immunity) {
 	RosterMember member;
 	if (!TeamAdmin_Find(steamId64, member)) {
 		return false;
@@ -79,8 +91,10 @@ stock bool TeamAdmin_FindRights(const char[] steamId64, int &flags, char[] group
 	return true;
 }
 
-// What the player is to the decision; member is filled for a team admin.
-stock TeamAdminStanding TeamAdmin_ResolveClient(int client, RosterMember member) {
+/**
+ * What the player is to the decision; member is filled for a team admin.
+ */
+TeamAdminStanding TeamAdmin_ResolveClient(int client, RosterMember member) {
 	if (!TeamAdmin_IsActive() || IsFakeClient(client) || !IsClientAuthorized(client)) {
 		return TeamAdminStanding_Undecided;
 	}
@@ -88,16 +102,18 @@ stock TeamAdminStanding TeamAdmin_ResolveClient(int client, RosterMember member)
 		return TeamAdminStanding_HoldsExplicitAdmin;
 	}
 	char steamId64[STEAMID64_LENGTH];
-	if (!Clients_GetSteamId64(client, steamId64, sizeof(steamId64)) || !TeamAdmin_Find(steamId64, member)) {
+	if (!ClientInfo_GetSteamId64(client, steamId64, sizeof(steamId64)) || !TeamAdmin_Find(steamId64, member)) {
 		return TeamAdminStanding_None;
 	}
 	return TeamAdminStanding_TeamAdmin;
 }
 
-// Every member whose role grants rights, explicit admins included, as an
-// ArrayList of RosterMember owned by the caller; empty while the plugin is
-// inactive. ETF2LHomeTeam.ListTeamAdmins documents this list.
-stock ArrayList TeamAdmin_ListGrantingMembers() {
+/**
+ * Every member whose role grants rights, explicit admins included, as an
+ * ArrayList of RosterMember owned by the caller; empty while the plugin is
+ * inactive. ETF2LHomeTeam.ListTeamAdmins documents this list.
+ */
+ArrayList TeamAdmin_ListGrantingMembers() {
 	ArrayList granting = new ArrayList(sizeof(RosterMember));
 	int members = TeamAdmin_IsActive() ? Roster_MemberCount() : 0;
 	for (int i = 0; i < members; i++) {
@@ -110,10 +126,10 @@ stock ArrayList TeamAdmin_ListGrantingMembers() {
 	return granting;
 }
 
-static bool TeamAdmin_IsExplicitAdmin(const char[] steamId64) {
+static bool IsExplicitAdmin(const char[] steamId64) {
 	if (Rights_IsExplicitAdmin(FindAdminByIdentity(AUTHMETHOD_STEAM, steamId64))) {
 		return true;
 	}
-	int client = Clients_FindBySteamId64(steamId64);
+	int client = ClientInfo_FindBySteamId64(steamId64);
 	return client != 0 && Rights_IsExplicitAdmin(GetUserAdmin(client));
 }

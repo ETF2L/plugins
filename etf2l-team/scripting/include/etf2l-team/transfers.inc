@@ -22,12 +22,17 @@ enum struct TransferEntry {
 
 static ArrayList s_Transfers;
 
-stock void Transfers_Init() {
+/**
+ * Creates the list of transfers.
+ */
+void Transfers_Init() {
 	s_Transfers = new ArrayList(sizeof(TransferEntry));
 }
 
-// A null list, for a team ETF2L does not know, empties the transfers.
-stock void Transfers_Replace(ETF2LTransferList transfers) {
+/**
+ * A null list, for a team ETF2L does not know, empties the transfers.
+ */
+void Transfers_Replace(ETF2LTransferList transfers) {
 	s_Transfers.Clear();
 	int count = transfers == null ? 0 : transfers.Length;
 	for (int i = 0; i < count; i++) {
@@ -43,14 +48,23 @@ stock void Transfers_Replace(ETF2LTransferList transfers) {
 	}
 }
 
-stock void Transfers_Clear() {
+/**
+ * Forgets the transfers.
+ */
+void Transfers_Clear() {
 	s_Transfers.Clear();
 }
 
-stock int Transfers_Count() {
+/**
+ * The number of transfers.
+ */
+int Transfers_Count() {
 	return s_Transfers.Length;
 }
 
-stock void Transfers_Get(int index, TransferEntry entry) {
+/**
+ * The transfer at the index, in the order ETF2L answered.
+ */
+void Transfers_Get(int index, TransferEntry entry) {
 	s_Transfers.GetArray(index, entry);
 }

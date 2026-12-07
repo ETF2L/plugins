@@ -2,7 +2,7 @@
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
  * The home team and its refresh. Its id comes from sm_etf2l_team_id, which
- * this module creates and puts under the cvar lock (lock.inc); the rest is
+ * this module creates and puts under the cvar lock (etf2l-common/cvarlock.inc); the rest is
  * asked from the etf2l-api plugin at every HomeTeam_Refresh: name, tag,
  * homepage, game server and IRC channel and the roster from the team, its
  * type from the type of its newest competition, since the team itself has
@@ -30,7 +30,7 @@
 #include <etf2l-team/roster>
 #include <etf2l-team/matches>
 #include <etf2l-team/transfers>
-#include <etf2l-team/lock>
+#include <etf2l-common/cvarlock>
 
 #define HOME_TEAM_TEXT_LENGTH 128
 #define HOME_TEAM_TYPE_LENGTH 32
@@ -72,33 +72,37 @@ static bool s_IsRosterSettled = true;
 static Function s_OnRoster;
 static Function s_OnChanged;
 
-// Creates sm_etf2l_team_id under the lock. onRoster: called after every
-// answer about the team, usable or not, and when the roster settles without
-// one; the roster or whether it is settled may have changed. onChanged:
-// called after every answer that replaced the team, or emptied it for a
-// team ETF2L does not know, and after the type of its newest competition
-// arrived.
-stock void HomeTeam_Init(HomeTeamEventCallback onRoster, HomeTeamEventCallback onChanged) {
+/**
+ * Creates sm_etf2l_team_id under the lock. onRoster: called after every
+ * answer about the team, usable or not, and when the roster settles without
+ * one; the roster or whether it is settled may have changed. onChanged:
+ * called after every answer that replaced the team, or emptied it for a
+ * team ETF2L does not know, and after the type of its newest competition
+ * arrived.
+ */
+void HomeTeam_Init(HomeTeamEventCallback onRoster, HomeTeamEventCallback onChanged) {
 	s_CvarId = CreateConVar("sm_etf2l_team_id", "",
 	                        "ETF2L team id of the team this server is for, empty for none; locked after server start");
-	Lock_Guard(s_CvarId);
+	CvarLock_Guard(s_CvarId);
 	s_OnRoster = onRoster;
 	s_OnChanged = onChanged;
 	Matches_Init();
 	Transfers_Init();
 }
 
-// Reads the team id from the locked sm_etf2l_team_id: a positive number of
-// at most HOME_TEAM_ID_MAX_DIGITS digits. An empty value means no home
-// team, and so does anything else, which is logged.
-stock void HomeTeam_LoadId() {
+/**
+ * Reads the team id from the locked sm_etf2l_team_id: a positive number of
+ * at most HOME_TEAM_ID_MAX_DIGITS digits. An empty value means no home
+ * team, and so does anything else, which is logged.
+ */
+void HomeTeam_LoadId() {
 	char value[HOME_TEAM_ID_TEXT_LENGTH];
 	s_CvarId.GetString(value, sizeof(value));
 	TrimString(value);
-	s_Id = HomeTeam_ParseId(value);
+	s_Id = ParseId(value);
 }
 
-static int HomeTeam_ParseId(const char[] value) {
+static int ParseId(const char[] value) {
 	if (value[0] == '\0') {
 		return 0;
 	}
@@ -113,32 +117,47 @@ static int HomeTeam_ParseId(const char[] value) {
 	return teamId;
 }
 
-// The configured team id, 0 when the server has no home team.
-stock int HomeTeam_Id() {
+/**
+ * The configured team id, 0 when the server has no home team.
+ */
+int HomeTeam_Id() {
 	return s_Id;
 }
 
-stock bool HomeTeam_IsLoaded() {
+/**
+ * Whether the home team's answer arrived.
+ */
+bool HomeTeam_IsLoaded() {
 	return s_IsLoaded;
 }
 
-// Whether ETF2L's last answer was that it knows no team with the id, so
-// that the team will not load before the configured id changes.
-stock bool HomeTeam_IsUnknownToEtf2l() {
+/**
+ * Whether ETF2L's last answer was that it knows no team with the id, so
+ * that the team will not load before the configured id changes.
+ */
+bool HomeTeam_IsUnknownToEtf2l() {
 	return s_IsUnknownToEtf2l;
 }
 
-stock void HomeTeam_GetDetails(HomeTeamDetails details) {
+/**
+ * The home team's details as ETF2L last told them.
+ */
+void HomeTeam_GetDetails(HomeTeamDetails details) {
 	details = s_Details;
 }
 
-stock ETF2LTeamType HomeTeam_Type() {
+/**
+ * The home team's type, ETF2LTeamType_Unknown until it is known.
+ */
+ETF2LTeamType HomeTeam_Type() {
 	return s_Type;
 }
 
-// The word for the type in the panel's header: 6v6, Highlander, or the type
-// as the API names it for any other; empty while it is unknown.
-stock void HomeTeam_GetTypeLabel(char[] buffer, int maxlength) {
+/**
+ * The word for the type in the panel's header: 6v6, Highlander, or the type
+ * as the API names it for any other; empty while it is unknown.
+ */
+void HomeTeam_GetTypeLabel(char[] buffer, int maxlength) {
 	switch (s_Type) {
 		case ETF2LTeamType_6v6: {
 			strcopy(buffer, maxlength, "6v6");
@@ -152,82 +171,86 @@ stock void HomeTeam_GetTypeLabel(char[] buffer, int maxlength) {
 	}
 }
 
-// Whether the roster of the latest refresh has been answered, or waited for
-// long enough.
-stock bool HomeTeam_IsRosterSettled() {
+/**
+ * Whether the roster of the latest refresh has been answered, or waited for
+ * long enough.
+ */
+bool HomeTeam_IsRosterSettled() {
 	return s_IsRosterSettled;
 }
 
-// Asks for the team, whatever age its stored answer has, and for its lists,
-// which take a stored answer while it is young enough. Starts a new
-// generation whose roster is unsettled until its answer.
-stock void HomeTeam_Refresh() {
+/**
+ * Asks for the team, whatever age its stored answer has, and for its lists,
+ * which take a stored answer while it is young enough. Starts a new
+ * generation whose roster is unsettled until its answer.
+ */
+void HomeTeam_Refresh() {
 	if (s_Id == 0) {
 		ThrowError("The server has no home team to refresh");
 	}
 	s_Generation++;
 	s_IsRosterSettled = false;
-	ETF2LTeam.Fetch(s_Id, HomeTeam_OnTeamAnswered, s_Generation, ETF2L_MAXAGE_NONE);
+	ETF2LTeam.Fetch(s_Id, OnTeamAnswered, s_Generation, ETF2L_MAXAGE_NONE);
 
 	ETF2LQuery results = new ETF2LQuery();
 	results.Limit = HOME_TEAM_LIST_LIMIT;
-	ETF2LMatchList.FetchResultsOfTeam(s_Id, HomeTeam_OnResultsAnswered, 0, results);
+	ETF2LMatchList.FetchResultsOfTeam(s_Id, OnResultsAnswered, 0, results);
 
 	ETF2LMatchQuery fixtures = new ETF2LMatchQuery();
 	fixtures.Scheduled = true;
 	fixtures.Limit = HOME_TEAM_LIST_LIMIT;
-	ETF2LMatchList.FetchOfTeam(s_Id, HomeTeam_OnFixturesAnswered, 0, fixtures);
+	ETF2LMatchList.FetchOfTeam(s_Id, OnFixturesAnswered, 0, fixtures);
 
 	ETF2LQuery transfers = new ETF2LQuery();
 	transfers.Limit = HOME_TEAM_LIST_LIMIT;
-	ETF2LTransferList.FetchOfTeam(s_Id, HomeTeam_OnTransfersAnswered, 0, transfers);
+	ETF2LTransferList.FetchOfTeam(s_Id, OnTransfersAnswered, 0, transfers);
 
-	CreateTimer(HOME_TEAM_SETTLE_SECONDS, HomeTeam_Timer_Settle, s_Generation, TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(HOME_TEAM_SETTLE_SECONDS, Timer_Settle, s_Generation, TIMER_FLAG_NO_MAPCHANGE);
 }
 
 // Settles the roster of a refresh whose team is still unanswered.
-static Action HomeTeam_Timer_Settle(Handle timer, int generation) {
+static Action Timer_Settle(Handle timer, int generation) {
 	if (generation != s_Generation || s_IsRosterSettled) {
 		return Plugin_Stop;
 	}
 	ETF2L_LogWarning("The roster request of this map is unanswered after %.0f seconds; telling players their "
 	                 ... "rights now", HOME_TEAM_SETTLE_SECONDS);
 	s_IsRosterSettled = true;
-	HomeTeam_Call(s_OnRoster);
+	Call(s_OnRoster);
 	return Plugin_Stop;
 }
 
 // A new or stored team replaces the details and the roster, and asks for
 // the type of its newest competition; a team ETF2L does not know loses
 // them and its lists. Without an answer everything stays as it is.
-static void HomeTeam_OnTeamAnswered(ETF2LStatus status, ETF2LTeam team, int generation) {
+static void OnTeamAnswered(ETF2LStatus status, ETF2LTeam team, int generation) {
 	if (generation == s_Generation) {
 		s_IsRosterSettled = true;
 	}
 	switch (status) {
 		case ETF2LStatus_OK, ETF2LStatus_Stale: {
-			HomeTeam_Read(team);
+			Read(team);
 			Roster_Replace(team);
-			HomeTeam_RequestNewestCompetition();
+			RequestNewestCompetition();
 		}
 		case ETF2LStatus_NotFound: {
 			ETF2L_LogError("ETF2L knows no team %d (sm_etf2l_team_id); its members get no rights", s_Id);
-			HomeTeam_Forget();
+			Forget();
 			Roster_Clear();
 			Matches_Clear();
 			Transfers_Clear();
 		}
 		default: {
-			HomeTeam_Call(s_OnRoster);
+			Call(s_OnRoster);
 			return;
 		}
 	}
-	HomeTeam_Call(s_OnRoster);
-	HomeTeam_Call(s_OnChanged);
+	Call(s_OnRoster);
+	Call(s_OnChanged);
 }
 
 // Takes the details of a team the etf2l-api plugin answered with.
-static void HomeTeam_Read(ETF2LTeam team) {
+static void Read(ETF2LTeam team) {
 	team.GetName(s_Details.name, sizeof(s_Details.name));
 	team.GetTag(s_Details.tag, sizeof(s_Details.tag));
 	team.GetHomepage(s_Details.homepage, sizeof(s_Details.homepage));
@@ -239,48 +262,48 @@ static void HomeTeam_Read(ETF2LTeam team) {
 	s_IsLoaded = true;
 	s_IsUnknownToEtf2l = false;
 	if (s_Details.newestCompetitionId == 0) {
-		HomeTeam_SetType("");
+		SetType("");
 	}
 }
 
 // Forgets the team's details, for a team ETF2L does not know.
-static void HomeTeam_Forget() {
+static void Forget() {
 	HomeTeamDetails empty;
 	s_Details = empty;
 	s_IsLoaded = false;
 	s_IsUnknownToEtf2l = true;
-	HomeTeam_SetType("");
+	SetType("");
 }
 
-static void HomeTeam_RequestNewestCompetition() {
+static void RequestNewestCompetition() {
 	int competitionId = s_Details.newestCompetitionId;
 	if (competitionId != 0) {
-		ETF2LCompetition.Fetch(competitionId, HomeTeam_OnCompetitionAnswered, competitionId);
+		ETF2LCompetition.Fetch(competitionId, OnCompetitionAnswered, competitionId);
 	}
 }
 
 // The newest competition's type is the team's; an answer for a competition
 // that is no longer the newest is dropped.
-static void HomeTeam_OnCompetitionAnswered(ETF2LStatus status, ETF2LCompetition competition, int competitionId) {
+static void OnCompetitionAnswered(ETF2LStatus status, ETF2LCompetition competition, int competitionId) {
 	bool isUsable = status == ETF2LStatus_OK || status == ETF2LStatus_Stale;
 	if (!isUsable || competitionId != s_Details.newestCompetitionId) {
 		return;
 	}
 	char typeName[HOME_TEAM_TYPE_LENGTH];
 	competition.GetTeamType(typeName, sizeof(typeName));
-	HomeTeam_SetType(typeName);
-	HomeTeam_Call(s_OnChanged);
+	SetType(typeName);
+	Call(s_OnChanged);
 }
 
 // Takes the type of the team's newest competition, as the API names it.
-static void HomeTeam_SetType(const char[] typeName) {
+static void SetType(const char[] typeName) {
 	strcopy(s_TypeName, sizeof(s_TypeName), typeName);
-	s_Type = HomeTeam_ParseType(typeName);
+	s_Type = ParseType(typeName);
 }
 
 // The kind of team a type of the API names: by its start, so that the fun
 // team types count as their mode.
-static ETF2LTeamType HomeTeam_ParseType(const char[] typeName) {
+static ETF2LTeamType ParseType(const char[] typeName) {
 	if (typeName[0] == '\0') {
 		return ETF2LTeamType_Unknown;
 	}
@@ -295,31 +318,31 @@ static ETF2LTeamType HomeTeam_ParseType(const char[] typeName) {
 
 // The lists keep what they have without an answer. The team id is read
 // once per plugin load, so every answer is about the home team.
-static void HomeTeam_OnResultsAnswered(ETF2LStatus status, ETF2LMatchList results, any data) {
-	if (HomeTeam_IsListAnswered(status)) {
+static void OnResultsAnswered(ETF2LStatus status, ETF2LMatchList results, any data) {
+	if (IsListAnswered(status)) {
 		Matches_ReplaceResults(results, s_Id);
 	}
 }
 
-static void HomeTeam_OnFixturesAnswered(ETF2LStatus status, ETF2LMatchList fixtures, any data) {
-	if (HomeTeam_IsListAnswered(status)) {
+static void OnFixturesAnswered(ETF2LStatus status, ETF2LMatchList fixtures, any data) {
+	if (IsListAnswered(status)) {
 		Matches_ReplaceFixtures(fixtures, s_Id);
 	}
 }
 
-static void HomeTeam_OnTransfersAnswered(ETF2LStatus status, ETF2LTransferList transfers, any data) {
-	if (HomeTeam_IsListAnswered(status)) {
+static void OnTransfersAnswered(ETF2LStatus status, ETF2LTransferList transfers, any data) {
+	if (IsListAnswered(status)) {
 		Transfers_Replace(transfers);
 	}
 }
 
 // Whether the status carries an answer to read: a list, or none for a team
 // ETF2L does not know, which empties the list.
-static bool HomeTeam_IsListAnswered(ETF2LStatus status) {
+static bool IsListAnswered(ETF2LStatus status) {
 	return status == ETF2LStatus_OK || status == ETF2LStatus_Stale || status == ETF2LStatus_NotFound;
 }
 
-static void HomeTeam_Call(Function callback) {
+static void Call(Function callback) {
 	Call_StartFunction(null, callback);
 	Call_Finish();
 }

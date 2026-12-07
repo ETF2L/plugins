@@ -21,7 +21,7 @@
 #include <etf2l>
 #define REQUIRE_PLUGIN
 #include <etf2l-team/roster>
-#include <etf2l-team/lock>
+#include <etf2l-common/cvarlock>
 
 #define RIGHTS_ADMIN_PREFIX "etf2l-team:"
 #define RIGHTS_GROUP_LENGTH 64
@@ -38,40 +38,44 @@ static ConVar s_CvarImmunity[ETF2LTeamRole];
 static RoleRights s_Rights[ETF2LTeamRole];
 static bool s_MissingGroupLogged[ETF2LTeamRole];
 
-// Creates the cvars of every role that can grant rights, under the lock.
-stock void Rights_Init() {
-	Rights_CreateConVars(ETF2LTeamRole_Leader, "leader", "z", "99");
-	Rights_CreateConVars(ETF2LTeamRole_Deputy, "deputy", "z", "50");
-	Rights_CreateConVars(ETF2LTeamRole_Member, "member", "n", "10");
-	Rights_CreateConVars(ETF2LTeamRole_Coach, "coach", "n", "10");
-	Rights_CreateConVars(ETF2LTeamRole_Buddy, "buddy", "n", "10");
+/**
+ * Creates the cvars of every role that can grant rights, under the lock.
+ */
+void Rights_Init() {
+	CreateConVars(ETF2LTeamRole_Leader, "leader", "z", "99");
+	CreateConVars(ETF2LTeamRole_Deputy, "deputy", "z", "50");
+	CreateConVars(ETF2LTeamRole_Member, "member", "n", "10");
+	CreateConVars(ETF2LTeamRole_Coach, "coach", "n", "10");
+	CreateConVars(ETF2LTeamRole_Buddy, "buddy", "n", "10");
 }
 
-static void Rights_CreateConVars(ETF2LTeamRole role, const char[] roleName, const char[] defaultFlags,
-                                 const char[] defaultImmunity) {
+static void CreateConVars(ETF2LTeamRole role, const char[] roleName, const char[] defaultFlags,
+                          const char[] defaultImmunity) {
 	char name[64];
 	FormatEx(name, sizeof(name), "sm_etf2l_team_%s_flags", roleName);
 	char description[160];
 	FormatEx(description, sizeof(description), "Admin flags a team %s gets; locked after server start", roleName);
 	s_CvarFlags[role] = CreateConVar(name, defaultFlags, description, FCVAR_PROTECTED);
-	Lock_Guard(s_CvarFlags[role]);
+	CvarLock_Guard(s_CvarFlags[role]);
 
 	FormatEx(name, sizeof(name), "sm_etf2l_team_%s_group", roleName);
 	FormatEx(description, sizeof(description),
 	         "Admin group from admin_groups.cfg a team %s inherits, empty for none; locked after server start",
 	         roleName);
 	s_CvarGroup[role] = CreateConVar(name, "", description, FCVAR_PROTECTED);
-	Lock_Guard(s_CvarGroup[role]);
+	CvarLock_Guard(s_CvarGroup[role]);
 
 	FormatEx(name, sizeof(name), "sm_etf2l_team_%s_immunity", roleName);
 	FormatEx(description, sizeof(description), "Immunity level of a team %s; locked after server start", roleName);
 	s_CvarImmunity[role] = CreateConVar(name, defaultImmunity, description, FCVAR_PROTECTED, true, 0.0, true, 99.0);
-	Lock_Guard(s_CvarImmunity[role]);
+	CvarLock_Guard(s_CvarImmunity[role]);
 }
 
-// Reads what each role grants from its locked cvars. Inactive and
-// ETF2LTeamRole_None grant nothing.
-stock void Rights_Load() {
+/**
+ * Reads what each role grants from its locked cvars. Inactive and
+ * ETF2LTeamRole_None grant nothing.
+ */
+void Rights_Load() {
 	for (ETF2LTeamRole role = ETF2LTeamRole_Buddy; role <= ETF2LTeamRole_Leader; role++) {
 		char flags[32];
 		s_CvarFlags[role].GetString(flags, sizeof(flags));
@@ -82,25 +86,34 @@ stock void Rights_Load() {
 	}
 }
 
-// Whether the role gives any admin rights at all: flags or a group.
-stock bool Rights_Grants(ETF2LTeamRole role) {
+/**
+ * Whether the role gives any admin rights at all: flags or a group.
+ */
+bool Rights_Grants(ETF2LTeamRole role) {
 	return role != ETF2LTeamRole_None && (s_Rights[role].flags != 0 || s_Rights[role].group[0] != '\0');
 }
 
-// Lets the next missing group be logged again, once per role.
-stock void Rights_ResetGroupWarnings() {
+/**
+ * Lets the next missing group be logged again, once per role.
+ */
+void Rights_ResetGroupWarnings() {
 	for (ETF2LTeamRole role = ETF2LTeamRole_None; role <= ETF2LTeamRole_Leader; role++) {
 		s_MissingGroupLogged[role] = false;
 	}
 }
 
-// An admin of admins.cfg, admins_simple.ini, SQL or another plugin: any
-// admin not ours.
-stock bool Rights_IsExplicitAdmin(AdminId admin) {
+/**
+ * An admin of admins.cfg, admins_simple.ini, SQL or another plugin: any
+ * admin not ours.
+ */
+bool Rights_IsExplicitAdmin(AdminId admin) {
 	return admin != INVALID_ADMIN_ID && !Rights_IsOwnAdmin(admin);
 }
 
-stock bool Rights_IsOwnAdmin(AdminId admin) {
+/**
+ * An admin this plugin created for a member of the home team.
+ */
+bool Rights_IsOwnAdmin(AdminId admin) {
 	if (admin == INVALID_ADMIN_ID) {
 		return false;
 	}
@@ -109,10 +122,12 @@ stock bool Rights_IsOwnAdmin(AdminId admin) {
 	return StrContains(name, RIGHTS_ADMIN_PREFIX) == 0;
 }
 
-// A new admin with the member's role rights, for SetUserAdmin as temporary.
-// A group that does not exist is logged and left out; flags and immunity
-// still apply.
-stock AdminId Rights_CreateAdmin(RosterMember member) {
+/**
+ * A new admin with the member's role rights, for SetUserAdmin as temporary.
+ * A group that does not exist is logged and left out; flags and immunity
+ * still apply.
+ */
+AdminId Rights_CreateAdmin(RosterMember member) {
 	char name[64];
 	FormatEx(name, sizeof(name), "%s%s", RIGHTS_ADMIN_PREFIX, member.steamId64);
 	AdminId admin = CreateAdmin(name);
@@ -127,11 +142,11 @@ stock AdminId Rights_CreateAdmin(RosterMember member) {
 	}
 	admin.SetBitFlags(s_Rights[member.role].flags, true);
 	admin.ImmunityLevel = s_Rights[member.role].immunity;
-	Rights_InheritGroup(admin, member.role);
+	InheritGroup(admin, member.role);
 	return admin;
 }
 
-static void Rights_InheritGroup(AdminId admin, ETF2LTeamRole role) {
+static void InheritGroup(AdminId admin, ETF2LTeamRole role) {
 	if (s_Rights[role].group[0] == '\0') {
 		return;
 	}
@@ -148,10 +163,12 @@ static void Rights_InheritGroup(AdminId admin, ETF2LTeamRole role) {
 	}
 }
 
-// The rights the role's admin would have, without creating it: the role's
-// flags and immunity merged with its group's, and the group's name (empty
-// when the role has none or it does not exist).
-stock void Rights_Effective(ETF2LTeamRole role, int &flags, char[] group, int maxlength, int &immunity) {
+/**
+ * The rights the role's admin would have, without creating it: the role's
+ * flags and immunity merged with its group's, and the group's name (empty
+ * when the role has none or it does not exist).
+ */
+void Rights_Effective(ETF2LTeamRole role, int &flags, char[] group, int maxlength, int &immunity) {
 	flags = s_Rights[role].flags;
 	immunity = s_Rights[role].immunity;
 	group[0] = '\0';
@@ -174,7 +191,10 @@ enum RightsLevel {
 	RightsLevel_Root
 }
 
-stock RightsLevel Rights_Level(ETF2LTeamRole role) {
+/**
+ * How much the role's effective rights amount to.
+ */
+RightsLevel Rights_Level(ETF2LTeamRole role) {
 	int flags, immunity;
 	char group[RIGHTS_GROUP_LENGTH];
 	Rights_Effective(role, flags, group, sizeof(group), immunity);

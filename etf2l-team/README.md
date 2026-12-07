@@ -83,8 +83,9 @@ team is a 6v6 team.
 1. Install etf2l-api with its extensions, and the getopt extension.
 2. Copy `addons/sourcemod/plugins/etf2l-team.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
-3. Copy `translations/etf2l-team.phrases.txt` to `addons/sourcemod/translations/`. It has
-   English.
+3. Copy `translations/etf2l-team.phrases.txt` and `translations/etf2l-common.phrases.txt` to
+   `addons/sourcemod/translations/`. The first has English, the second, shared with other ETF2L
+   plugins, English and German.
 4. Start the server once. It writes `cfg/sourcemod/etf2l-team.cfg`.
 5. Set `sm_etf2l_team_id` and the role rights in that file, then **restart the server**. The cvars
    are locked after the first config execution; see [The cvar lock](#the-cvar-lock).
@@ -323,11 +324,11 @@ The newest results first, with the team's score first:
 
 ```
 Results
-1. 24.11. S53 Div2 vs Pocket Rockets 3:1
-2. 23.11. S53 Prem vs Crit Happens 0:2
-3. 22.11. Cup vs Sentry Busters 1:1
-4. 21.11. Special Season F vs Last Point 2:0
-5. 20.11. S53 Div6B vs Mix Team 1:0
+1. 24 Nov S53 Div2 vs Pocket Rockets 3:1
+2. 23 Nov S53 Prem vs Crit Happens 0:2
+3. 22 Nov Cup vs Sentry Busters 1:1
+4. 21 Nov Special Season F vs Last Point 2:0
+5. 20 Nov S53 Div6B vs Mix Team 1:0
 ...
 
 9. Next
@@ -345,9 +346,9 @@ The next match in detail, with its weekday, time and maps, then every later one:
 ```
 Upcoming fixtures
 Next: vs Spawn Campers
-Sun 29.11. 20:00
+Sun 29 Nov 20:00
 Maps: cp_process_f12, koth_product_final
-1. 05.12. vs Uber Alles
+1. 5 Dec vs Uber Alles
 2. not scheduled vs TBA
 
 0. Back
@@ -364,8 +365,8 @@ The team's transfers, newest first:
 
 ```
 Player history
-1. 24.11. zed joined
-2. 23.11. ghost left
+1. 24 Nov zed joined
+2. 23 Nov ghost left
 
 0. Back
 ```
@@ -377,7 +378,8 @@ and for the roster "No members known".
 All lists show at most eight rows per page, fewer when long rows would not fit into a TF2 menu.
 **9. Next** appears while another page follows. On the first page 0 is Back or Exit, from the
 second page on it is **0. Previous**. The next-match lines of Upcoming fixtures stay above the rows
-on every page. Dates and times are in the server's time zone.
+on every page. Dates and times are in the server's time zone, written as the player's language
+writes them.
 
 When a player opens it from the entry "Team" of the ETF2L menu (`!etf2l`), the root panel (the Team
 panel, or the Members panel for a non-member) has **0. Back** to that menu.

@@ -42,18 +42,22 @@ static int s_ToldUserId[MAXPLAYERS + 1];
 // plugin such as admin-sql-threaded delays the checks, for example.
 static bool s_IsAdminChecked[MAXPLAYERS + 1];
 
-// For a late load: the players in game whose Steam ID is authorized have
-// had their admin checks.
-stock void Grants_Init() {
+/**
+ * For a late load: the players in game whose Steam ID is authorized have
+ * had their admin checks.
+ */
+void Grants_Init() {
 	for (int client = 1; client <= MaxClients; client++) {
 		s_IsAdminChecked[client] = IsClientInGame(client) && IsClientAuthorized(client);
 	}
 }
 
-// For every connection: a player who reconnects at a map change keeps
-// what they were told, a new player in the slot starts with nothing.
-// Either waits for their admin checks.
-stock void Grants_OnClientConnected(int client) {
+/**
+ * For every connection: a player who reconnects at a map change keeps
+ * what they were told, a new player in the slot starts with nothing.
+ * Either waits for their admin checks.
+ */
+void Grants_OnClientConnected(int client) {
 	s_IsAdminChecked[client] = false;
 	int userId = GetClientUserId(client);
 	if (userId == s_ToldUserId[client]) {
@@ -63,10 +67,12 @@ stock void Grants_OnClientConnected(int client) {
 	s_ToldRole[client] = ETF2LTeamRole_None;
 }
 
-// Takes back every admin the plugin gave, without telling anyone, for its
-// unload: SourceMod keeps a plugin's temporary admins after it is gone, and
-// a reload that grants nothing would never reconcile them.
-stock void Grants_DropAll() {
+/**
+ * Takes back every admin the plugin gave, without telling anyone, for its
+ * unload: SourceMod keeps a plugin's temporary admins after it is gone, and
+ * a reload that grants nothing would never reconcile them.
+ */
+void Grants_DropAll() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (IsClientConnected(client) && Rights_IsOwnAdmin(GetUserAdmin(client))) {
 			SetUserAdmin(client, INVALID_ADMIN_ID);
@@ -74,36 +80,42 @@ stock void Grants_DropAll() {
 	}
 }
 
-// After SourceMod's admin checks have given the client their explicit
-// admin, if any.
-stock void Grants_OnClientAdminChecked(int client) {
+/**
+ * After SourceMod's admin checks have given the client their explicit
+ * admin, if any.
+ */
+void Grants_OnClientAdminChecked(int client) {
 	s_IsAdminChecked[client] = true;
-	Grants_Reconcile(client);
+	Reconcile(client);
 }
 
-// Every player in game whose admin checks have run.
-stock void Grants_ReconcileAll() {
+/**
+ * Every player in game whose admin checks have run.
+ */
+void Grants_ReconcileAll() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (s_IsAdminChecked[client] && IsClientInGame(client)) {
-			Grants_Reconcile(client);
+			Reconcile(client);
 		}
 	}
 }
 
-// For a rebuild of the admin cache, which throws away every admin, ours
-// included, and sets the explicit ones again after its forward: ours
-// follow on the next frame.
-stock void Grants_ReconcileAllNextFrame() {
+/**
+ * For a rebuild of the admin cache, which throws away every admin, ours
+ * included, and sets the explicit ones again after its forward: ours
+ * follow on the next frame.
+ */
+void Grants_ReconcileAllNextFrame() {
 	if (TeamAdmin_IsActive()) {
-		RequestFrame(Grants_Frame_ReconcileAll);
+		RequestFrame(Frame_ReconcileAll);
 	}
 }
 
-static void Grants_Frame_ReconcileAll() {
+static void Frame_ReconcileAll() {
 	Grants_ReconcileAll();
 }
 
-static void Grants_Reconcile(int client) {
+static void Reconcile(int client) {
 	RosterMember member;
 	TeamAdminStanding standing = TeamAdmin_ResolveClient(client, member);
 	if (standing == TeamAdminStanding_Undecided) {
@@ -115,7 +127,7 @@ static void Grants_Reconcile(int client) {
 	}
 	AdminId current = GetUserAdmin(client);
 	if (standing == TeamAdminStanding_None) {
-		Grants_Revoke(client, current);
+		Revoke(client, current);
 		return;
 	}
 	bool isUnchanged = s_ToldRole[client] == member.role;
@@ -133,12 +145,12 @@ static void Grants_Reconcile(int client) {
 		return;
 	}
 	if (!isUnchanged) {
-		Grants_AnnounceGrant(client, member);
+		AnnounceGrant(client, member);
 	}
 	s_ToldRole[client] = member.role;
 }
 
-static void Grants_Revoke(int client, AdminId current) {
+static void Revoke(int client, AdminId current) {
 	if (current != INVALID_ADMIN_ID) {
 		SetUserAdmin(client, INVALID_ADMIN_ID);
 	}
@@ -151,7 +163,7 @@ static void Grants_Revoke(int client, AdminId current) {
 	s_ToldRole[client] = ETF2LTeamRole_None;
 }
 
-static void Grants_AnnounceGrant(int client, RosterMember member) {
+static void AnnounceGrant(int client, RosterMember member) {
 	char rolePhrase[ROLE_PHRASE_LENGTH];
 	Roster_GetRolePhrase(member.role, rolePhrase, sizeof(rolePhrase));
 	char roleName[GRANTS_ROLE_LENGTH];
