@@ -18,6 +18,8 @@
 #endif
 #define _etf2l_connect_address_included
 
+#include <etf2l-common/strings>
+
 #define GAMEDATA "etf2l-connect.games"
 #define FAKE_IP_SYMBOL "etf2l-connect::g_nFakeIP"
 #define FAKE_PORTS_SYMBOL "etf2l-connect::g_arFakePorts"
@@ -366,7 +368,7 @@ bool Address_FormatSteamLink(const char[] address, char[] buffer, int maxlength)
 		return true;
 	}
 	char encoded[PASSWORD_LENGTH * 3];
-	PercentEncode(password, encoded, sizeof(encoded));
+	Strings_AppendUrlEncoded(encoded, sizeof(encoded), password);
 	if (FormatEx(buffer, maxlength, STEAM_LINK_PREFIX ... "%s/%s", address, encoded) < maxlength - 1) {
 		return true;
 	}
@@ -376,23 +378,4 @@ bool Address_FormatSteamLink(const char[] address, char[] buffer, int maxlength)
 	                 escapedAddress, maxlength - 2);
 	buffer[0] = '\0';
 	return false;
-}
-
-// Every byte but the unreserved characters of RFC 3986 as %XX.
-static void PercentEncode(const char[] text, char[] buffer, int maxlength) {
-	int written = 0;
-	for (int i = 0; text[i] != '\0' && written < maxlength - 3; i++) {
-		int byte = text[i] & 0xFF;
-		if (IsUnreservedUrlByte(byte)) {
-			buffer[written++] = byte;
-			continue;
-		}
-		written += FormatEx(buffer[written], maxlength - written, "%%%02X", byte);
-	}
-	buffer[written] = '\0';
-}
-
-static bool IsUnreservedUrlByte(int byte) {
-	return (byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z') || (byte >= '0' && byte <= '9') ||
-		byte == '-' || byte == '.' || byte == '_' || byte == '~';
 }

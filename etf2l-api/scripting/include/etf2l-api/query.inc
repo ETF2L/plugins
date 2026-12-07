@@ -172,11 +172,11 @@ static bool Put(const char[] value, bool isListValue) {
 	}
 
 	char prefix[QUERY_PARAM_LENGTH];
-	Util_AppendUrlEncoded(prefix, sizeof(prefix), name);
+	Strings_AppendUrlEncoded(prefix, sizeof(prefix), name);
 	StrCat(prefix, sizeof(prefix), isListValue ? "%5B%5D=" : "=");
 	char param[QUERY_PARAM_LENGTH];
 	strcopy(param, sizeof(param), prefix);
-	Util_AppendUrlEncoded(param, sizeof(param), value);
+	Strings_AppendUrlEncoded(param, sizeof(param), value);
 
 	ArrayList params = view_as<ArrayList>(query);
 	if (!isListValue) {

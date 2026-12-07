@@ -49,3 +49,12 @@ public void Test_NormalizeDirectoryGivesOneSpelling() {
 	Strings_NormalizeDirectory(here, sizeof(here));
 	Assert.StrEqual(here, "");
 }
+
+public void Test_AppendUrlEncodedKeepsOnlyUnreservedBytes() {
+	char url[32] = "id=";
+	Assert.True(Strings_AppendUrlEncoded(url, sizeof(url), "a b/\xC3\xA4~"));
+	Assert.StrEqual(url, "id=a%20b%2F%C3%A4~");
+	char tight[5];
+	Assert.False(Strings_AppendUrlEncoded(tight, sizeof(tight), "ab c"), "too small");
+	Assert.StrEqual(tight, "ab", "cut before the byte that does not fit");
+}

@@ -19,7 +19,7 @@ All in `scripting/include/etf2l-common/`, each with its own prefix:
 | `math.inc` | `Math_` | Minimum, maximum, absolute value |
 | `secrets.inc` | `Secrets_` | Whether a cvar holds a secret: a secret word in its name or the protected flag |
 | `serverinfo.inc` | `ServerInfo_` | The loaded plugins, the running extensions and their files, whether smcrypto can hash them |
-| `strings.inc` | `Strings_` | Suffixes, lower case, line breaks, cutting UTF-8 text, a directory in one spelling |
+| `strings.inc` | `Strings_` | Suffixes, lower case, line breaks, cutting UTF-8 text, a directory in one spelling, URL encoding |
 | `tempfiles.inc` | `TempFiles_` | Temp files marked by plugin and server, and removing those an earlier run left behind |
 
 The answers that arrive after their command (`ETF2LAsker`) are messages and live in etf2l.inc, in

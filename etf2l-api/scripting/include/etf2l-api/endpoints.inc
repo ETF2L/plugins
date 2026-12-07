@@ -85,7 +85,7 @@ static const Endpoint s_Endpoints[ETF2LEndpoint_Count] =
 bool Endpoints_FormatKey(ETF2LEndpoint endpoint, const char[] id, const char[] query, char[] key,
                          int maxlength) {
 	char encodedId[ENDPOINTS_ID_LENGTH * 3];
-	bool isIdEncoded = Util_AppendUrlEncoded(encodedId, sizeof(encodedId), id);
+	bool isIdEncoded = Strings_AppendUrlEncoded(encodedId, sizeof(encodedId), id);
 	// One character more than the key holds tells whether it was cut.
 	int formattedLength = maxlength + 1;
 	char[] formatted = new char[formattedLength];

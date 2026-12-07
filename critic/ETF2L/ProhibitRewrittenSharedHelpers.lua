@@ -57,6 +57,8 @@ local default_helpers = {
     "ShortenInMiddle=Strings_ShortenInMiddle",
     "Labels_CutToCharacters=Strings_CutToCharacters",
     "NormalizeDirectory=Strings_NormalizeDirectory",
+    "PercentEncode=Strings_AppendUrlEncoded",
+    "Util_AppendUrlEncoded=Strings_AppendUrlEncoded",
     -- etf2l-common/tempfiles.inc
     "MapFiles_RemoveTempFilesIn=TempFiles_RemoveIn",
     "MapFiles_FormatTempMark=TempFiles_FormatMark",

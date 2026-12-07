@@ -13,6 +13,7 @@
 #define _etf2l_api_util_included
 
 #include <etf2l-common/directories>
+#include <etf2l-common/strings>
 
 #define DATA_DIRECTORY "data/etf2l-api"
 #define INT_KEY_LENGTH 12
@@ -26,35 +27,6 @@ bool Util_PrepareDataDirectory(const char[] subdirectory, char[] path, int maxle
 	BuildPath(Path_SM, parent, sizeof(parent), DATA_DIRECTORY);
 	FormatEx(path, maxlength, "%s/%s", parent, subdirectory);
 	return Directories_Create(path, DIRECTORIES_MODE_PRIVATE);
-}
-
-/**
- * Appends text to output with everything but unreserved characters
- * percent-encoded. False when output is too small; it is then cut off.
- */
-bool Util_AppendUrlEncoded(char[] output, int maxlength, const char[] text) {
-	int write = strlen(output);
-	static const char hex[] = "0123456789ABCDEF";
-	for (int read = 0; text[read] != '\0'; read++) {
-		int character = text[read] & 0xFF;
-		bool isUnreserved = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
-			(character >= '0' && character <= '9')
-			|| character == '-' || character == '_' || character == '.' || character == '~';
-		int needed = isUnreserved ? 1 : 3;
-		if (write + needed >= maxlength) {
-			output[write] = '\0';
-			return false;
-		}
-		if (isUnreserved) {
-			output[write++] = character;
-			continue;
-		}
-		output[write++] = '%';
-		output[write++] = hex[character >> 4];
-		output[write++] = hex[character & 0xF];
-	}
-	output[write] = '\0';
-	return true;
 }
 
 // A map keyed by numbers: a StringMap whose keys are the numbers written

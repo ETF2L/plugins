@@ -2,8 +2,8 @@
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
  * Text that several plugins handle alike: suffixes, lower case, line
- * breaks, cutting UTF-8 text without splitting a character, and directories
- * as a path below the game directory.
+ * breaks, cutting UTF-8 text without splitting a character, directories as
+ * a path below the game directory, and URL encoding.
  */
 
 #if defined _etf2l_common_strings_included
@@ -119,4 +119,36 @@ stock void Strings_NormalizeDirectory(char[] directory, int maxlength) {
 	if (StrEqual(directory, ".")) {
 		directory[0] = '\0';
 	}
+}
+
+/**
+ * Appends a text to output, every byte but the unreserved characters of
+ * RFC 3986 (letters, digits, "-", "_", "." and "~") as %XX.
+ *
+ * @return           False when output is too small; it is then cut off
+ *                   before the first byte that does not fit.
+ */
+stock bool Strings_AppendUrlEncoded(char[] output, int maxlength, const char[] text) {
+	int write = strlen(output);
+	static const char hex[] = "0123456789ABCDEF";
+	for (int read = 0; text[read] != '\0'; read++) {
+		int character = text[read] & 0xFF;
+		bool isUnreserved = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z')
+			|| (character >= '0' && character <= '9') || character == '-' || character == '_' || character == '.'
+			|| character == '~';
+		int needed = isUnreserved ? 1 : 3;
+		if (write + needed >= maxlength) {
+			output[write] = '\0';
+			return false;
+		}
+		if (isUnreserved) {
+			output[write++] = character;
+			continue;
+		}
+		output[write++] = '%';
+		output[write++] = hex[character >> 4];
+		output[write++] = hex[character & 0xF];
+	}
+	output[write] = '\0';
+	return true;
 }
