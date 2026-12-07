@@ -13,53 +13,61 @@
 #endif
 #define _etf2l_sourcetv_actions_included
 
-// Starts a manual recording for caller (0: the server console or another
-// plugin). StartRecording tells the admins and the log when SourceTV is
-// inactive.
-ETF2LSourceTVResult Action_Start(int caller) {
-	if (g_recording.kind == ETF2LSourceTVKind_Match) {
+/**
+ * Starts a manual recording for caller (0: the server console or another
+ * plugin). Recording_Start tells the admins and the log when SourceTV is
+ * inactive.
+ */
+ETF2LSourceTVResult Actions_Start(int caller) {
+	if (g_Recording.kind == ETF2LSourceTVKind_Match) {
 		return ETF2LSourceTVResult_MatchRecording;
 	}
-	if (g_recording.kind == ETF2LSourceTVKind_Manual) {
+	if (g_Recording.kind == ETF2LSourceTVKind_Manual) {
 		return ETF2LSourceTVResult_AlreadyRecording;
 	}
-	StartRecording(ETF2LSourceTVKind_Manual, caller);
-	if (g_recording.kind == ETF2LSourceTVKind_None) {
+	Recording_Start(ETF2LSourceTVKind_Manual, caller);
+	if (g_Recording.kind == ETF2LSourceTVKind_None) {
 		return ETF2LSourceTVResult_SourceTVInactive;
 	}
 	return ETF2LSourceTVResult_Done;
 }
 
-// Stops the manual recording, with its upload hint.
-ETF2LSourceTVResult Action_Stop() {
-	if (g_recording.kind == ETF2LSourceTVKind_Match) {
+/**
+ * Stops the manual recording, with its upload hint.
+ */
+ETF2LSourceTVResult Actions_Stop() {
+	if (g_Recording.kind == ETF2LSourceTVKind_Match) {
 		return ETF2LSourceTVResult_MatchRecording;
 	}
-	if (g_recording.kind == ETF2LSourceTVKind_None) {
+	if (g_Recording.kind == ETF2LSourceTVKind_None) {
 		return ETF2LSourceTVResult_NotRecording;
 	}
-	FinishRecording(false);
+	Recording_Finish(false);
 	return ETF2LSourceTVResult_Done;
 }
 
-// Uploads a listed demo, by its number or name (FindListedDemo), unless it
-// is uploaded, being uploaded, being recorded or compressed without smarchive.
-// demo gets the demo found with its upload state, an empty path when none.
-ETF2LSourceTVResult Action_Upload(const char[] argument, ListedDemo demo) {
-	if (!FindListedDemo(argument, demo)) {
+/**
+ * Uploads a listed demo, by its number or name (Demos_FindListed), unless it
+ * is uploaded, being uploaded, being recorded or compressed without smarchive.
+ * demo gets the demo found with its upload state, an empty path when none.
+ */
+ETF2LSourceTVResult Actions_Upload(const char[] argument, ListedDemo demo) {
+	if (!Demos_FindListed(argument, demo)) {
 		return ETF2LSourceTVResult_UnknownDemo;
 	}
 
-	ETF2LSourceTVResult refusal = UploadRefusal(demo.state);
+	ETF2LSourceTVResult refusal = Actions_UploadRefusal(demo.state);
 	if (refusal != ETF2LSourceTVResult_Done) {
 		return refusal;
 	}
-	QueueUpload(demo.file.path, 0.0, false);
+	Uploads_Queue(demo.file.path, 0.0, false);
 	return ETF2LSourceTVResult_Done;
 }
 
-// Why a demo in this state cannot be uploaded; Done when it can.
-ETF2LSourceTVResult UploadRefusal(ETF2LSourceTVDemoState state) {
+/**
+ * Why a demo in this state cannot be uploaded; Done when it can.
+ */
+ETF2LSourceTVResult Actions_UploadRefusal(ETF2LSourceTVDemoState state) {
 	switch (state) {
 		case ETF2LSourceTVDemo_Uploaded: {
 			return ETF2LSourceTVResult_AlreadyUploaded;
@@ -77,32 +85,36 @@ ETF2LSourceTVResult UploadRefusal(ETF2LSourceTVDemoState state) {
 	return ETF2LSourceTVResult_Done;
 }
 
-// Sets a listed demo as uploaded without uploading it, so it leaves the
-// upload menu, unless it is uploaded, being uploaded or being recorded. A
-// compressed demo can be set too. demo gets the demo found with its upload
-// state, an empty path when none.
-ETF2LSourceTVResult Action_SetUploaded(const char[] argument, ListedDemo demo) {
-	if (!FindListedDemo(argument, demo)) {
+/**
+ * Sets a listed demo as uploaded without uploading it, so it leaves the
+ * upload menu, unless it is uploaded, being uploaded or being recorded. A
+ * compressed demo can be set too. demo gets the demo found with its upload
+ * state, an empty path when none.
+ */
+ETF2LSourceTVResult Actions_SetUploaded(const char[] argument, ListedDemo demo) {
+	if (!Demos_FindListed(argument, demo)) {
 		return ETF2LSourceTVResult_UnknownDemo;
 	}
 
-	ETF2LSourceTVResult refusal = SetUploadedRefusal(demo.state);
+	ETF2LSourceTVResult refusal = Actions_SetUploadedRefusal(demo.state);
 	if (refusal != ETF2LSourceTVResult_Done) {
 		return refusal;
 	}
-	StoreUpload(demo.file.path, "");
+	UploadState_Store(demo.file.path, "");
 	return ETF2LSourceTVResult_Done;
 }
 
-// Sets every demo that can be uploaded or is compressed as uploaded, also
-// those beyond sm_etf2l_sourcetv_list_max. Returns how many.
-int Action_SetAllUploaded() {
-	ArrayList demos = ListDemos();
+/**
+ * Sets every demo that can be uploaded or is compressed as uploaded, also
+ * those beyond sm_etf2l_sourcetv_list_max. Returns how many.
+ */
+int Actions_SetAllUploaded() {
+	ArrayList demos = Demos_List();
 	ArrayList settable = new ArrayList(ByteCountToCells(PLATFORM_MAX_PATH));
 	ListedDemo demo;
 	for (int i = 0; i < demos.Length; i++) {
 		demos.GetArray(i, demo);
-		if (SetUploadedRefusal(demo.state) == ETF2LSourceTVResult_Done) {
+		if (Actions_SetUploadedRefusal(demo.state) == ETF2LSourceTVResult_Done) {
 			settable.PushString(demo.file.path);
 		}
 	}
@@ -110,104 +122,115 @@ int Action_SetAllUploaded() {
 
 	int count = settable.Length;
 	if (count > 0) {
-		StoreUploadsWithoutUrl(settable);
+		UploadState_StoreWithoutUrl(settable);
 	}
 	delete settable;
 	return count;
 }
 
-// Why a demo in this state cannot be set as uploaded; Done when it can.
-ETF2LSourceTVResult SetUploadedRefusal(ETF2LSourceTVDemoState state) {
+/**
+ * Why a demo in this state cannot be set as uploaded; Done when it can.
+ */
+ETF2LSourceTVResult Actions_SetUploadedRefusal(ETF2LSourceTVDemoState state) {
 	if (state == ETF2LSourceTVDemo_Compressed) {
 		return ETF2LSourceTVResult_Done;
 	}
-	return UploadRefusal(state);
+	return Actions_UploadRefusal(state);
 }
 
-// Forgets a listed demo's upload, so it can be uploaded again. demo gets
-// the demo found with its upload state, an empty path when none.
-ETF2LSourceTVResult Action_SetNotUploaded(const char[] argument, ListedDemo demo) {
-	if (!FindListedDemo(argument, demo)) {
+/**
+ * Forgets a listed demo's upload, so it can be uploaded again. demo gets
+ * the demo found with its upload state, an empty path when none.
+ */
+ETF2LSourceTVResult Actions_SetNotUploaded(const char[] argument, ListedDemo demo) {
+	if (!Demos_FindListed(argument, demo)) {
 		return ETF2LSourceTVResult_UnknownDemo;
 	}
-	if (!RemoveUpload(demo.file.path)) {
+	if (!UploadState_Remove(demo.file.path)) {
 		return ETF2LSourceTVResult_NotUploaded;
 	}
 	return ETF2LSourceTVResult_Done;
 }
 
-// Changes the map now, or cancels the change.
-ETF2LSourceTVResult Action_EndMapChangeWait(bool now) {
-	if (!IsMapChangeWaiting()) {
+/**
+ * Changes the map now, or cancels the change.
+ */
+ETF2LSourceTVResult Actions_EndMapChangeWait(bool now) {
+	if (!MapChange_IsWaiting()) {
 		return ETF2LSourceTVResult_NoMapChange;
 	}
-	EndMapChangeWait(now);
+	MapChange_EndWait(now);
 	return ETF2LSourceTVResult_Done;
 }
 
-// TellResult for an action without a demo: start, stop, the map change.
-void TellActionResult(int client, ETF2LSourceTVResult result, bool inMenu) {
+/**
+ * Actions_TellResult for an action without a demo: start, stop, the map change.
+ */
+void Actions_TellActionResult(int client, ETF2LSourceTVResult result, bool inMenu) {
 	ListedDemo none;
-	TellResult(client, result, "", none, inMenu);
+	Actions_TellResult(client, result, "", none, inMenu);
 }
 
-// Tells a client (0: the server console) why an action refused, in chat or
-// the console; inMenu for a menu's callback, where no command reply goes.
-// demo is the one the action found, with the upload state it read. Done and
-// SourceTVInactive say nothing: the action announced itself.
-void TellResult(int client, ETF2LSourceTVResult result, const char[] argument, const ListedDemo demo, bool inMenu) {
+/**
+ * Tells a client (0: the server console) why an action refused, in chat or
+ * the console; inMenu for a menu's callback, where no command reply goes.
+ * demo is the one the action found, with the upload state it read. Done and
+ * SourceTVInactive say nothing: the action announced itself.
+ */
+void Actions_TellResult(int client, ETF2LSourceTVResult result, const char[] argument, const ListedDemo demo,
+                        bool inMenu) {
 	SetGlobalTransTarget(client == 0 ? LANG_SERVER : client);
 	char message[512];
 	if (!FormatRefusal(result, argument, demo, message, sizeof(message))) {
 		return;
 	}
 	if (inMenu) {
-		ReplyOrPrint(client, "%s", message);
+		Messages_ReplyOrPrint(client, "%s", message);
 	} else {
-		Reply(client, "%s", message);
+		Messages_Reply(client, "%s", message);
 	}
 }
 
 // The message of a refusal in the global translation target's language, its
 // paths, argument and URL escaped; false for a result that says nothing.
 static bool FormatRefusal(ETF2LSourceTVResult result, const char[] argument, const ListedDemo demo, char[] message,
-                          int maxlen) {
+                          int maxlength) {
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(demo.file.path, shownDemo, sizeof(shownDemo));
 	switch (result) {
 		case ETF2LSourceTVResult_MatchRecording: {
-			Format(message, maxlen, "{warning}%t", "Match being recorded");
+			FormatEx(message, maxlength, "{warning}%t", "Match being recorded");
 		}
 		case ETF2LSourceTVResult_AlreadyRecording: {
 			char shownRecording[SHOWN_PATH_LENGTH];
-			ETF2L_Escape(g_recording.path, shownRecording, sizeof(shownRecording));
-			Format(message, maxlen, "{warning}%t", "Already recording", shownRecording);
+			ETF2L_Escape(g_Recording.path, shownRecording, sizeof(shownRecording));
+			FormatEx(message, maxlength, "{warning}%t", "Already recording", shownRecording);
 		}
 		case ETF2LSourceTVResult_NotRecording: {
-			Format(message, maxlen, "{warning}%t", "Not recording");
+			FormatEx(message, maxlength, "{warning}%t", "Not recording");
 		}
 		case ETF2LSourceTVResult_UnknownDemo: {
 			char shownArgument[SHOWN_PATH_LENGTH];
 			ETF2L_Escape(argument, shownArgument, sizeof(shownArgument));
-			Format(message, maxlen, "{error}%t", "Upload not found", shownArgument);
+			FormatEx(message, maxlength, "{error}%t", "Upload not found", shownArgument);
 		}
 		case ETF2LSourceTVResult_AlreadyUploaded: {
-			FormatAlreadyUploaded(shownDemo, demo.url, message, maxlen);
+			FormatAlreadyUploaded(shownDemo, demo.url, message, maxlength);
 		}
 		case ETF2LSourceTVResult_NotUploaded: {
-			Format(message, maxlen, "{warning}%t", "Not uploaded", shownDemo);
+			FormatEx(message, maxlength, "{warning}%t", "Not uploaded", shownDemo);
 		}
 		case ETF2LSourceTVResult_UploadBusy: {
-			Format(message, maxlen, "{warning}%t", "Upload busy", shownDemo);
+			FormatEx(message, maxlength, "{warning}%t", "Upload busy", shownDemo);
 		}
 		case ETF2LSourceTVResult_DemoRecording: {
-			Format(message, maxlen, "{warning}%t", "Upload recording", shownDemo);
+			FormatEx(message, maxlength, "{warning}%t", "Upload recording", shownDemo);
 		}
 		case ETF2LSourceTVResult_DemoCompressed: {
-			Format(message, maxlen, "{warning}%t", "Upload compressed", shownDemo);
+			FormatEx(message, maxlength, "{warning}%t", "Upload compressed", shownDemo);
 		}
 		case ETF2LSourceTVResult_NoMapChange: {
-			Format(message, maxlen, "{warning}%t", "No map change pending");
+			FormatEx(message, maxlength, "{warning}%t", "No map change pending");
 		}
 		default: {
 			return false;
@@ -217,22 +240,24 @@ static bool FormatRefusal(ETF2LSourceTVResult result, const char[] argument, con
 }
 
 // An uploaded demo, with its URL when demos.tf gave one.
-static void FormatAlreadyUploaded(const char[] shownDemo, const char[] url, char[] message, int maxlen) {
+static void FormatAlreadyUploaded(const char[] shownDemo, const char[] url, char[] message, int maxlength) {
 	if (url[0] == '\0') {
-		Format(message, maxlen, "{warning}%t", "Upload already without url", shownDemo);
+		FormatEx(message, maxlength, "{warning}%t", "Upload already without url", shownDemo);
 		return;
 	}
 	char shownUrl[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(url, shownUrl, sizeof(shownUrl));
-	Format(message, maxlen, "{warning}%t", "Upload already", shownDemo, shownUrl);
+	FormatEx(message, maxlength, "{warning}%t", "Upload already", shownDemo, shownUrl);
 }
 
-// Tells a client the outcome of setting a demo as uploaded or not uploaded:
-// done, or why not.
-void TellSetResult(int client, ETF2LSourceTVResult result, const char[] argument, const ListedDemo demo,
-                   bool uploaded, bool inMenu) {
+/**
+ * Tells a client the outcome of setting a demo as uploaded or not uploaded:
+ * done, or why not.
+ */
+void Actions_TellSetResult(int client, ETF2LSourceTVResult result, const char[] argument, const ListedDemo demo,
+                           bool uploaded, bool inMenu) {
 	if (result != ETF2LSourceTVResult_Done) {
-		TellResult(client, result, argument, demo, inMenu);
+		Actions_TellResult(client, result, argument, demo, inMenu);
 		return;
 	}
 	char phrase[32];
@@ -240,8 +265,8 @@ void TellSetResult(int client, ETF2LSourceTVResult result, const char[] argument
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(demo.file.path, shownDemo, sizeof(shownDemo));
 	if (inMenu) {
-		ReplyOrPrint(client, "{success}%t", phrase, shownDemo);
+		Messages_ReplyOrPrint(client, "{success}%t", phrase, shownDemo);
 	} else {
-		Reply(client, "{success}%t", phrase, shownDemo);
+		Messages_Reply(client, "{success}%t", phrase, shownDemo);
 	}
 }

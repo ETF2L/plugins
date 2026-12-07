@@ -175,8 +175,9 @@ to now. demos.tf only takes `.dem` files, so:
 2. the copy is uploaded and deleted after the attempt;
 3. the upload state is stored on the compressed demo.
 
-Files left over in that directory (decompressed copies, forms, answers) are deleted when the plugin
-starts. Without smarchive a compressed demo is listed as `[compressed, smarchive not loaded]` in
+The files in that directory (decompressed copies, forms, answers) carry the mark
+`.etf2l-sourcetv-<port>-` of the server that wrote them. The plugin deletes its own server's leftovers
+when it starts, and those of another server sharing the directory once they are a day old. Without smarchive a compressed demo is listed as `[compressed, smarchive not loaded]` in
 the console list and the demo's menu, and with its suffix tag, such as `[bz2]`, in the demo list
 menu; it cannot be uploaded: "... is compressed, and the smarchive extension, which decompresses it
 for demos.tf, is not loaded".

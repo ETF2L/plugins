@@ -77,17 +77,6 @@ public void Test_DecodeUtf8RefusesMalformedSequences() {
 
 // ------------------------------------------- demo names and paths (names.inc)
 
-public void Test_LowercaseAsciiLeavesUtf8() {
-	char text[64] = "Match-ABC-\xC3;\x9C;";
-	LowercaseAscii(text);
-	Assert.StrEqual(text, "match-abc-\xC3;\x9C;");
-}
-
-public void Test_StrEndsWithIgnoresCase() {
-	Assert.True(StrEndsWith("x.DEM", ".dem"));
-	Assert.False(StrEndsWith("em", ".dem"), "a shorter text");
-}
-
 public void Test_DemoExtensionIsAddedLikeTheEngine() {
 	char demo[64] = "foo";
 	AddDemoExtensionLikeEngine(demo, sizeof(demo));
@@ -117,16 +106,12 @@ public void Test_DemoPathIsNormalizedLikeTheList() {
 	AssertNormalizedDemoPath("//x.dem", "/x.dem");
 }
 
-public void Test_FileSizeAndDurationAreFormatted() {
+public void Test_FileSizeIsFormatted() {
 	char text[32];
 	FormatFileSize(1572864, text, sizeof(text));
 	Assert.StrEqual(text, "1.5 MB");
 	FormatFileSize(-1, text, sizeof(text));
 	Assert.StrEqual(text, "?", "an unknown size");
-	FormatDuration(65, text, sizeof(text));
-	Assert.StrEqual(text, "1:05");
-	FormatDuration(3725, text, sizeof(text));
-	Assert.StrEqual(text, "1:02:05");
 }
 
 public void Test_DemoFilesAreDemAndCompressedDemos() {
@@ -250,14 +235,6 @@ public void Test_PathForSmarchiveRefusesWhatSmarchiveThrowsOn() {
 public void Test_FileNameTemplateMustNameAListedDemo() {
 	Assert.False(IsValidFileNameTemplate(""), "empty");
 	Assert.False(IsValidFileNameTemplate(".hidden-#map"), "a leading dot");
-}
-
-public void Test_ShortenInMiddleKeepsTheHeadAndTheTail() {
-	char text[16];
-	ShortenInMiddle("abcdefghij", 0, text, 8);
-	Assert.StrEqual(text, "abcd...", "without a tail");
-	ShortenInMiddle("abcdefghij", 3, text, 9);
-	Assert.StrEqual(text, "ab...hij");
 }
 
 // --------------------------------------------------- rewrite waits (rewrites.inc)

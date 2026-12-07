@@ -37,33 +37,39 @@
 #define DEMO_LINE_NAME_TAIL 14
 
 // Whether the client's SourceTV panel goes back to the menu of sm_etf2l.
-bool g_bMenuFromEtf2l[MAXPLAYERS + 1];
+bool g_MenuFromEtf2l[MAXPLAYERS + 1];
 
 // Whether the client's demo panel came from the upload panel (else the list
 // panel), where its 0 and an upload lead.
-bool g_bDemoMenuFromUpload[MAXPLAYERS + 1];
+bool g_DemoMenuFromUpload[MAXPLAYERS + 1];
 
 // The demos of the client's list or upload panel, in the order of its items,
 // and the demo of their demo panel.
-static ArrayList s_listedDemos[MAXPLAYERS + 1];
-static char s_shownDemo[MAXPLAYERS + 1][PLATFORM_MAX_PATH];
+static ArrayList s_ListedDemos[MAXPLAYERS + 1];
+static char s_ShownDemo[MAXPLAYERS + 1][PLATFORM_MAX_PATH];
 
+/**
+ * Forgets the menus of a client who left.
+ */
 void Menu_OnClientDisconnect(int client) {
-	g_bMenuFromEtf2l[client] = false;
-	g_bDemoMenuFromUpload[client] = false;
-	delete s_listedDemos[client];
+	g_MenuFromEtf2l[client] = false;
+	g_DemoMenuFromUpload[client] = false;
+	delete s_ListedDemos[client];
 }
 
 // -----------------------------------------------------------------------
 // The SourceTV panel
 // -----------------------------------------------------------------------
 
+/**
+ * Shows the SourceTV menu; viaEtf2l gives it Back to the ETF2L menu.
+ */
 void Menu_ShowSourceTV(int client, bool viaEtf2l) {
-	g_bMenuFromEtf2l[client] = viaEtf2l;
+	g_MenuFromEtf2l[client] = viaEtf2l;
 	ShowSourceTVMenu(client);
 }
 
-void ShowSourceTVMenu(int client) {
+static void ShowSourceTVMenu(int client) {
 	BuildSourceTVPanel(client).Show(client, ETF2LPanelPlace_Root);
 }
 
@@ -72,28 +78,28 @@ void ShowSourceTVMenu(int client) {
 static ETF2LPanel BuildSourceTVPanel(int client) {
 	ETF2LPanel panel = new ETF2LPanel(PANEL_SOURCETV, OnSourceTVSelect);
 	panel.SetTitle("%T", "Menu title", client);
-	ArrayList lines = StatusLines(client, true);
+	ArrayList lines = Status_Lines(client, true);
 	for (int i = 0; i < lines.Length; i++) {
 		char status[STATUS_LINE_LENGTH];
 		lines.GetString(i, status, sizeof(status));
 		char line[ETF2L_PANEL_TEXT_LENGTH];
-		ShortenInMiddle(status, 0, line, sizeof(line));
+		Strings_ShortenInMiddle(status, 0, line, sizeof(line));
 		panel.AddText("%s", line);
 	}
 	delete lines;
 	panel.AddText(" ");
 
-	if (IsRecordAdmin(client)) {
+	if (Messages_IsRecordAdmin(client)) {
 		AddRecordingItem(panel, client);
 		AddPanelItemT(panel, client, MENU_ITEM_DEMOS, "Menu demos");
 		AddPanelItemT(panel, client, MENU_ITEM_UPLOAD, "Menu upload");
-		if (IsMapChangeWaiting()) {
+		if (MapChange_IsWaiting()) {
 			AddPanelItemT(panel, client, MENU_ITEM_MAPCHANGE_NOW, "Menu map change now");
 			AddPanelItemT(panel, client, MENU_ITEM_MAPCHANGE_CANCEL, "Menu map change cancel");
 		}
 	}
 	AddPanelItemT(panel, client, MENU_ITEM_REFRESH, "Menu refresh");
-	if (g_bMenuFromEtf2l[client]) {
+	if (g_MenuFromEtf2l[client]) {
 		panel.BackToMenu();
 	}
 	return panel;
@@ -102,7 +108,7 @@ static ETF2LPanel BuildSourceTVPanel(int client) {
 // Start when idle, stop during a manual recording; a match recording stops
 // only with the match.
 static void AddRecordingItem(ETF2LPanel panel, int client) {
-	switch (g_recording.kind) {
+	switch (g_Recording.kind) {
 		case ETF2LSourceTVKind_None: {
 			AddPanelItemT(panel, client, MENU_ITEM_START, "Menu start");
 		}
@@ -124,7 +130,7 @@ static void AddPanelItemT(ETF2LPanel panel, int client, const char[] id, const c
 
 static void OnSourceTVSelect(int client, const char[] panelId, const char[] item) {
 	// The panel may have been open for a while.
-	if (StrEqual(item, MENU_ITEM_REFRESH) || !IsRecordAdmin(client)) {
+	if (StrEqual(item, MENU_ITEM_REFRESH) || !Messages_IsRecordAdmin(client)) {
 		ShowSourceTVMenu(client);
 		return;
 	}
@@ -139,15 +145,15 @@ static void OnSourceTVSelect(int client, const char[] panelId, const char[] item
 
 	ETF2LSourceTVResult result = ETF2LSourceTVResult_Done;
 	if (StrEqual(item, MENU_ITEM_START)) {
-		result = Action_Start(client);
+		result = Actions_Start(client);
 	} else if (StrEqual(item, MENU_ITEM_STOP)) {
-		result = Action_Stop();
+		result = Actions_Stop();
 	} else if (StrEqual(item, MENU_ITEM_MAPCHANGE_NOW)) {
-		result = Action_EndMapChangeWait(true);
+		result = Actions_EndMapChangeWait(true);
 	} else if (StrEqual(item, MENU_ITEM_MAPCHANGE_CANCEL)) {
-		result = Action_EndMapChangeWait(false);
+		result = Actions_EndMapChangeWait(false);
 	}
-	TellActionResult(client, result, true);
+	Actions_TellActionResult(client, result, true);
 	ShowSourceTVMenu(client);
 }
 
@@ -155,30 +161,36 @@ static void OnSourceTVSelect(int client, const char[] panelId, const char[] item
 // The demo panels
 // -----------------------------------------------------------------------
 
-// A demo panel opened by a command: its 0 leads to a SourceTV panel that no
-// longer goes back to the menu of sm_etf2l.
+/**
+ * A demo panel opened by a command: its 0 leads to a SourceTV panel that no
+ * longer goes back to the menu of sm_etf2l.
+ */
 void Menu_ShowDemosFromCommand(int client, bool onlyUploadable) {
-	g_bMenuFromEtf2l[client] = false;
+	g_MenuFromEtf2l[client] = false;
 	ShowDemosOrSourceTVMenu(client, onlyUploadable);
 }
 
-// Without demos to show, the client is told so and gets the SourceTV panel.
-void ShowDemosOrSourceTVMenu(int client, bool onlyUploadable) {
+/**
+ * Without demos to show, the client is told so and gets the SourceTV panel.
+ */
+static void ShowDemosOrSourceTVMenu(int client, bool onlyUploadable) {
 	if (!ShowDemos(client, onlyUploadable)) {
 		ShowSourceTVMenu(client);
 	}
 }
 
-// The list panel shows every demo with its state tag, the upload panel only
-// those that can be uploaded; a selection opens the demo panel. False when
-// it has no demo to show, which the client is told in chat.
-bool ShowDemos(int client, bool onlyUploadable) {
+/**
+ * The list panel shows every demo with its state tag, the upload panel only
+ * those that can be uploaded; a selection opens the demo panel. False when
+ * it has no demo to show, which the client is told in chat.
+ */
+static bool ShowDemos(int client, bool onlyUploadable) {
 	ETF2LPanel panel = new ETF2LPanel(PANEL_DEMOS, OnDemosSelect);
 	panel.SetTitle("%T", onlyUploadable ? "Menu upload title" : "Menu list title", client);
 
 	ArrayList listed = new ArrayList(ByteCountToCells(PLATFORM_MAX_PATH));
-	ArrayList demos = ListDemos();
-	int listMax = g_cvarListMax.IntValue;
+	ArrayList demos = Demos_List();
+	int listMax = g_CvarListMax.IntValue;
 	ListedDemo demo;
 	for (int i = 0; i < demos.Length && listed.Length < listMax; i++) {
 		demos.GetArray(i, demo);
@@ -200,29 +212,31 @@ bool ShowDemos(int client, bool onlyUploadable) {
 		ETF2L_PrintToChat(client, "{muted}%t", onlyUploadable ? "Upload menu empty" : "List empty");
 		return false;
 	}
-	delete s_listedDemos[client];
-	s_listedDemos[client] = listed;
-	g_bDemoMenuFromUpload[client] = onlyUploadable;
+	delete s_ListedDemos[client];
+	s_ListedDemos[client] = listed;
+	g_DemoMenuFromUpload[client] = onlyUploadable;
 	panel.OnBack(OnDemosBack);
 	panel.Show(client, ETF2LPanelPlace_Root);
 	return true;
 }
 
-// "[up] match-20261111-204243-cp_gullywash_f9.dem.bz2 (7.1 MB)": the state
-// tag (none when it can be uploaded), the file name shortened in the middle
-// and the size.
-void FormatDemoLine(const ListedDemo demo, int client, char[] line, int maxlen) {
+/**
+ * "[up] match-20261111-204243-cp_gullywash_f9.dem.bz2 (7.1 MB)": the state
+ * tag (none when it can be uploaded), the file name shortened in the middle
+ * and the size.
+ */
+static void FormatDemoLine(const ListedDemo demo, int client, char[] line, int maxlength) {
 	int slash = FindCharInString(demo.file.path, '/', true);
 	char name[DEMO_LINE_NAME_MAX + 1];
-	ShortenInMiddle(demo.file.path[slash + 1], DEMO_LINE_NAME_TAIL, name, sizeof(name));
+	Strings_ShortenInMiddle(demo.file.path[slash + 1], DEMO_LINE_NAME_TAIL, name, sizeof(name));
 	char size[32];
 	FormatFileSize(demo.file.size, size, sizeof(size));
 	char tag[32];
-	DescribeDemoTag(demo.file.path, demo.state, client, tag, sizeof(tag));
+	Demos_DescribeTag(demo.file.path, demo.state, client, tag, sizeof(tag));
 	if (tag[0] == '\0') {
-		FormatEx(line, maxlen, "%s (%s)", name, size);
+		FormatEx(line, maxlength, "%s (%s)", name, size);
 	} else {
-		FormatEx(line, maxlen, "%s %s (%s)", tag, name, size);
+		FormatEx(line, maxlength, "%s %s (%s)", tag, name, size);
 	}
 }
 
@@ -232,48 +246,50 @@ static void OnDemosBack(int client, const char[] panelId) {
 
 static void OnDemosSelect(int client, const char[] panelId, const char[] item) {
 	char demo[PLATFORM_MAX_PATH];
-	s_listedDemos[client].GetString(StringToInt(item), demo, sizeof(demo));
+	s_ListedDemos[client].GetString(StringToInt(item), demo, sizeof(demo));
 	ShowDemoMenu(client, demo);
 }
 
-// The demo panel: path, size and state above Upload, disabled when the demo
-// cannot be uploaded, and Set as not uploaded for an uploaded demo, else Set
-// as uploaded, disabled while it is recorded or uploaded. An uploaded demo's
-// URL is also said in chat, where it can be copied.
-void ShowDemoMenu(int client, const char[] demo) {
+/**
+ * The demo panel: path, size and state above Upload, disabled when the demo
+ * cannot be uploaded, and Set as not uploaded for an uploaded demo, else Set
+ * as uploaded, disabled while it is recorded or uploaded. An uploaded demo's
+ * URL is also said in chat, where it can be copied.
+ */
+static void ShowDemoMenu(int client, const char[] demo) {
 	if (!FileExists(demo)) {
 		char shownDemo[SHOWN_PATH_LENGTH];
 		ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
 		ETF2L_PrintToChat(client, "{error}%t", "Upload not found", shownDemo);
-		ShowDemosOrSourceTVMenu(client, g_bDemoMenuFromUpload[client]);
+		ShowDemosOrSourceTVMenu(client, g_DemoMenuFromUpload[client]);
 		return;
 	}
 
 	char url[256];
-	ETF2LSourceTVDemoState state = GetDemoState(demo, url, sizeof(url));
+	ETF2LSourceTVDemoState state = Demos_GetState(demo, url, sizeof(url));
 	char stateText[300];
-	DescribeState(state, url, client, stateText, sizeof(stateText));
+	Demos_DescribeState(state, url, client, stateText, sizeof(stateText));
 	char size[32];
 	FormatFileSize(FileSize(demo), size, sizeof(size));
 
 	ETF2LPanel panel = new ETF2LPanel(PANEL_DEMO, OnDemoSelect);
 	char line[ETF2L_PANEL_TEXT_LENGTH];
-	ShortenInMiddle(demo, DEMO_LINE_NAME_TAIL, line, sizeof(line));
+	Strings_ShortenInMiddle(demo, DEMO_LINE_NAME_TAIL, line, sizeof(line));
 	panel.SetTitle("%s", line);
 	char details[sizeof(stateText) + 40];
 	FormatEx(details, sizeof(details), "%s %s", size, stateText);
-	ShortenInMiddle(details, 0, line, sizeof(line));
+	Strings_ShortenInMiddle(details, 0, line, sizeof(line));
 	panel.AddText("%s", line);
 	panel.AddText(" ");
-	AddDemoItem(panel, client, DEMO_ITEM_UPLOAD, "Menu demo upload", UploadRefusal(state));
+	AddDemoItem(panel, client, DEMO_ITEM_UPLOAD, "Menu demo upload", Actions_UploadRefusal(state));
 	if (state == ETF2LSourceTVDemo_Uploaded) {
 		AddDemoItem(panel, client, DEMO_ITEM_SET_NOT_UPLOADED, "Menu demo set not uploaded",
 		            ETF2LSourceTVResult_Done);
 	} else {
-		AddDemoItem(panel, client, DEMO_ITEM_SET_UPLOADED, "Menu demo set uploaded", SetUploadedRefusal(state));
+		AddDemoItem(panel, client, DEMO_ITEM_SET_UPLOADED, "Menu demo set uploaded", Actions_SetUploadedRefusal(state));
 	}
 	panel.OnBack(OnDemoBack);
-	strcopy(s_shownDemo[client], sizeof(s_shownDemo[]), demo);
+	strcopy(s_ShownDemo[client], sizeof(s_ShownDemo[]), demo);
 	panel.Show(client, ETF2LPanelPlace_Root);
 
 	if (url[0] == '\0') {
@@ -293,25 +309,27 @@ static void AddDemoItem(ETF2LPanel panel, int client, const char[] id, const cha
 }
 
 static void OnDemoBack(int client, const char[] panelId) {
-	ShowDemosOrSourceTVMenu(client, g_bDemoMenuFromUpload[client]);
+	ShowDemosOrSourceTVMenu(client, g_DemoMenuFromUpload[client]);
 }
 
 static void OnDemoSelect(int client, const char[] panelId, const char[] item) {
-	RunDemoItem(client, item, s_shownDemo[client]);
-	ShowDemosOrSourceTVMenu(client, g_bDemoMenuFromUpload[client]);
+	RunDemoItem(client, item, s_ShownDemo[client]);
+	ShowDemosOrSourceTVMenu(client, g_DemoMenuFromUpload[client]);
 }
 
-// Checks the access again: the panel may have been open for a while.
-void RunDemoItem(int client, const char[] item, const char[] path) {
-	if (!IsRecordAdmin(client)) {
+/**
+ * Checks the access again: the panel may have been open for a while.
+ */
+static void RunDemoItem(int client, const char[] item, const char[] path) {
+	if (!Messages_IsRecordAdmin(client)) {
 		return;
 	}
 	ListedDemo demo;
 	if (StrEqual(item, DEMO_ITEM_UPLOAD)) {
-		TellResult(client, Action_Upload(path, demo), path, demo, true);
+		Actions_TellResult(client, Actions_Upload(path, demo), path, demo, true);
 	} else if (StrEqual(item, DEMO_ITEM_SET_UPLOADED)) {
-		TellSetResult(client, Action_SetUploaded(path, demo), path, demo, true, true);
+		Actions_TellSetResult(client, Actions_SetUploaded(path, demo), path, demo, true, true);
 	} else {
-		TellSetResult(client, Action_SetNotUploaded(path, demo), path, demo, false, true);
+		Actions_TellSetResult(client, Actions_SetNotUploaded(path, demo), path, demo, false, true);
 	}
 }

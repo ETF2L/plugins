@@ -21,6 +21,8 @@
 #endif
 #define _etf2l_sourcetv_rewrites_included
 
+// no critic (ProhibitStockOutsideSharedIncludes) - the test plugin includes this file and calls its stocks
+
 /** Goes on once the demo is final, with the data its wait was added with. */
 typedef DemoFinalCallback = function void (const char[] demo, any data);
 
@@ -31,12 +33,12 @@ enum struct RewriteWait {
 	char demo[PLATFORM_MAX_PATH];
 }
 
-static int s_iLastWaitSerial;
+static int s_LastWaitSerial;
 
 /** Keeps a wait for the demo; returns its serial, which no other wait has. */
 stock int RewriteWaits_Add(ArrayList waits, const char[] demo, DemoFinalCallback callback, any data) {
 	RewriteWait wait;
-	wait.serial = ++s_iLastWaitSerial;
+	wait.serial = ++s_LastWaitSerial;
 	wait.callback = callback;
 	wait.data = data;
 	strcopy(wait.demo, sizeof(wait.demo), demo);

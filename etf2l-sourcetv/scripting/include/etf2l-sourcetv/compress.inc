@@ -16,14 +16,17 @@
 #endif
 #define _etf2l_sourcetv_compress_included
 
-bool g_bNotedCompressionUnavailable = false;
+bool g_NotedCompressionUnavailable = false;
 
-bool IsCompressionAvailable() {
-	return GetFeatureStatus(FeatureType_Native, "Compression.CompressFile") == FeatureStatus_Available;
+static bool IsCompressionAvailable() {
+	return ETF2L_IsPluginNativeAvailable("Compression.CompressFile");
 }
 
-bool IsDecompressionAvailable() {
-	return GetFeatureStatus(FeatureType_Native, "Compression.DecompressFile") == FeatureStatus_Available;
+/**
+ * Whether smarchive can decompress a demo.
+ */
+bool Compress_IsDecompressionAvailable() {
+	return ETF2L_IsPluginNativeAvailable("Compression.DecompressFile");
 }
 
 // Puts back the previous value of an unknown format.
@@ -42,15 +45,20 @@ public void OnCompressFormatChanged(ConVar cvar, const char[] oldValue, const ch
 	cvar.SetString(oldValue);
 }
 
-// The configured format; the change hook and the plugin's start keep it a
-// known one.
-DemoCodec ConfiguredDemoCodec() {
+/**
+ * The configured format; the change hook and the plugin's start keep it a
+ * known one.
+ */
+static DemoCodec ConfiguredDemoCodec() {
 	char name[16];
-	g_cvarCompressFormat.GetString(name, sizeof(name));
+	g_CvarCompressFormat.GetString(name, sizeof(name));
 	return DemoCodecByName(name);
 }
 
-CodecFormat ToCodecFormat(DemoCodec codec) {
+/**
+ * smarchive's format of a demo codec.
+ */
+CodecFormat Compress_ToCodecFormat(DemoCodec codec) {
 	switch (codec) {
 		case DemoCodec_Bzip2: {
 			return CodecFormat_Bzip2;
@@ -75,9 +83,11 @@ CodecFormat ToCodecFormat(DemoCodec codec) {
 	return CodecFormat_Auto;
 }
 
-// The codec's options at the level, clamped into its range; the caller
-// deletes them.
-CodecOptions NewCodecOptions(DemoCodec codec, int level) {
+/**
+ * The codec's options at the level, clamped into its range; the caller
+ * deletes them.
+ */
+static CodecOptions NewCodecOptions(DemoCodec codec, int level) {
 	int clamped = ClampDemoCodecLevel(codec, level);
 	switch (codec) {
 		case DemoCodec_Bzip2: {
@@ -115,17 +125,23 @@ CodecOptions NewCodecOptions(DemoCodec codec, int level) {
 	return null;
 }
 
-// Says once in the server console that demos stay uncompressed.
+/**
+ * Says once in the server console that demos stay uncompressed.
+ */
 void Compress_NoteIfUnavailable() {
-	if (g_bNotedCompressionUnavailable || !g_cvarCompress.BoolValue || IsCompressionAvailable()) {
+	if (g_NotedCompressionUnavailable || !g_CvarCompress.BoolValue || IsCompressionAvailable()) {
 		return;
 	}
-	g_bNotedCompressionUnavailable = true;
+	g_NotedCompressionUnavailable = true;
 	ETF2L_PrintToServer("{warning}%t", "Compression unavailable");
 }
 
+/**
+ * Compresses an uploaded demo in the configured format, when compression
+ * is on and available.
+ */
 void Compress_AfterUpload(const char[] demo) {
-	if (IsCompressedDemo(demo) || !g_cvarCompress.BoolValue || !IsCompressionAvailable()) {
+	if (IsCompressedDemo(demo) || !g_CvarCompress.BoolValue || !IsCompressionAvailable()) {
 		return;
 	}
 	if (!IsPathForSmarchive(demo)) {
@@ -135,11 +151,11 @@ void Compress_AfterUpload(const char[] demo) {
 
 	DemoCodec codec = ConfiguredDemoCodec();
 	char compressed[PLATFORM_MAX_PATH];
-	Format(compressed, sizeof(compressed), "%s.%s", demo, DEMO_CODEC_SUFFIXES[codec]);
+	FormatEx(compressed, sizeof(compressed), "%s.%s", demo, DEMO_CODEC_SUFFIXES[codec]);
 	DataPack pack = new DataPack();
 	pack.WriteString(demo);
 	pack.WriteString(compressed);
-	CodecOptions options = NewCodecOptions(codec, g_cvarCompressLevel.IntValue);
+	CodecOptions options = NewCodecOptions(codec, g_CvarCompressLevel.IntValue);
 	Compression.CompressFile(demo, compressed, options, OnDemoCompressed, pack, true, false);
 	delete options;
 	char shownDemo[SHOWN_PATH_LENGTH];
@@ -166,27 +182,27 @@ public void OnDemoCompressed(ArchiveError error, ArchiveResult result, any data)
 	// A .dem left behind keeps its upload state, so it is not uploaded again.
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
-	bool keepDemo = g_cvarCompressKeep.BoolValue;
+	bool keepDemo = g_CvarCompressKeep.BoolValue;
 	bool isDemoDeleted = !keepDemo && DeleteFile(demo);
 	if (!keepDemo && !isDemoDeleted) {
 		ETF2L_LogError("Could not delete %s after compressing it", shownDemo);
 	}
-	CopyUpload(demo, compressed, isDemoDeleted);
+	UploadState_Copy(demo, compressed, isDemoDeleted);
 
 	char size[32];
 	FormatFileSize(FileSize(compressed), size, sizeof(size));
 	char shownCompressed[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(compressed, shownCompressed, sizeof(shownCompressed));
 	ETF2L_LogInfo("Compressed %s to %s (%s)", shownDemo, shownCompressed, size);
-	PrintPhraseToAdmins("{admin}%t", "Compressed", shownCompressed, size);
+	Messages_PrintPhraseToAdmins("{admin}%t", "Compressed", shownCompressed, size);
 }
 
-void FailCompression(const char[] demo, const char[] problem) {
+static void FailCompression(const char[] demo, const char[] problem) {
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
 	char shownProblem[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(problem, shownProblem, sizeof(shownProblem));
 	ETF2L_LogError("Compression of %s failed: %s", shownDemo, shownProblem);
-	PrintToAdmins("{error}", "Compression failed");
-	PrintDetailsToAdmins("Compression of %s failed: %s", shownDemo, shownProblem);
+	Messages_PrintToAdmins("{error}", "Compression failed");
+	Messages_PrintDetailsToAdmins("Compression of %s failed: %s", shownDemo, shownProblem);
 }

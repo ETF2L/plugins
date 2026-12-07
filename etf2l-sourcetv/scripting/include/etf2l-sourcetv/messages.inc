@@ -19,24 +19,34 @@
 #define ADMIN_OVERRIDE "sm_etf2l_sourcetv_admin"
 #define ADMIN_FLAGS ADMFLAG_CHANGEMAP
 
-bool IsRecordAdmin(int client) {
+/**
+ * Whether the client may record, upload and manage demos.
+ */
+bool Messages_IsRecordAdmin(int client) {
 	return CheckCommandAccess(client, ADMIN_OVERRIDE, ADMIN_FLAGS, true);
 }
 
-bool IsAdminInGame(int client) {
-	return IsClientInGame(client) && !IsFakeClient(client) && IsRecordAdmin(client);
+/**
+ * A record admin in game, no bot.
+ */
+bool Messages_IsAdminInGame(int client) {
+	return IsClientInGame(client) && !IsFakeClient(client) && Messages_IsRecordAdmin(client);
 }
 
-// Replies in chat or console as the command came in, through etf2l.inc.
-void Reply(int client, const char[] format, any ...) {
+/**
+ * Replies in chat or console as the command came in, through etf2l.inc.
+ */
+void Messages_Reply(int client, const char[] format, any ...) {
 	SetGlobalTransTarget(client == 0 ? LANG_SERVER : client);
 	char buffer[ETF2L_MESSAGE_LENGTH];
 	VFormat(buffer, sizeof(buffer), format, 3);
 	ETF2L_Reply(client, "%s", buffer);
 }
 
-// For menu callbacks, where no command reply source applies.
-void ReplyOrPrint(int client, const char[] format, any ...) {
+/**
+ * For menu callbacks, where no command reply source applies.
+ */
+void Messages_ReplyOrPrint(int client, const char[] format, any ...) {
 	SetGlobalTransTarget(client == 0 ? LANG_SERVER : client);
 	char buffer[ETF2L_MESSAGE_LENGTH];
 	VFormat(buffer, sizeof(buffer), format, 3);
@@ -47,19 +57,23 @@ void ReplyOrPrint(int client, const char[] format, any ...) {
 	ETF2L_PrintToChat(client, "%s", buffer);
 }
 
-// A phrase in the color of a role to the admins of the plugin in game.
-void PrintToAdmins(const char[] color, const char[] phrase) {
+/**
+ * A phrase in the color of a role to the admins of the plugin in game.
+ */
+void Messages_PrintToAdmins(const char[] color, const char[] phrase) {
 	for (int client = 1; client <= MaxClients; client++) {
-		if (IsAdminInGame(client)) {
+		if (Messages_IsAdminInGame(client)) {
 			ETF2L_PrintToChat(client, "%s%t", color, phrase);
 		}
 	}
 }
 
-// Like PrintToAdmins, for phrases with arguments: format holds the "%t".
-void PrintPhraseToAdmins(const char[] format, any ...) {
+/**
+ * Like Messages_PrintToAdmins, for phrases with arguments: format holds the "%t".
+ */
+void Messages_PrintPhraseToAdmins(const char[] format, any ...) {
 	for (int client = 1; client <= MaxClients; client++) {
-		if (!IsAdminInGame(client)) {
+		if (!Messages_IsAdminInGame(client)) {
 			continue;
 		}
 		SetGlobalTransTarget(client);
@@ -69,12 +83,14 @@ void PrintPhraseToAdmins(const char[] format, any ...) {
 	}
 }
 
-// Details for the admins in game, in their consoles.
-void PrintDetailsToAdmins(const char[] format, any ...) {
+/**
+ * Details for the admins in game, in their consoles.
+ */
+void Messages_PrintDetailsToAdmins(const char[] format, any ...) {
 	char details[ETF2L_MESSAGE_LENGTH];
 	VFormat(details, sizeof(details), format, 2);
 	for (int client = 1; client <= MaxClients; client++) {
-		if (IsAdminInGame(client)) {
+		if (Messages_IsAdminInGame(client)) {
 			ETF2L_PrintToConsole(client, "%s", details);
 		}
 	}

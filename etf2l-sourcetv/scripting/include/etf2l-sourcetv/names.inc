@@ -11,6 +11,11 @@
 #endif
 #define _etf2l_sourcetv_names_included
 
+#include <etf2l-common/strings>
+#include <etf2l-common/duration>
+
+// no critic (ProhibitStockOutsideSharedIncludes) - the test plugin includes this file and calls its stocks
+
 #define TEAM_NAME_MAX_BYTES 32
 
 // Makes a team name safe for file names: ASCII letters, digits, "_", "-"
@@ -18,7 +23,7 @@
 // and invisible or combining characters go. Runs of "_" and of "." collapse,
 // "_", "-" and "." are trimmed off both ends, and the result is cut to
 // TEAM_NAME_MAX_BYTES without splitting a character. Empty becomes fallback.
-stock void CleanTeamName(char[] name, int maxlen, const char[] fallback) {
+stock void CleanTeamName(char[] name, int maxlength, const char[] fallback) {
 	int length = strlen(name);
 	int position = 0;
 	char clean[TEAM_NAME_MAX_BYTES + 1];
@@ -53,7 +58,7 @@ stock void CleanTeamName(char[] name, int maxlen, const char[] fallback) {
 	clean[written] = '\0';
 
 	TrimFileNameEnds(clean);
-	strcopy(name, maxlen, clean[0] == '\0' ? fallback : clean);
+	strcopy(name, maxlength, clean[0] == '\0' ? fallback : clean);
 }
 
 // The byte count of the UTF-8 character at position with its code point, or
@@ -160,34 +165,12 @@ stock bool IsFileNameEdgeChar(int character) {
 	return character == '_' || character == '-' || character == '.';
 }
 
-stock void LowercaseAscii(char[] text) {
-	for (int i = 0; text[i] != '\0'; i++) {
-		if (text[i] >= 'A' && text[i] <= 'Z') {
-			text[i] = CharToLower(text[i]);
-		}
-	}
-}
-
-stock bool StrEndsWith(const char[] text, const char[] suffix) {
-	int textLength = strlen(text);
-	int suffixLength = strlen(suffix);
-	return textLength >= suffixLength && StrEqual(text[textLength - suffixLength], suffix, false);
-}
-
-stock void FormatFileSize(int bytes, char[] buffer, int maxlen) {
+stock void FormatFileSize(int bytes, char[] buffer, int maxlength) {
 	if (bytes < 0) {
-		strcopy(buffer, maxlen, "?");
+		strcopy(buffer, maxlength, "?");
 		return;
 	}
-	Format(buffer, maxlen, "%.1f MB", bytes / 1048576.0);
-}
-
-stock void FormatDuration(int seconds, char[] buffer, int maxlen) {
-	if (seconds >= 3600) {
-		Format(buffer, maxlen, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
-	} else {
-		Format(buffer, maxlen, "%d:%02d", seconds / 60, seconds % 60);
-	}
+	FormatEx(buffer, maxlength, "%.1f MB", bytes / 1048576.0);
 }
 
 // The formats a demo is compressed in, named as sm_etf2l_sourcetv_compress_format
@@ -224,7 +207,7 @@ stock DemoCodec CompressedDemoCodec(const char[] name) {
 	for (DemoCodec codec = DemoCodec_Bzip2; codec < DemoCodec_Count; codec++) {
 		char ending[16];
 		FormatEx(ending, sizeof(ending), ".dem.%s", DEMO_CODEC_SUFFIXES[codec]);
-		if (StrEndsWith(name, ending)) {
+		if (Strings_EndsWith(name, ending, false)) {
 			return codec;
 		}
 	}
@@ -243,61 +226,36 @@ stock int ClampDemoCodecLevel(DemoCodec codec, int level) {
 }
 
 // "bzip2, gzip, xz, zstd, lz4, brotli".
-stock void ListDemoCodecNames(char[] buffer, int maxlen) {
+stock void ListDemoCodecNames(char[] buffer, int maxlength) {
 	buffer[0] = '\0';
 	for (DemoCodec codec = DemoCodec_Bzip2; codec < DemoCodec_Count; codec++) {
 		if (codec != DemoCodec_Bzip2) {
-			StrCat(buffer, maxlen, ", ");
+			StrCat(buffer, maxlength, ", ");
 		}
-		StrCat(buffer, maxlen, DEMO_CODEC_NAMES[codec]);
+		StrCat(buffer, maxlength, DEMO_CODEC_NAMES[codec]);
 	}
 }
 
 // The demo without its compression suffix: "a.dem.zst" becomes "a.dem", a
 // .dem stays as it is.
-stock void UncompressedDemoName(const char[] demo, char[] buffer, int maxlen) {
-	strcopy(buffer, maxlen, demo);
+stock void UncompressedDemoName(const char[] demo, char[] buffer, int maxlength) {
+	strcopy(buffer, maxlength, demo);
 	DemoCodec codec = CompressedDemoCodec(demo);
 	if (codec == DemoCodec_None) {
 		return;
 	}
 	int cut = strlen(demo) - strlen(DEMO_CODEC_SUFFIXES[codec]) - 1;
-	if (cut < maxlen) {
+	if (cut < maxlength) {
 		buffer[cut] = '\0';
 	}
 }
 
 stock bool IsDemoFileName(const char[] name) {
-	return StrEndsWith(name, ".dem") || IsCompressedDemo(name);
+	return Strings_EndsWith(name, ".dem", false) || IsCompressedDemo(name);
 }
 
 stock bool IsCompressedDemo(const char[] demo) {
 	return CompressedDemoCodec(demo) != DemoCodec_None;
-}
-
-// text cut to fit in maxlen with "..." in its middle, keeping its last tail
-// bytes; no UTF-8 character is split.
-stock void ShortenInMiddle(const char[] text, int tail, char[] buffer, int maxlen) {
-	int length = strlen(text);
-	if (length < maxlen) {
-		strcopy(buffer, maxlen, text);
-		return;
-	}
-	int tailStart = length - tail;
-	while (tailStart < length && IsUtf8Continuation(text[tailStart])) {
-		tailStart++;
-	}
-	int head = maxlen - 1 - 3 - (length - tailStart);
-	while (head > 0 && IsUtf8Continuation(text[head])) {
-		head--;
-	}
-	strcopy(buffer, head + 1, text);
-	StrCat(buffer, maxlen, "...");
-	StrCat(buffer, maxlen, text[tailStart]);
-}
-
-stock bool IsUtf8Continuation(int byte) {
-	return (byte & 0xC0) == 0x80;
 }
 
 stock bool IsDemoNamed(const char[] path, const char[] name) {
@@ -339,24 +297,24 @@ stock bool IsNumber(const char[] text) {
 
 // KeyValues reads "/" in a key as a path into nested sections, so the
 // demo's path is stored with "\\" instead.
-stock void UploadKey(const char[] demo, char[] key, int maxlen) {
-	strcopy(key, maxlen, demo);
-	ReplaceString(key, maxlen, "/", "\\");
+stock void UploadKey(const char[] demo, char[] key, int maxlength) {
+	strcopy(key, maxlength, demo);
+	ReplaceString(key, maxlength, "/", "\\");
 }
 
 // The name the engine's tv_record writes to: it adds .dem only to names
 // without any extension.
-stock void AddDemoExtensionLikeEngine(char[] demo, int maxlen) {
+stock void AddDemoExtensionLikeEngine(char[] demo, int maxlength) {
 	if (FindCharInString(demo, '.', true) <= FindCharInString(demo, '/', true)) {
-		StrCat(demo, maxlen, ".dem");
+		StrCat(demo, maxlength, ".dem");
 	}
 }
 
 // A demo path as the demo list writes it: its directory normalized as
 // NormalizeDirectory does, with the file name as it is. A file in the root
 // directory keeps its "/".
-stock void NormalizeDemoPath(char[] path, int maxlen) {
-	ReplaceString(path, maxlen, "\\", "/");
+stock void NormalizeDemoPath(char[] path, int maxlength) {
+	ReplaceString(path, maxlength, "\\", "/");
 	int slash = FindCharInString(path, '/', true);
 	if (slash == -1) {
 		return;
@@ -365,19 +323,19 @@ stock void NormalizeDemoPath(char[] path, int maxlen) {
 	char name[PLATFORM_MAX_PATH];
 	strcopy(name, sizeof(name), path[slash + 1]);
 	path[slash] = '\0';
-	NormalizeDirectory(path, maxlen);
+	Strings_NormalizeDirectory(path, maxlength);
 	if (path[0] != '\0') {
-		Format(path, maxlen, "%s/%s", path, name);
+		Format(path, maxlength, "%s/%s", path, name);
 		return;
 	}
-	Format(path, maxlen, "%s%s", isAbsolute ? "/" : "", name);
+	FormatEx(path, maxlength, "%s%s", isAbsolute ? "/" : "", name);
 }
 
 // The directory of a record path that holds no placeholder: the part before
 // the first "#" up to its last "/", normalized as NormalizeDirectory does.
-stock void ListRootOf(const char[] path, char[] directory, int maxlen) {
-	strcopy(directory, maxlen, path);
-	NormalizeDirectory(directory, maxlen);
+stock void ListRootOf(const char[] path, char[] directory, int maxlength) {
+	strcopy(directory, maxlength, path);
+	Strings_NormalizeDirectory(directory, maxlength);
 	int placeholder = FindCharInString(directory, '#');
 	if (placeholder == -1) {
 		return;
@@ -385,41 +343,14 @@ stock void ListRootOf(const char[] path, char[] directory, int maxlen) {
 	directory[placeholder] = '\0';
 	int slash = FindCharInString(directory, '/', true);
 	directory[slash == -1 ? 0 : slash] = '\0';
-	NormalizeDirectory(directory, maxlen);
-}
-
-// A directory below the game directory as the plugin writes it into demo
-// paths, so that a demo recorded into it and the same demo found by the list
-// have one path: "/" for "\\", trimmed, runs of "/" as one, no leading "./",
-// no trailing "/" or "/." and "" for the game directory itself (".").
-stock void NormalizeDirectory(char[] directory, int maxlen) {
-	ReplaceString(directory, maxlen, "\\", "/");
-	TrimString(directory);
-	CollapseSlashRuns(directory, maxlen);
-	while (strncmp(directory, "./", 2) == 0) {
-		int length = strlen(directory);
-		for (int i = 2; i <= length; i++) {
-			directory[i - 2] = directory[i];
-		}
-	}
-	int length = strlen(directory);
-	while (length > 0 && directory[length - 1] == '/') {
-		directory[--length] = '\0';
-	}
-	while (length >= 2 && directory[length - 2] == '/' && directory[length - 1] == '.') {
-		length -= 2;
-		directory[length] = '\0';
-	}
-	if (StrEqual(directory, ".")) {
-		directory[0] = '\0';
-	}
+	Strings_NormalizeDirectory(directory, maxlength);
 }
 
 // Replaces every run of "/" in path by a single "/".
-stock void CollapseSlashRuns(char[] path, int maxlen) {
-	int replaced = ReplaceString(path, maxlen, "//", "/");
+stock void CollapseSlashRuns(char[] path, int maxlength) {
+	int replaced = ReplaceString(path, maxlength, "//", "/");
 	while (replaced > 0) {
-		replaced = ReplaceString(path, maxlen, "//", "/");
+		replaced = ReplaceString(path, maxlength, "//", "/");
 	}
 }
 

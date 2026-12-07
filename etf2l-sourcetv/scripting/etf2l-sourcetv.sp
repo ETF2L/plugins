@@ -69,31 +69,37 @@ public Plugin myinfo = {
 	url = "https://github.com/davenonymous"
 };
 
-ConVar g_cvarPath = null;
-ConVar g_cvarFilename = null;
-ConVar g_cvarManualFilename = null;
-ConVar g_cvarStopDelay = null;
-ConVar g_cvarMinRounds = null;
-ConVar g_cvarMinFootage = null;
-ConVar g_cvarListMax = null;
-ConVar g_cvarApiKey = null;
-ConVar g_cvarApiUrl = null;
-ConVar g_cvarUploadDelay = null;
-ConVar g_cvarUploadTimeout = null;
-ConVar g_cvarRewriteTimeout = null;
-ConVar g_cvarCompress = null;
-ConVar g_cvarCompressFormat = null;
-ConVar g_cvarCompressLevel = null;
-ConVar g_cvarCompressKeep = null;
-ConVar g_cvarWaitMapChange = null;
-ConVar g_cvarCountViewers = null;
-ConVar g_cvarFixSlot = null;
-ConVar g_cvarRedTeamName = null;
-ConVar g_cvarBlueTeamName = null;
-ConVar g_cvarTvEnable = null;
-ConVar g_cvarTvDelay = null;
-ConVar g_cvarTvDelayMapChangeProtect = null;
+ConVar g_CvarPath = null;
+ConVar g_CvarFilename = null;
+ConVar g_CvarManualFilename = null;
+ConVar g_CvarStopDelay = null;
+ConVar g_CvarMinRounds = null;
+ConVar g_CvarMinFootage = null;
+ConVar g_CvarListMax = null;
+ConVar g_CvarApiKey = null;
+ConVar g_CvarApiUrl = null;
+ConVar g_CvarUploadDelay = null;
+ConVar g_CvarUploadTimeout = null;
+ConVar g_CvarRewriteTimeout = null;
+ConVar g_CvarCompress = null;
+ConVar g_CvarCompressFormat = null;
+ConVar g_CvarCompressLevel = null;
+ConVar g_CvarCompressKeep = null;
+ConVar g_CvarWaitMapChange = null;
+ConVar g_CvarCountViewers = null;
+ConVar g_CvarFixSlot = null;
+ConVar g_CvarRedTeamName = null;
+ConVar g_CvarBlueTeamName = null;
+ConVar g_CvarTvEnable = null;
+ConVar g_CvarTvDelay = null;
+ConVar g_CvarTvDelayMapChangeProtect = null;
 
+// The owner of the temp files, in their mark (etf2l-common/tempfiles.inc).
+#define TEMP_OWNER "etf2l-sourcetv"
+#define MENU_ENTRY_ID "sourcetv"
+#define MENU_ENTRY_ORDER 50
+
+#include <etf2l-common/tempfiles>
 #include <etf2l-sourcetv/messages>
 #include <etf2l-sourcetv/owncommands>
 #include <etf2l-sourcetv/recording>
@@ -122,18 +128,18 @@ public void OnPluginStart() {
 	LoadTranslations("etf2l-sourcetv.phrases");
 	ETF2L_SetTag("SourceTV");
 	CreateConVars();
-	g_cvarPath.AddChangeHook(OnRecordPathChanged);
-	g_cvarFilename.AddChangeHook(OnFilenameTemplateChanged);
-	g_cvarManualFilename.AddChangeHook(OnFilenameTemplateChanged);
-	g_cvarCompressFormat.AddChangeHook(OnCompressFormatChanged);
+	g_CvarPath.AddChangeHook(OnRecordPathChanged);
+	g_CvarFilename.AddChangeHook(OnFilenameTemplateChanged);
+	g_CvarManualFilename.AddChangeHook(OnFilenameTemplateChanged);
+	g_CvarCompressFormat.AddChangeHook(OnCompressFormatChanged);
 	RestoreInvalidCvars();
 	AutoExecConfig(true, "etf2l-sourcetv");
 
-	g_cvarRedTeamName = FindConVar("mp_tournament_redteamname");
-	g_cvarBlueTeamName = FindConVar("mp_tournament_blueteamname");
-	g_cvarTvEnable = FindConVar("tv_enable");
-	g_cvarTvDelay = FindConVar("tv_delay");
-	g_cvarTvDelayMapChangeProtect = FindConVar("tv_delaymapchange_protect");
+	g_CvarRedTeamName = FindConVar("mp_tournament_redteamname");
+	g_CvarBlueTeamName = FindConVar("mp_tournament_blueteamname");
+	g_CvarTvEnable = FindConVar("tv_enable");
+	g_CvarTvDelay = FindConVar("tv_delay");
+	g_CvarTvDelayMapChangeProtect = FindConVar("tv_delaymapchange_protect");
 
 	OwnCommands_Init();
 	Recording_Init();
@@ -155,35 +161,35 @@ static void CreateConVars() {
 }
 
 static void CreateRecordingConVars() {
-	g_cvarPath = CreateConVar("sm_etf2l_sourcetv_path", "demos",
+	g_CvarPath = CreateConVar("sm_etf2l_sourcetv_path", "demos",
 	                          "Directory of the demos, relative to the game directory.\n" ...
 	                          "Takes the placeholders of sm_etf2l_sourcetv_filename, " ...
 	                          "but not in its first directory.");
-	g_cvarFilename = CreateConVar("sm_etf2l_sourcetv_filename", "match-#Y#m#d-#H#M#S-#map",
+	g_CvarFilename = CreateConVar("sm_etf2l_sourcetv_filename", "match-#Y#m#d-#H#M#S-#map",
 	                              "Name of match demos, without .dem.\n" ...
 	                              "Placeholders: #Y year, #m month, #d day, #H hour, #M minute, #S second, " ...
 	                              "#map map, #red and #blue team names.");
-	g_cvarManualFilename = CreateConVar("sm_etf2l_sourcetv_manual_filename", "manual-#Y#m#d-#H#M#S-#map",
+	g_CvarManualFilename = CreateConVar("sm_etf2l_sourcetv_manual_filename", "manual-#Y#m#d-#H#M#S-#map",
 	                                    "Name of manual demos, without .dem. " ...
 	                                    "Placeholders as in sm_etf2l_sourcetv_filename.");
-	g_cvarStopDelay = CreateConVar("sm_etf2l_sourcetv_stop_delay", "5",
+	g_CvarStopDelay = CreateConVar("sm_etf2l_sourcetv_stop_delay", "5",
 	                               "Seconds the recording goes on after game over.", _, true, 0.0);
-	g_cvarMinRounds = CreateConVar("sm_etf2l_sourcetv_min_rounds", "1",
+	g_CvarMinRounds = CreateConVar("sm_etf2l_sourcetv_min_rounds", "1",
 	                               "Rounds a match ended midgame must have played to be uploaded.", _, true, 0.0);
-	g_cvarMinFootage = CreateConVar("sm_etf2l_sourcetv_min_footage", "60",
+	g_CvarMinFootage = CreateConVar("sm_etf2l_sourcetv_min_footage", "60",
 	                                "Seconds of footage a demo of a reset match must have to be kept.", _, true, 0.0);
-	g_cvarListMax = CreateConVar("sm_etf2l_sourcetv_list_max", "20",
+	g_CvarListMax = CreateConVar("sm_etf2l_sourcetv_list_max", "20",
 	                             "Demos the list and the menus show.", _, true, 1.0);
 }
 
 static void CreateUploadConVars() {
-	g_cvarApiKey = CreateConVar("sm_etf2l_sourcetv_demostf_apikey", "", "API key for demos.tf.", FCVAR_PROTECTED);
-	g_cvarApiUrl = CreateConVar("sm_etf2l_sourcetv_demostf_url", "https://demos.tf", "Base URL of demos.tf.");
-	g_cvarUploadDelay = CreateConVar("sm_etf2l_sourcetv_upload_delay", "3",
+	g_CvarApiKey = CreateConVar("sm_etf2l_sourcetv_demostf_apikey", "", "API key for demos.tf.", FCVAR_PROTECTED);
+	g_CvarApiUrl = CreateConVar("sm_etf2l_sourcetv_demostf_url", "https://demos.tf", "Base URL of demos.tf.");
+	g_CvarUploadDelay = CreateConVar("sm_etf2l_sourcetv_upload_delay", "3",
 	                                 "Seconds between the end of a recording and its upload.", _, true, 0.0);
-	g_cvarUploadTimeout = CreateConVar("sm_etf2l_sourcetv_upload_timeout", "300",
+	g_CvarUploadTimeout = CreateConVar("sm_etf2l_sourcetv_upload_timeout", "300",
 	                                   "Seconds an upload may take in total.", _, true, 1.0);
-	g_cvarRewriteTimeout = CreateConVar("sm_etf2l_sourcetv_rewrite_timeout", "30",
+	g_CvarRewriteTimeout = CreateConVar("sm_etf2l_sourcetv_rewrite_timeout", "30",
 	                                    "Seconds an upload or the deletion of a discarded demo waits for " ...
 	                                    "demoadddata's rewrite of the stopped demo (which puts events in), " ...
 	                                    "then goes on with the demo as it is; 0 does not wait.",
@@ -191,34 +197,34 @@ static void CreateUploadConVars() {
 }
 
 static void CreateCompressionConVars() {
-	g_cvarCompress = CreateConVar("sm_etf2l_sourcetv_compress", "1",
+	g_CvarCompress = CreateConVar("sm_etf2l_sourcetv_compress", "1",
 	                              "Compress a demo after its upload (needs the smarchive extension).",
 	                              _, true, 0.0, true, 1.0);
-	g_cvarCompressFormat = CreateConVar("sm_etf2l_sourcetv_compress_format", "bzip2",
+	g_CvarCompressFormat = CreateConVar("sm_etf2l_sourcetv_compress_format", "bzip2",
 	                                    "Format of the compression: bzip2 (.dem.bz2), gzip (.dem.gz), " ...
 	                                    "xz (.dem.xz), zstd (.dem.zst), lz4 (.dem.lz4) or brotli (.dem.br).");
-	g_cvarCompressLevel = CreateConVar("sm_etf2l_sourcetv_compress_level", "9",
+	g_CvarCompressLevel = CreateConVar("sm_etf2l_sourcetv_compress_level", "9",
 	                                   "Level of the compression, clamped to the format's range: " ...
 	                                   "bzip2 and gzip 1 to 9, xz 0 to 9, zstd 1 to 22, lz4 1 to 12, " ...
 	                                   "brotli 0 to 11.",
 	                                   _, true, 0.0, true, 22.0);
-	g_cvarCompressKeep = CreateConVar("sm_etf2l_sourcetv_compress_keep", "0",
+	g_CvarCompressKeep = CreateConVar("sm_etf2l_sourcetv_compress_keep", "0",
 	                                  "Keep the .dem next to its compressed demo.", _, true, 0.0, true, 1.0);
 }
 
 static void CreateMapChangeConVars() {
-	g_cvarWaitMapChange = CreateConVar("sm_etf2l_sourcetv_wait_mapchange", "1",
+	g_CvarWaitMapChange = CreateConVar("sm_etf2l_sourcetv_wait_mapchange", "1",
 	                                   "Hold back a changelevel during or after a match until SourceTV's " ...
 	                                   "viewers saw the end.\n" ...
 	                                   "Forces tv_delaymapchange_protect to 0 while on.",
 	                                   _, true, 0.0, true, 1.0);
-	g_cvarCountViewers = CreateConVar("sm_etf2l_sourcetv_count_viewers", "1",
+	g_CvarCountViewers = CreateConVar("sm_etf2l_sourcetv_count_viewers", "1",
 	                                  "Hold back a changelevel only while someone watches SourceTV " ...
 	                                  "(a relay counts as a viewer).\n" ...
 	                                  "Needs the SourceTV Manager extension; without it the changelevel " ...
 	                                  "is always held back.",
 	                                  _, true, 0.0, true, 1.0);
-	g_cvarFixSlot = CreateConVar("sm_etf2l_sourcetv_fix_slot", "1",
+	g_CvarFixSlot = CreateConVar("sm_etf2l_sourcetv_fix_slot", "1",
 	                             "Reload the map of an empty server when tv_enable turns on, " ...
 	                             "so the SourceTV bot joins.",
 	                             _, true, 0.0, true, 1.0);
@@ -257,35 +263,35 @@ public void OnRecordPathChanged(ConVar cvar, const char[] oldValue, const char[]
 	cvar.SetString(oldValue);
 }
 
-static void DescribeRecordPathFault(RecordPathFault fault, char[] problem, int maxlen) {
+static void DescribeRecordPathFault(RecordPathFault fault, char[] problem, int maxlength) {
 	if (fault == RecordPathFault_CommandCharacter) {
-		strcopy(problem, maxlen, "must not contain quotes, semicolons or control characters");
+		strcopy(problem, maxlength, "must not contain quotes, semicolons or control characters");
 		return;
 	}
-	strcopy(problem, maxlen, "must not have a placeholder in its first directory");
+	strcopy(problem, maxlength, "must not have a placeholder in its first directory");
 }
 
 // A plugin reload keeps the cvars' values, which may have been set while no
 // change hook ran; an invalid one goes back to its default.
 static void RestoreInvalidCvars() {
 	char value[PLATFORM_MAX_PATH];
-	g_cvarPath.GetString(value, sizeof(value));
+	g_CvarPath.GetString(value, sizeof(value));
 	if (RecordPathFaultOf(value) != RecordPathFault_None) {
 		char shownValue[SHOWN_PATH_LENGTH];
 		ETF2L_Escape(value, shownValue, sizeof(shownValue));
 		ETF2L_LogWarning("sm_etf2l_sourcetv_path \"%s\" is invalid, restoring its default", shownValue);
-		g_cvarPath.RestoreDefault();
+		g_CvarPath.RestoreDefault();
 	}
-	RestoreInvalidTemplate(g_cvarFilename);
-	RestoreInvalidTemplate(g_cvarManualFilename);
+	RestoreInvalidTemplate(g_CvarFilename);
+	RestoreInvalidTemplate(g_CvarManualFilename);
 	char format[64];
-	g_cvarCompressFormat.GetString(format, sizeof(format));
+	g_CvarCompressFormat.GetString(format, sizeof(format));
 	if (DemoCodecByName(format) == DemoCodec_None) {
 		char shownFormat[sizeof(format) + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(format, shownFormat, sizeof(shownFormat));
 		ETF2L_LogWarning("sm_etf2l_sourcetv_compress_format \"%s\" is no format, restoring its default",
 		                 shownFormat);
-		g_cvarCompressFormat.RestoreDefault();
+		g_CvarCompressFormat.RestoreDefault();
 	}
 }
 
@@ -356,12 +362,25 @@ public void OnClientDisconnect(int client) {
 // plugin runs without it.
 public void OnAllPluginsLoaded() {
 	if (LibraryExists("etf2l")) {
-		Commands_RegisterWithEtf2l();
+		RegisterWithEtf2l();
 	}
 }
 
 public void OnLibraryAdded(const char[] name) {
 	if (StrEqual(name, "etf2l")) {
-		Commands_RegisterWithEtf2l();
+		RegisterWithEtf2l();
 	}
+}
+
+static void RegisterWithEtf2l() {
+	ETF2L_RegisterCommand(SUBCOMMAND_NAME, Commands_OnSourceTVSubcommand, COMMAND_DESCRIPTION);
+	ETF2L_AddMenuEntry(MENU_ENTRY_ID, "SourceTV", Menu_OnSelect, MENU_ENTRY_ORDER, 0, Menu_OnDisplay);
+}
+
+static void Menu_OnDisplay(int client, const char[] id, char[] label, int maxlength) {
+	FormatEx(label, maxlength, "%T", "Menu entry", client);
+}
+
+static void Menu_OnSelect(int client, const char[] id) {
+	Menu_ShowSourceTV(client, true);
 }

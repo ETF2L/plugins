@@ -24,6 +24,8 @@
 #endif
 #define _etf2l_sourcetv_uploads_included
 
+#include <etf2l-common/tempfiles>
+
 #define UPLOAD_RETRY_SECONDS 30.0
 #define UPLOAD_MAX_ATTEMPTS 2
 // What went wrong with an upload, escaped for a message or the log.
@@ -44,46 +46,60 @@ enum struct QueuedUpload {
 }
 
 // The uploads by their id, and their ids by demo path.
-StringMap g_hQueuedUploads = null;
-StringMap g_hUploadIdsByDemo = null;
-int g_iLastUploadId = 0;
-int g_iTemporaryDemoSequence = 0;
+StringMap g_QueuedUploads = null;
+StringMap g_UploadIdsByDemo = null;
+int g_LastUploadId = 0;
+int g_TemporaryDemoSequence = 0;
 // The ids of the uploads whose attempt waits for the running match to end.
-ArrayList g_hParkedUploads = null;
+ArrayList g_ParkedUploads = null;
 
+/**
+ * Creates the upload queues and removes the temp files an earlier run
+ * left.
+ */
 void Uploads_Init() {
-	g_hQueuedUploads = new StringMap();
-	g_hUploadIdsByDemo = new StringMap();
-	g_hParkedUploads = new ArrayList();
+	g_QueuedUploads = new StringMap();
+	g_UploadIdsByDemo = new StringMap();
+	g_ParkedUploads = new ArrayList();
 	RemoveTemporaryFiles();
 }
 
-bool IsUploading(const char[] demo) {
-	return g_hUploadIdsByDemo.ContainsKey(demo);
+/**
+ * Whether the demo is being uploaded.
+ */
+bool Uploads_IsUploading(const char[] demo) {
+	return g_UploadIdsByDemo.ContainsKey(demo);
 }
 
-bool IsAnyUploadRunning() {
-	return g_hQueuedUploads.Size > 0;
+/**
+ * Whether any upload runs or waits.
+ */
+bool Uploads_IsAnyRunning() {
+	return g_QueuedUploads.Size > 0;
 }
 
-// Queues the demo's upload; its first attempt starts after delay seconds,
-// for an automatic upload not before the running match is over.
-void QueueUpload(const char[] demo, float delay, bool isAutomatic) {
-	int id = ++g_iLastUploadId;
+/**
+ * Queues the demo's upload; its first attempt starts after delay seconds,
+ * for an automatic upload not before the running match is over.
+ */
+void Uploads_Queue(const char[] demo, float delay, bool isAutomatic) {
+	int id = ++g_LastUploadId;
 	QueuedUpload upload;
 	strcopy(upload.demo, sizeof(upload.demo), demo);
 	upload.attempt = 1;
 	upload.isAutomatic = isAutomatic;
 	WriteQueuedUpload(id, upload);
-	g_hUploadIdsByDemo.SetValue(demo, id);
+	g_UploadIdsByDemo.SetValue(demo, id);
 	CreateTimer(delay, Timer_StartAttempt, id);
 }
 
-// The match is over (etf2l-tournament-state still shows it as running
-// during its forwards): the parked attempts start.
+/**
+ * The match is over (etf2l-tournament-state still shows it as running
+ * during its forwards): the parked attempts start.
+ */
 void Uploads_OnMatchOver() {
-	for (int index = 0; index < g_hParkedUploads.Length; index++) {
-		int id = g_hParkedUploads.Get(index);
+	for (int index = 0; index < g_ParkedUploads.Length; index++) {
+		int id = g_ParkedUploads.Get(index);
 		QueuedUpload upload;
 		ReadQueuedUpload(id, upload);
 		char shownDemo[SHOWN_PATH_LENGTH];
@@ -91,7 +107,7 @@ void Uploads_OnMatchOver() {
 		ETF2L_LogInfo("Match over, starting the waiting upload of %s", shownDemo);
 		BeginAttempt(id, upload);
 	}
-	g_hParkedUploads.Clear();
+	g_ParkedUploads.Clear();
 }
 
 // An automatic attempt due during a match is parked; any other waits until
@@ -100,7 +116,7 @@ public Action Timer_StartAttempt(Handle timer, int id) {
 	QueuedUpload upload;
 	ReadQueuedUpload(id, upload);
 	if (IsAutomaticAttempt(upload) && ETF2LTournament.IsInMatch()) {
-		g_hParkedUploads.Push(id);
+		g_ParkedUploads.Push(id);
 		char shownDemo[SHOWN_PATH_LENGTH];
 		ETF2L_Escape(upload.demo, shownDemo, sizeof(shownDemo));
 		ETF2L_LogInfo("A match runs, the upload of %s waits until it is over", shownDemo);
@@ -115,14 +131,14 @@ static bool IsAutomaticAttempt(const QueuedUpload upload) {
 }
 
 static void BeginAttempt(int id, const QueuedUpload upload) {
-	WhenDemoIsFinal(upload.demo, StartAttempt, id);
+	Waiting_WhenDemoIsFinal(upload.demo, StartAttempt, id);
 }
 
 static void StartAttempt(const char[] demo, any id) {
 	QueuedUpload upload;
 	ReadQueuedUpload(id, upload);
 	char apiKey[128];
-	g_cvarApiKey.GetString(apiKey, sizeof(apiKey));
+	g_CvarApiKey.GetString(apiKey, sizeof(apiKey));
 	if (apiKey[0] == '\0') {
 		FailUpload(id, upload, "sm_etf2l_sourcetv_demostf_apikey is not set");
 		return;
@@ -149,7 +165,7 @@ static void StartAttempt(const char[] demo, any id) {
 // Decompresses the compressed demo into a new temporary .dem, which the
 // attempt then sends; a failure ends the attempt.
 static void DecompressForAttempt(int id, QueuedUpload upload) {
-	if (!IsDecompressionAvailable()) {
+	if (!Compress_IsDecompressionAvailable()) {
 		FinishAttempt(id, false, "the smarchive extension, which decompresses it, is not loaded");
 		return;
 	}
@@ -158,11 +174,13 @@ static void DecompressForAttempt(int id, QueuedUpload upload) {
 		return;
 	}
 
-	BuildPath(Path_SM, upload.temporary, sizeof(upload.temporary), "%s/%d.dem", UPLOAD_TEMP_DIRECTORY,
-	          ++g_iTemporaryDemoSequence);
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark(TEMP_OWNER, mark, sizeof(mark));
+	BuildPath(Path_SM, upload.temporary, sizeof(upload.temporary), "%s/%s%d.dem", UPLOAD_TEMP_DIRECTORY, mark,
+	          ++g_TemporaryDemoSequence);
 	WriteQueuedUpload(id, upload);
 	Compression.DecompressFile(upload.demo, upload.temporary, OnAttemptDecompressed, id,
-	                           ToCodecFormat(CompressedDemoCodec(upload.demo)), true, true);
+	                           Compress_ToCodecFormat(CompressedDemoCodec(upload.demo)), true, true);
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(upload.demo, shownDemo, sizeof(shownDemo));
 	ETF2L_LogInfo("Decompressing %s to %s for its upload", shownDemo, upload.temporary);
@@ -178,7 +196,7 @@ public void OnAttemptDecompressed(ArchiveError error, ArchiveResult result, any 
 		char message[256];
 		result.GetMessage(message, sizeof(message));
 		char problem[300];
-		Format(problem, sizeof(problem), "decompression failed: %s", message);
+		FormatEx(problem, sizeof(problem), "decompression failed: %s", message);
 		FinishAttempt(id, false, problem);
 		return;
 	}
@@ -188,13 +206,13 @@ public void OnAttemptDecompressed(ArchiveError error, ArchiveResult result, any 
 // Hands the demo, or its decompressed copy, to the demos.tf adapter.
 static void SendAttempt(int id, const QueuedUpload upload) {
 	DemosTFRequest request;
-	g_cvarApiUrl.GetString(request.url, sizeof(request.url));
-	request.timeoutSeconds = g_cvarUploadTimeout.IntValue;
-	g_cvarRedTeamName.GetString(request.red, sizeof(request.red));
-	g_cvarBlueTeamName.GetString(request.blu, sizeof(request.blu));
+	g_CvarApiUrl.GetString(request.url, sizeof(request.url));
+	request.timeoutSeconds = g_CvarUploadTimeout.IntValue;
+	g_CvarRedTeamName.GetString(request.red, sizeof(request.red));
+	g_CvarBlueTeamName.GetString(request.blu, sizeof(request.blu));
 	strcopy(request.file, sizeof(request.file), upload.temporary[0] == '\0' ? upload.demo : upload.temporary);
 	UploadName(upload.demo, request.name, sizeof(request.name));
-	g_cvarApiKey.GetString(request.apiKey, sizeof(request.apiKey));
+	g_CvarApiKey.GetString(request.apiKey, sizeof(request.apiKey));
 	BuildPath(Path_SM, request.workDirectory, sizeof(request.workDirectory), UPLOAD_TEMP_DIRECTORY);
 	strcopy(request.demo, sizeof(request.demo), upload.demo);
 	request.attempt = upload.attempt;
@@ -205,10 +223,12 @@ public void OnAttemptAnswered(bool succeeded, const char[] urlOrProblem, any id)
 	FinishAttempt(id, succeeded, urlOrProblem);
 }
 
-// The name demos.tf gets: the file name, without its compression suffix.
-void UploadName(const char[] demo, char[] name, int maxlen) {
+/**
+ * The name demos.tf gets: the file name, without its compression suffix.
+ */
+static void UploadName(const char[] demo, char[] name, int maxlength) {
 	int slash = FindCharInString(demo, '/', true);
-	UncompressedDemoName(demo[slash + 1], name, maxlen);
+	UncompressedDemoName(demo[slash + 1], name, maxlength);
 }
 
 // The outcome of an attempt: the URL of the uploaded demo, or what went
@@ -242,7 +262,7 @@ static void FinishAttempt(int id, bool succeeded, const char[] urlOrProblem) {
 
 static void CompleteUpload(int id, const QueuedUpload upload, const char[] url) {
 	ForgetQueuedUpload(id, upload);
-	StoreUpload(upload.demo, url);
+	UploadState_Store(upload.demo, url);
 
 	char shownUrl[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(url, shownUrl, sizeof(shownUrl));
@@ -260,16 +280,16 @@ static void FailUpload(int id, const QueuedUpload upload, const char[] problem) 
 	char shownProblem[SHOWN_PROBLEM_LENGTH];
 	ETF2L_Escape(problem, shownProblem, sizeof(shownProblem));
 	ETF2L_LogError("Upload of %s failed: %s", shownDemo, shownProblem);
-	PrintToAdmins("{error}", "Upload failed");
-	PrintDetailsToAdmins("Upload of %s failed: %s", shownDemo, shownProblem);
+	Messages_PrintToAdmins("{error}", "Upload failed");
+	Messages_PrintDetailsToAdmins("Upload of %s failed: %s", shownDemo, shownProblem);
 }
 
 // -----------------------------------------------------------------------
 // The queued uploads by id
 // -----------------------------------------------------------------------
 
-static void UploadIdKey(int id, char[] key, int maxlen) {
-	IntToString(id, key, maxlen);
+static void UploadIdKey(int id, char[] key, int maxlength) {
+	IntToString(id, key, maxlength);
 }
 
 // The upload of a running or waiting attempt; every id handed to a timer or
@@ -277,7 +297,7 @@ static void UploadIdKey(int id, char[] key, int maxlen) {
 static void ReadQueuedUpload(int id, QueuedUpload upload) {
 	char key[16];
 	UploadIdKey(id, key, sizeof(key));
-	if (!g_hQueuedUploads.GetArray(key, upload, sizeof(upload))) {
+	if (!g_QueuedUploads.GetArray(key, upload, sizeof(upload))) {
 		ThrowError("No queued upload with id %d", id);
 	}
 }
@@ -285,14 +305,14 @@ static void ReadQueuedUpload(int id, QueuedUpload upload) {
 static void WriteQueuedUpload(int id, const QueuedUpload upload) {
 	char key[16];
 	UploadIdKey(id, key, sizeof(key));
-	g_hQueuedUploads.SetArray(key, upload, sizeof(upload));
+	g_QueuedUploads.SetArray(key, upload, sizeof(upload));
 }
 
 static void ForgetQueuedUpload(int id, const QueuedUpload upload) {
 	char key[16];
 	UploadIdKey(id, key, sizeof(key));
-	g_hQueuedUploads.Remove(key);
-	g_hUploadIdsByDemo.Remove(upload.demo);
+	g_QueuedUploads.Remove(key);
+	g_UploadIdsByDemo.Remove(upload.demo);
 }
 
 // -----------------------------------------------------------------------
@@ -304,19 +324,5 @@ static void ForgetQueuedUpload(int id, const QueuedUpload upload) {
 static void RemoveTemporaryFiles() {
 	char directory[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, directory, sizeof(directory), UPLOAD_TEMP_DIRECTORY);
-	DirectoryListing listing = OpenDirectory(directory);
-	if (listing == null) {
-		return;
-	}
-	char entry[PLATFORM_MAX_PATH];
-	FileType type;
-	while (listing.GetNext(entry, sizeof(entry), type)) {
-		if (type != FileType_File) {
-			continue;
-		}
-		char path[PLATFORM_MAX_PATH];
-		Format(path, sizeof(path), "%s/%s", directory, entry);
-		DeleteFile(path);
-	}
-	delete listing;
+	TempFiles_RemoveIn(directory, TEMP_OWNER);
 }

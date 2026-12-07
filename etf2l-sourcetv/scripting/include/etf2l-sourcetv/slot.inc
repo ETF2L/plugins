@@ -11,20 +11,25 @@
 #endif
 #define _etf2l_sourcetv_slot_included
 
+#include <etf2l-common/clientinfo>
+
 #define FIX_SLOT_DELAY_SECONDS 1.0
 
+/**
+ * Watches tv_enable.
+ */
 void Slot_Init() {
-	g_cvarTvEnable.AddChangeHook(OnTvEnableChanged);
+	g_CvarTvEnable.AddChangeHook(OnTvEnableChanged);
 }
 
 public void OnTvEnableChanged(ConVar cvar, const char[] oldValue, const char[] newValue) {
-	if (!g_cvarFixSlot.BoolValue) {
+	if (!g_CvarFixSlot.BoolValue) {
 		return;
 	}
 	if (StringToInt(oldValue) != 0 || StringToInt(newValue) == 0) {
 		return;
 	}
-	if (IsSourceTVActive() || HasRealPlayers()) {
+	if (Recording_IsSourceTVActive() || ClientInfo_HasHumans(ClientPresence_Connected)) {
 		return;
 	}
 
@@ -36,7 +41,7 @@ public void OnTvEnableChanged(ConVar cvar, const char[] oldValue, const char[] n
 // Asked again: within the delay a player may have joined, the bot may have
 // come or SourceTV may have been turned off.
 public Action Timer_ReloadMapForSourceTV(Handle timer) {
-	if (!g_cvarTvEnable.BoolValue || IsSourceTVActive() || HasRealPlayers()) {
+	if (!g_CvarTvEnable.BoolValue || Recording_IsSourceTVActive() || ClientInfo_HasHumans(ClientPresence_Connected)) {
 		ETF2L_LogInfo("Not reloading the map for SourceTV: it is off, its bot is there or a player joined");
 		return Plugin_Stop;
 	}
@@ -44,13 +49,4 @@ public Action Timer_ReloadMapForSourceTV(Handle timer) {
 	GetCurrentMap(map, sizeof(map));
 	ForceChangeLevel(map, "SourceTV was enabled, reloading the map so its bot joins");
 	return Plugin_Stop;
-}
-
-bool HasRealPlayers() {
-	for (int client = 1; client <= MaxClients; client++) {
-		if (IsClientConnected(client) && !IsFakeClient(client)) {
-			return true;
-		}
-	}
-	return false;
 }

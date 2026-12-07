@@ -11,23 +11,28 @@
 #endif
 #define _etf2l_sourcetv_waiting_included
 
-static ArrayList s_hWaits;
+static ArrayList s_Waits;
 
+/**
+ * Creates the list of the waits.
+ */
 void Waiting_Init() {
-	s_hWaits = new ArrayList(sizeof(RewriteWait));
+	s_Waits = new ArrayList(sizeof(RewriteWait));
 }
 
-// Calls the callback with the demo and data once the demo is final: at once
-// without demoadddata, a pending rewrite or a timeout; otherwise when its
-// rewrite is reported, or after the timeout.
-void WhenDemoIsFinal(const char[] demo, DemoFinalCallback callback, any data) {
-	float timeout = g_cvarRewriteTimeout.FloatValue;
+/**
+ * Calls the callback with the demo and data once the demo is final: at once
+ * without demoadddata, a pending rewrite or a timeout; otherwise when its
+ * rewrite is reported, or after the timeout.
+ */
+void Waiting_WhenDemoIsFinal(const char[] demo, DemoFinalCallback callback, any data) {
+	float timeout = g_CvarRewriteTimeout.FloatValue;
 	if (timeout <= 0.0 || !IsRewritePending(demo)) {
 		CallDemoFinal(callback, demo, data);
 		return;
 	}
 
-	int serial = RewriteWaits_Add(s_hWaits, demo, callback, data);
+	int serial = RewriteWaits_Add(s_Waits, demo, callback, data);
 	CreateTimer(timeout, Timer_RewriteTimeout, serial);
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(demo, shownDemo, sizeof(shownDemo));
@@ -35,13 +40,13 @@ void WhenDemoIsFinal(const char[] demo, DemoFinalCallback callback, any data) {
 }
 
 static bool IsRewritePending(const char[] demo) {
-	return GetFeatureStatus(FeatureType_Native, "DemoIsRewritePending") == FeatureStatus_Available
+	return ETF2L_IsPluginNativeAvailable("DemoIsRewritePending")
 		&& DemoIsRewritePending(demo);
 }
 
 public void OnDemoRewritten(const char[] path, bool success) {
 	ArrayList taken = new ArrayList(sizeof(RewriteWait));
-	RewriteWaits_TakeForDemo(s_hWaits, path, taken);
+	RewriteWaits_TakeForDemo(s_Waits, path, taken);
 	for (int index = 0; index < taken.Length; index++) {
 		RewriteWait wait;
 		taken.GetArray(index, wait);
@@ -52,13 +57,13 @@ public void OnDemoRewritten(const char[] path, bool success) {
 
 public Action Timer_RewriteTimeout(Handle timer, int serial) {
 	RewriteWait wait;
-	if (!RewriteWaits_TakeBySerial(s_hWaits, serial, wait)) {
+	if (!RewriteWaits_TakeBySerial(s_Waits, serial, wait)) {
 		return Plugin_Stop;
 	}
 	char shownDemo[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(wait.demo, shownDemo, sizeof(shownDemo));
 	ETF2L_LogError("The rewrite of %s took longer than %.0f seconds, going on with the demo as it is", shownDemo,
-	               g_cvarRewriteTimeout.FloatValue);
+	               g_CvarRewriteTimeout.FloatValue);
 	CallDemoFinal(wait.callback, wait.demo, wait.data);
 	return Plugin_Stop;
 }

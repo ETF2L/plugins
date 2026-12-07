@@ -64,12 +64,14 @@ enum struct DemosTFSending {
 	int size;
 }
 
-int g_iDemosTFFileSequence = 0;
+int g_DemosTFFileSequence = 0;
 // One chunk of the demo on its way into the form, four bytes per cell.
-int g_iUploadCopyBuffer[UPLOAD_COPY_CHUNK_BYTES / 4];
+int g_UploadCopyBuffer[UPLOAD_COPY_CHUNK_BYTES / 4];
 
-// Sends the request's file to demos.tf; answered is called once, on this or
-// a later frame.
+/**
+ * Sends the request's file to demos.tf; answered is called once, on this or
+ * a later frame.
+ */
 void DemosTF_Upload(const DemosTFRequest request, DemosTFAnswered answered, any data) {
 	DemosTFSending sending;
 	sending.request = request;
@@ -78,22 +80,22 @@ void DemosTF_Upload(const DemosTFRequest request, DemosTFAnswered answered, any 
 
 	sending.source = OpenFile(request.file, "rb");
 	if (sending.source == null) {
-		DemosTF_Answer(sending, false, "could not open the demo file");
+		Answer(sending, false, "could not open the demo file");
 		return;
 	}
-	sending.form = DemosTF_CreateForm(request.workDirectory, sending.formPath, sizeof(sending.formPath));
+	sending.form = CreateForm(request.workDirectory, sending.formPath, sizeof(sending.formPath));
 	if (sending.form == null) {
 		delete sending.source;
-		DemosTF_Answer(sending, false, "could not create the upload form file");
+		Answer(sending, false, "could not create the upload form file");
 		return;
 	}
 
-	DemosTF_NewBoundary(sending.boundary, sizeof(sending.boundary));
-	DemosTF_WriteField(sending.form, sending.boundary, "name", request.name);
-	DemosTF_WriteField(sending.form, sending.boundary, "red", request.red);
-	DemosTF_WriteField(sending.form, sending.boundary, "blu", request.blu);
-	DemosTF_WriteField(sending.form, sending.boundary, "key", request.apiKey);
-	DemosTF_WriteFileHeader(sending.form, sending.boundary, "demo", request.name);
+	NewBoundary(sending.boundary, sizeof(sending.boundary));
+	WriteField(sending.form, sending.boundary, "name", request.name);
+	WriteField(sending.form, sending.boundary, "red", request.red);
+	WriteField(sending.form, sending.boundary, "blu", request.blu);
+	WriteField(sending.form, sending.boundary, "key", request.apiKey);
+	WriteFileHeader(sending.form, sending.boundary, "demo", request.name);
 
 	sending.size = FileSize(request.file);
 	char shownDemo[SHOWN_PATH_LENGTH];
@@ -101,11 +103,11 @@ void DemosTF_Upload(const DemosTFRequest request, DemosTFAnswered answered, any 
 	char shownFile[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(request.file, shownFile, sizeof(shownFile));
 	ETF2L_LogInfo("Preparing the upload of %s (%s), attempt %d", shownDemo, shownFile, request.attempt);
-	RequestFrame(DemosTF_Frame_CopyChunk, DemosTF_Pack(sending));
+	RequestFrame(Frame_CopyChunk, Pack(sending));
 }
 
 // The one way out of a request: calls its answered.
-static void DemosTF_Answer(const DemosTFSending sending, bool succeeded, const char[] urlOrProblem) {
+static void Answer(const DemosTFSending sending, bool succeeded, const char[] urlOrProblem) {
 	Call_StartFunction(null, sending.answered);
 	Call_PushCell(succeeded);
 	Call_PushString(urlOrProblem);
@@ -114,34 +116,36 @@ static void DemosTF_Answer(const DemosTFSending sending, bool succeeded, const c
 }
 
 // A new DataPack holding sending, for a frame or SteamWorks' callback.
-static DataPack DemosTF_Pack(const DemosTFSending sending) {
+static DataPack Pack(const DemosTFSending sending) {
 	DataPack pack = new DataPack();
 	pack.WriteCellArray(sending, sizeof(sending));
 	return pack;
 }
 
-static void DemosTF_Unpack(DataPack pack, DemosTFSending sending) {
+static void Unpack(DataPack pack, DemosTFSending sending) {
 	pack.Reset();
 	pack.ReadCellArray(sending, sizeof(sending));
 }
 
 // A new, empty form file in directory, which is created when missing; null
 // when it cannot be created. path gets its path below the game directory.
-static File DemosTF_CreateForm(const char[] directory, char[] path, int maxlen) {
+static File CreateForm(const char[] directory, char[] path, int maxlength) {
 	if (!DirExists(directory) && !CreateDirectory(directory, FPERM_U_READ | FPERM_U_WRITE | FPERM_U_EXEC)) {
 		return null;
 	}
-	FormatEx(path, maxlen, "%s/%d.form", directory, ++g_iDemosTFFileSequence);
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark(TEMP_OWNER, mark, sizeof(mark));
+	FormatEx(path, maxlength, "%s/%s%d.form", directory, mark, ++g_DemosTFFileSequence);
 	return OpenFile(path, "wb");
 }
 
 // A boundary no demo is expected to hold: a fixed prefix and 128 random bits.
-static void DemosTF_NewBoundary(char[] boundary, int maxlen) {
-	FormatEx(boundary, maxlen, "etf2l-sourcetv-%08x%08x%08x%08x", GetURandomInt(), GetURandomInt(), GetURandomInt(),
+static void NewBoundary(char[] boundary, int maxlength) {
+	FormatEx(boundary, maxlength, "etf2l-sourcetv-%08x%08x%08x%08x", GetURandomInt(), GetURandomInt(), GetURandomInt(),
 	         GetURandomInt());
 }
 
-static void DemosTF_WriteField(File form, const char[] boundary, const char[] field, const char[] value) {
+static void WriteField(File form, const char[] boundary, const char[] field, const char[] value) {
 	form.WriteString("--", false);
 	form.WriteString(boundary, false);
 	form.WriteString("\r\nContent-Disposition: form-data; name=\"", false);
@@ -151,14 +155,14 @@ static void DemosTF_WriteField(File form, const char[] boundary, const char[] fi
 	form.WriteString("\r\n", false);
 }
 
-static void DemosTF_WriteFileHeader(File form, const char[] boundary, const char[] field, const char[] fileName) {
+static void WriteFileHeader(File form, const char[] boundary, const char[] field, const char[] fileName) {
 	form.WriteString("--", false);
 	form.WriteString(boundary, false);
 	form.WriteString("\r\nContent-Disposition: form-data; name=\"", false);
 	form.WriteString(field, false);
 	form.WriteString("\"; filename=\"", false);
 	char quotedName[PLATFORM_MAX_PATH * 3];
-	DemosTF_EscapeFileName(fileName, quotedName, sizeof(quotedName));
+	EscapeFileName(fileName, quotedName, sizeof(quotedName));
 	form.WriteString(quotedName, false);
 	form.WriteString("\"\r\nContent-Type: application/octet-stream\r\n\r\n", false);
 }
@@ -166,32 +170,32 @@ static void DemosTF_WriteFileHeader(File form, const char[] boundary, const char
 // The file name as a quoted header value takes it, as browsers send it: a
 // quote and the line breaks, which would end the value or the header, are
 // percent-encoded.
-static void DemosTF_EscapeFileName(const char[] fileName, char[] escaped, int maxlen) {
-	strcopy(escaped, maxlen, fileName);
-	ReplaceString(escaped, maxlen, "\"", "%22");
-	ReplaceString(escaped, maxlen, "\r", "%0D");
-	ReplaceString(escaped, maxlen, "\n", "%0A");
+static void EscapeFileName(const char[] fileName, char[] escaped, int maxlength) {
+	strcopy(escaped, maxlength, fileName);
+	ReplaceString(escaped, maxlength, "\"", "%22");
+	ReplaceString(escaped, maxlength, "\r", "%0D");
+	ReplaceString(escaped, maxlength, "\n", "%0A");
 }
 
 // Copies the next chunk of the demo into the form; after the last one
 // closes the form and sends it.
-static void DemosTF_Frame_CopyChunk(DataPack pack) {
+static void Frame_CopyChunk(DataPack pack) {
 	DemosTFSending sending;
-	DemosTF_Unpack(pack, sending);
+	Unpack(pack, sending);
 
 	int remaining = sending.size - sending.source.Position;
 	int chunk = remaining < UPLOAD_COPY_CHUNK_BYTES ? remaining : UPLOAD_COPY_CHUNK_BYTES;
-	if (!DemosTF_CopyChunk(sending.source, sending.form, chunk)) {
+	if (!CopyChunk(sending.source, sending.form, chunk)) {
 		delete sending.source;
 		delete sending.form;
 		delete pack;
 		DeleteFile(sending.formPath);
-		DemosTF_Answer(sending, false, "could not copy the demo into the upload form");
+		Answer(sending, false, "could not copy the demo into the upload form");
 		return;
 	}
 
 	if (remaining > chunk) {
-		RequestFrame(DemosTF_Frame_CopyChunk, pack);
+		RequestFrame(Frame_CopyChunk, pack);
 		return;
 	}
 
@@ -207,16 +211,16 @@ static void DemosTF_Frame_CopyChunk(DataPack pack) {
 // Copies bytes from source to form: whole cells while four bytes are left,
 // single bytes for the rest. False when the source ends early or a write
 // fails.
-static bool DemosTF_CopyChunk(File source, File form, int bytes) {
+static bool CopyChunk(File source, File form, int bytes) {
 	int cells = bytes / 4;
 	if (cells > 0) {
-		if (source.Read(g_iUploadCopyBuffer, cells, 4) != cells || !form.Write(g_iUploadCopyBuffer, cells, 4)) {
+		if (source.Read(g_UploadCopyBuffer, cells, 4) != cells || !form.Write(g_UploadCopyBuffer, cells, 4)) {
 			return false;
 		}
 	}
 	int tail = bytes % 4;
 	if (tail > 0) {
-		if (source.Read(g_iUploadCopyBuffer, tail, 1) != tail || !form.Write(g_iUploadCopyBuffer, tail, 1)) {
+		if (source.Read(g_UploadCopyBuffer, tail, 1) != tail || !form.Write(g_UploadCopyBuffer, tail, 1)) {
 			return false;
 		}
 	}
@@ -231,7 +235,7 @@ static void DemosTF_Send(const DemosTFSending sending) {
 	SteamWorksHTTPRequest request = new SteamWorksHTTPRequest(k_EHTTPMethodPOST, url);
 	if (request == null) {
 		DeleteFile(sending.formPath);
-		DemosTF_Answer(sending, false, "could not create the request (is the server connected to Steam?)");
+		Answer(sending, false, "could not create the request (is the server connected to Steam?)");
 		return;
 	}
 
@@ -241,13 +245,13 @@ static void DemosTF_Send(const DemosTFSending sending) {
 	DeleteFile(sending.formPath);
 	if (!hasBody) {
 		delete request;
-		DemosTF_Answer(sending, false, "could not hand the upload form to SteamWorks");
+		Answer(sending, false, "could not hand the upload form to SteamWorks");
 		return;
 	}
 
 	request.SetNetworkActivityTimeout(UPLOAD_ACTIVITY_TIMEOUT_SECONDS);
 	request.SetAbsoluteTimeoutMS(sending.request.timeoutSeconds * 1000);
-	DataPack pack = DemosTF_Pack(sending);
+	DataPack pack = Pack(sending);
 	request.SetContextValue(pack);
 	request.SetCallbacks(OnUploadComplete);
 	char shownDemo[SHOWN_PATH_LENGTH];
@@ -262,47 +266,49 @@ static void DemosTF_Send(const DemosTFSending sending) {
 	}
 	delete request;
 	delete pack;
-	DemosTF_Answer(sending, false, "could not send the request");
+	Answer(sending, false, "could not send the request");
 }
 
 public void OnUploadComplete(Handle requestHandle, bool isFailure, bool isAnswered, EHTTPStatusCode status,
                              DataPack pack) {
 	SteamWorksHTTPRequest request = view_as<SteamWorksHTTPRequest>(requestHandle);
 	DemosTFSending sending;
-	DemosTF_Unpack(pack, sending);
+	Unpack(pack, sending);
 	delete pack;
 
 	if (isFailure || !isAnswered) {
 		bool isTimedOut = false;
 		request.GetWasTimedOut(isTimedOut);
 		delete request;
-		DemosTF_Answer(sending, false, isTimedOut ? "no answer from demos.tf in time" : "no answer from demos.tf");
+		Answer(sending, false, isTimedOut ? "no answer from demos.tf in time" : "no answer from demos.tf");
 		return;
 	}
 
 	char response[512];
-	DemosTF_ReadResponse(request, sending.request.workDirectory, response, sizeof(response));
+	ReadResponse(request, sending.request.workDirectory, response, sizeof(response));
 	delete request;
 
 	if (StrContains(response, UPLOAD_SUCCESS_PREFIX) != 0) {
 		char problem[DEMOSTF_PROBLEM_LENGTH];
-		Format(problem, sizeof(problem), "demos.tf answered (HTTP %d): %s", status, response);
-		DemosTF_Answer(sending, false, problem);
+		FormatEx(problem, sizeof(problem), "demos.tf answered (HTTP %d): %s", status, response);
+		Answer(sending, false, problem);
 		return;
 	}
 
 	char demoUrl[256];
 	strcopy(demoUrl, sizeof(demoUrl), response[strlen(UPLOAD_SUCCESS_PREFIX)]);
 	TrimString(demoUrl);
-	DemosTF_Answer(sending, true, demoUrl);
+	Answer(sending, true, demoUrl);
 }
 
 // The answer's non-empty lines, trimmed and joined with spaces; empty when
 // the answer has no body. Read through a file in directory, deleted after.
-static void DemosTF_ReadResponse(SteamWorksHTTPRequest request, const char[] directory, char[] response, int maxlen) {
+static void ReadResponse(SteamWorksHTTPRequest request, const char[] directory, char[] response, int maxlength) {
 	response[0] = '\0';
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark(TEMP_OWNER, mark, sizeof(mark));
 	char path[PLATFORM_MAX_PATH];
-	FormatEx(path, sizeof(path), "%s/%d.response", directory, ++g_iDemosTFFileSequence);
+	FormatEx(path, sizeof(path), "%s/%s%d.response", directory, mark, ++g_DemosTFFileSequence);
 	if (!request.WriteResponseBodyToFile(path)) {
 		DeleteFile(path);
 		return;
@@ -319,9 +325,9 @@ static void DemosTF_ReadResponse(SteamWorksHTTPRequest request, const char[] dir
 			continue;
 		}
 		if (response[0] != '\0') {
-			StrCat(response, maxlen, " ");
+			StrCat(response, maxlength, " ");
 		}
-		StrCat(response, maxlen, line);
+		StrCat(response, maxlength, line);
 	}
 	delete file;
 	DeleteFile(path);

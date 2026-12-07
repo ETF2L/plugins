@@ -4,8 +4,8 @@
  * The upload state of the demos, in data/etf2l-sourcetv-uploads.txt: per
  * demo path its demos.tf URL, id and upload time; both empty for a demo an
  * admin set as uploaded. Read from the file once per question, a command
- * or a menu shown (LoadUploads, then FindUploadUrl per demo; demos.inc's
- * ListDemos for a listing), so hand edits count at once, and written through
+ * or a menu shown (UploadState_Load, then UploadState_FindUrl per demo; demos.inc's
+ * Demos_List for a listing), so hand edits count at once, and written through
  * a temporary file renamed onto it. A file that cannot be read, such as one
  * a hand edit broke, counts as empty, with an error in the log; the next
  * write moves it aside instead of writing over it, so its entries can be
@@ -21,9 +21,11 @@
 
 #define UPLOADS_SECTION "Uploads"
 
-// The entries of the upload state file, for reading; empty while it cannot
-// be read.
-KeyValues LoadUploads() {
+/**
+ * The entries of the upload state file, for reading; empty while it cannot
+ * be read.
+ */
+KeyValues UploadState_Load() {
 	char path[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, path, sizeof(path), UPLOADS_FILE);
 	KeyValues uploads = new KeyValues(UPLOADS_SECTION);
@@ -69,36 +71,45 @@ static bool ImportUploads(KeyValues uploads, const char[] path) {
 	return StrEqual(section, UPLOADS_SECTION);
 }
 
-// Whether the demo has an entry in uploads, loaded by LoadUploads; url gets
-// its URL, empty for a demo set as uploaded. uploads is left rewound.
-bool FindUploadUrl(KeyValues uploads, const char[] demo, char[] url, int maxlen) {
+/**
+ * Whether the demo has an entry in uploads, loaded by UploadState_Load; url gets
+ * its URL, empty for a demo set as uploaded. uploads is left rewound.
+ */
+bool UploadState_FindUrl(KeyValues uploads, const char[] demo, char[] url, int maxlength) {
 	char key[PLATFORM_MAX_PATH];
 	UploadKey(demo, key, sizeof(key));
 	if (!uploads.JumpToKey(key)) {
 		return false;
 	}
-	uploads.GetString("url", url, maxlen);
+	uploads.GetString("url", url, maxlength);
 	uploads.Rewind();
 	return true;
 }
 
-// FindUploadUrl for a single demo, with the file read for it alone.
-bool GetUploadUrl(const char[] demo, char[] url, int maxlen) {
-	KeyValues uploads = LoadUploads();
-	bool isUploaded = FindUploadUrl(uploads, demo, url, maxlen);
+/**
+ * UploadState_FindUrl for a single demo, with the file read for it alone.
+ */
+bool UploadState_GetUrl(const char[] demo, char[] url, int maxlength) {
+	KeyValues uploads = UploadState_Load();
+	bool isUploaded = UploadState_FindUrl(uploads, demo, url, maxlength);
 	delete uploads;
 	return isUploaded;
 }
 
-void StoreUpload(const char[] demo, const char[] url) {
+/**
+ * Notes the demo as uploaded to the URL, now.
+ */
+void UploadState_Store(const char[] demo, const char[] url) {
 	KeyValues uploads = LoadUploadsForWrite();
 	SetUpload(uploads, demo, url, GetTime());
 	SaveUploads(uploads);
 	delete uploads;
 }
 
-// Stores the demos as uploaded without a URL, in one write.
-void StoreUploadsWithoutUrl(ArrayList demos) {
+/**
+ * Stores the demos as uploaded without a URL, in one write.
+ */
+void UploadState_StoreWithoutUrl(ArrayList demos) {
 	KeyValues uploads = LoadUploadsForWrite();
 	int now = GetTime();
 	for (int i = 0; i < demos.Length; i++) {
@@ -110,8 +121,10 @@ void StoreUploadsWithoutUrl(ArrayList demos) {
 	delete uploads;
 }
 
-// Forgets the demo's upload. False when it had none.
-bool RemoveUpload(const char[] demo) {
+/**
+ * Forgets the demo's upload. False when it had none.
+ */
+bool UploadState_Remove(const char[] demo) {
 	char key[PLATFORM_MAX_PATH];
 	UploadKey(demo, key, sizeof(key));
 	KeyValues uploads = LoadUploadsForWrite();
@@ -125,9 +138,11 @@ bool RemoveUpload(const char[] demo) {
 	return hadUpload;
 }
 
-// Gives the demo's upload state to another path (its compressed file),
-// moved or copied.
-void CopyUpload(const char[] from, const char[] to, bool removeFrom) {
+/**
+ * Gives the demo's upload state to another path (its compressed file),
+ * moved or copied.
+ */
+void UploadState_Copy(const char[] from, const char[] to, bool removeFrom) {
 	char key[PLATFORM_MAX_PATH];
 	UploadKey(from, key, sizeof(key));
 	KeyValues uploads = LoadUploadsForWrite();

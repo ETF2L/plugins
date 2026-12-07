@@ -21,54 +21,71 @@
 #define MAP_CHANGE_HINT_SECONDS 5
 
 // A changelevel held back until SourceTV's viewers saw the end of the match.
-char g_sPendingMap[PLATFORM_MAX_PATH];
-int g_iMapChangeSecondsLeft = 0;
-Handle g_hMapChangeTimer = null;
-bool g_bMatchOverThisMap = false;
-float g_fMatchOverTime = 0.0;
+char g_PendingMap[PLATFORM_MAX_PATH];
+int g_MapChangeSecondsLeft = 0;
+Handle g_MapChangeTimer = null;
+bool g_MatchOverThisMap = false;
+float g_MatchOverTime = 0.0;
 
+/**
+ * Watches the map change cvars and takes over changelevel.
+ */
 void MapChange_Init() {
-	g_cvarWaitMapChange.AddChangeHook(OnDelayMapChangeProtectChanged);
-	g_cvarTvDelayMapChangeProtect.AddChangeHook(OnDelayMapChangeProtectChanged);
+	g_CvarWaitMapChange.AddChangeHook(OnDelayMapChangeProtectChanged);
+	g_CvarTvDelayMapChangeProtect.AddChangeHook(OnDelayMapChangeProtectChanged);
 	DisableDelayMapChangeProtect();
 	RegServerCmd("changelevel", Command_Changelevel);
 }
 
+/**
+ * Forgets the last map's match and its waiting change.
+ */
 void MapChange_OnMapStart() {
-	g_bMatchOverThisMap = false;
+	g_MatchOverThisMap = false;
 	ClearPendingMapChange();
 }
 
+/**
+ * Forgets the wait's timer, which the map change kills.
+ */
 void MapChange_OnMapEnd() {
 	// TIMER_FLAG_NO_MAPCHANGE kills it.
-	g_hMapChangeTimer = null;
+	g_MapChangeTimer = null;
 }
 
-// A match ended or was reset: SourceTV's broadcast still shows it for tv_delay.
+/**
+ * A match ended or was reset: SourceTV's broadcast still shows it for tv_delay.
+ */
 void MapChange_OnMatchOver() {
-	g_bMatchOverThisMap = true;
-	g_fMatchOverTime = GetEngineTime();
+	g_MatchOverThisMap = true;
+	g_MatchOverTime = GetEngineTime();
 }
 
+/**
+ * A match started on this map.
+ */
 void MapChange_OnMatchStart() {
-	g_bMatchOverThisMap = false;
+	g_MatchOverThisMap = false;
 }
 
-bool IsMapChangeWaiting() {
-	return g_hMapChangeTimer != null;
+/**
+ * Whether a changelevel waits for SourceTV's broadcast.
+ */
+bool MapChange_IsWaiting() {
+	return g_MapChangeTimer != null;
 }
 
 public Action Command_Changelevel(int args) {
-	if (TakeOwnCommand("changelevel")) {
+	if (OwnCommands_Take("changelevel")) {
 		return Plugin_Continue;
 	}
-	if (args < 1 || !g_cvarWaitMapChange.BoolValue) {
+	if (args < 1 || !g_CvarWaitMapChange.BoolValue) {
 		return Plugin_Continue;
 	}
-	if (!ETF2LTournament.IsInMatch() && !g_bMatchOverThisMap) {
+	if (!ETF2LTournament.IsInMatch() && !g_MatchOverThisMap) {
 		return Plugin_Continue;
 	}
-	if (!g_cvarTvEnable.BoolValue || !IsSourceTVActive()) {
+	if (!g_CvarTvEnable.BoolValue || !Recording_IsSourceTVActive()) {
 		return Plugin_Continue;
 	}
 
@@ -85,9 +102,9 @@ public Action Command_Changelevel(int args) {
 
 	char shownMap[SHOWN_PATH_LENGTH];
 	ETF2L_Escape(map, shownMap, sizeof(shownMap));
-	if (IsMapChangeWaiting()) {
-		strcopy(g_sPendingMap, sizeof(g_sPendingMap), map);
-		ETF2L_PrintToChatAll("{warning}%t", "Map change replaced", shownMap, g_iMapChangeSecondsLeft);
+	if (MapChange_IsWaiting()) {
+		strcopy(g_PendingMap, sizeof(g_PendingMap), map);
+		ETF2L_PrintToChatAll("{warning}%t", "Map change replaced", shownMap, g_MapChangeSecondsLeft);
 		ETF2L_LogInfo("Map change now goes to %s", shownMap);
 		return Plugin_Handled;
 	}
@@ -98,33 +115,37 @@ public Action Command_Changelevel(int args) {
 		return Plugin_Continue;
 	}
 
-	strcopy(g_sPendingMap, sizeof(g_sPendingMap), map);
-	g_iMapChangeSecondsLeft = seconds;
-	g_hMapChangeTimer = CreateTimer(1.0, Timer_MapChangeCountdown, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
+	strcopy(g_PendingMap, sizeof(g_PendingMap), map);
+	g_MapChangeSecondsLeft = seconds;
+	g_MapChangeTimer = CreateTimer(1.0, Timer_MapChangeCountdown, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 	ETF2L_PrintToChatAll("{warning}%t", "Map change waiting", shownMap, seconds);
 	ETF2L_LogInfo("Holding back the map change to %s for %d seconds, until SourceTV caught up", shownMap, seconds);
 	return Plugin_Handled;
 }
 
-// How long SourceTV's broadcast still runs behind the match: the whole
-// tv_delay while it runs, what is left of it (plus a margin) after it ended.
-int SecondsSourceTVLagsBehind() {
-	float delay = g_cvarTvDelay.FloatValue;
+/**
+ * How long SourceTV's broadcast still runs behind the match: the whole
+ * tv_delay while it runs, what is left of it (plus a margin) after it ended.
+ */
+static int SecondsSourceTVLagsBehind() {
+	float delay = g_CvarTvDelay.FloatValue;
 	if (delay <= 0.0) {
 		return 0;
 	}
 	if (ETF2LTournament.IsInMatch()) {
 		return RoundToCeil(delay);
 	}
-	float remaining = g_fMatchOverTime + delay + MAP_CHANGE_EXTRA_SECONDS - GetEngineTime();
+	float remaining = g_MatchOverTime + delay + MAP_CHANGE_EXTRA_SECONDS - GetEngineTime();
 	return remaining < 1.0 ? 0 : RoundToCeil(remaining);
 }
 
-// Whether a held back map change would cut off anyone's broadcast. Without
-// SourceTV Manager, or with sm_etf2l_sourcetv_count_viewers off, the
-// viewers are unknown and taken to be there. A relay counts as a viewer.
-bool IsAnyoneWatchingSourceTV() {
-	if (!g_cvarCountViewers.BoolValue || !CanCountSourceTVViewers()) {
+/**
+ * Whether a held back map change would cut off anyone's broadcast. Without
+ * SourceTV Manager, or with sm_etf2l_sourcetv_count_viewers off, the
+ * viewers are unknown and taken to be there. A relay counts as a viewer.
+ */
+static bool IsAnyoneWatchingSourceTV() {
+	if (!g_CvarCountViewers.BoolValue || !CanCountSourceTVViewers()) {
 		return true;
 	}
 	int slots = SourceTV_GetClientCount();
@@ -140,45 +161,47 @@ bool IsAnyoneWatchingSourceTV() {
 	return false;
 }
 
-bool CanCountSourceTVViewers() {
-	return GetFeatureStatus(FeatureType_Native, "SourceTV_GetClientCount") == FeatureStatus_Available
-		&& GetFeatureStatus(FeatureType_Native, "SourceTV_IsClientConnected") == FeatureStatus_Available;
+static bool CanCountSourceTVViewers() {
+	return ETF2L_IsPluginNativeAvailable("SourceTV_GetClientCount")
+		&& ETF2L_IsPluginNativeAvailable("SourceTV_IsClientConnected");
 }
 
 public Action Timer_MapChangeCountdown(Handle timer) {
 	if (!IsAnyoneWatchingSourceTV()) {
-		g_hMapChangeTimer = null;
+		g_MapChangeTimer = null;
 		char shownMap[SHOWN_PATH_LENGTH];
-		ETF2L_Escape(g_sPendingMap, shownMap, sizeof(shownMap));
+		ETF2L_Escape(g_PendingMap, shownMap, sizeof(shownMap));
 		ETF2L_PrintToChatAll("{highlight}%t", "Map change viewers left", shownMap);
 		ETF2L_LogInfo("Changing map to %s now, the last SourceTV viewer left", shownMap);
 		ChangeLevelNow();
 		return Plugin_Stop;
 	}
 
-	g_iMapChangeSecondsLeft--;
-	if (g_iMapChangeSecondsLeft <= 0) {
-		g_hMapChangeTimer = null;
+	g_MapChangeSecondsLeft--;
+	if (g_MapChangeSecondsLeft <= 0) {
+		g_MapChangeTimer = null;
 		ChangeLevelNow();
 		return Plugin_Stop;
 	}
-	if (g_iMapChangeSecondsLeft > MAP_CHANGE_HINT_SECONDS) {
+	if (g_MapChangeSecondsLeft > MAP_CHANGE_HINT_SECONDS) {
 		return Plugin_Continue;
 	}
 
 	for (int client = 1; client <= MaxClients; client++) {
 		if (IsClientInGame(client) && !IsFakeClient(client)) {
-			PrintHintText(client, "%T", "Map change hint", client, g_iMapChangeSecondsLeft);
+			PrintHintText(client, "%T", "Map change hint", client, g_MapChangeSecondsLeft);
 		}
 	}
 	return Plugin_Continue;
 }
 
-// Ends the wait: the map changes now, or the change is cancelled. Both are
-// announced to everyone and logged.
-void EndMapChangeWait(bool now) {
+/**
+ * Ends the wait: the map changes now, or the change is cancelled. Both are
+ * announced to everyone and logged.
+ */
+void MapChange_EndWait(bool now) {
 	char shownMap[SHOWN_PATH_LENGTH];
-	ETF2L_Escape(g_sPendingMap, shownMap, sizeof(shownMap));
+	ETF2L_Escape(g_PendingMap, shownMap, sizeof(shownMap));
 	if (now) {
 		ETF2L_PrintToChatAll("{highlight}%t", "Map change now", shownMap);
 		ETF2L_LogInfo("Changing map to %s now, before SourceTV caught up", shownMap);
@@ -190,17 +213,17 @@ void EndMapChangeWait(bool now) {
 	ClearPendingMapChange();
 }
 
-void ChangeLevelNow() {
+static void ChangeLevelNow() {
 	char map[PLATFORM_MAX_PATH];
-	strcopy(map, sizeof(map), g_sPendingMap);
+	strcopy(map, sizeof(map), g_PendingMap);
 	ClearPendingMapChange();
-	RunOwnCommand("changelevel", "\"%s\"", map);
+	OwnCommands_Run("changelevel", "\"%s\"", map);
 }
 
-void ClearPendingMapChange() {
-	delete g_hMapChangeTimer;
-	g_sPendingMap[0] = '\0';
-	g_iMapChangeSecondsLeft = 0;
+static void ClearPendingMapChange() {
+	delete g_MapChangeTimer;
+	g_PendingMap[0] = '\0';
+	g_MapChangeSecondsLeft = 0;
 }
 
 // The engine's own protection would hold back the map change on its own.
@@ -208,8 +231,8 @@ public void OnDelayMapChangeProtectChanged(ConVar cvar, const char[] oldValue, c
 	DisableDelayMapChangeProtect();
 }
 
-void DisableDelayMapChangeProtect() {
-	if (g_cvarWaitMapChange.BoolValue && g_cvarTvDelayMapChangeProtect.BoolValue) {
-		g_cvarTvDelayMapChangeProtect.BoolValue = false;
+static void DisableDelayMapChangeProtect() {
+	if (g_CvarWaitMapChange.BoolValue && g_CvarTvDelayMapChangeProtect.BoolValue) {
+		g_CvarTvDelayMapChangeProtect.BoolValue = false;
 	}
 }

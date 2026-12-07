@@ -224,7 +224,9 @@ public void Test_UploadFormIsDeletedOnceSent() {
 }
 
 public void Test_TemporaryFilesAreRemovedAtTheStart() {
-	Assert.False(FileExists(TEMP_DIRECTORY ... "/7.dem"));
+	char leftOver[PLATFORM_MAX_PATH];
+	TempPath("7.dem", leftOver, sizeof(leftOver));
+	Assert.False(FileExists(leftOver));
 }
 
 // ------------------------------------------------------------ compression
@@ -323,7 +325,9 @@ public void Test_CompressedDemoIsDecompressedForItsUpload() {
 	Assert.StrContains(body, "HL2DEMO of demos/old.dem");
 	char url[256];
 	Assert.Equal(ETF2LSourceTV_GetDemoState("demos/old.dem.bz2", url, sizeof(url)), ETF2LSourceTVDemo_Uploaded);
-	Assert.False(FileExists(TEMP_DIRECTORY ... "/1.dem"), "the decompressed copy is deleted");
+	char copy[PLATFORM_MAX_PATH];
+	TempPath("1.dem", copy, sizeof(copy));
+	Assert.False(FileExists(copy), "the decompressed copy is deleted");
 }
 
 public void Test_ZstdDemoIsDecompressedForItsUpload() {

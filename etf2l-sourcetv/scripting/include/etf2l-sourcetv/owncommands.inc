@@ -17,33 +17,43 @@
 #define OWN_COMMAND_ARGUMENTS_LENGTH (PLATFORM_MAX_PATH + 8)
 
 // The plugin's own commands still in the command buffer, by command name.
-static StringMap s_hPendingOwnCommands = null;
+static StringMap s_PendingOwnCommands = null;
 
+/**
+ * Creates the list of the plugin's own commands.
+ */
 void OwnCommands_Init() {
-	s_hPendingOwnCommands = new StringMap();
+	s_PendingOwnCommands = new StringMap();
 }
 
+/**
+ * Forgets own commands the last map did not run.
+ */
 void OwnCommands_OnMapStart() {
-	s_hPendingOwnCommands.Clear();
+	s_PendingOwnCommands.Clear();
 }
 
-// Runs the command with its arguments, formatted, as the plugin's own.
-void RunOwnCommand(const char[] command, const char[] format, any ...) {
+/**
+ * Runs the command with its arguments, formatted, as the plugin's own.
+ */
+void OwnCommands_Run(const char[] command, const char[] format, any ...) {
 	char arguments[OWN_COMMAND_ARGUMENTS_LENGTH];
 	VFormat(arguments, sizeof(arguments), format, 3);
 	int pending = 0;
-	s_hPendingOwnCommands.GetValue(command, pending);
-	s_hPendingOwnCommands.SetValue(command, pending + 1);
+	s_PendingOwnCommands.GetValue(command, pending);
+	s_PendingOwnCommands.SetValue(command, pending + 1);
 	ServerCommand("%s %s", command, arguments);
 }
 
-// For the command's hook: whether the command it sees is one the plugin ran,
-// which it then no longer waits for.
-bool TakeOwnCommand(const char[] command) {
+/**
+ * For the command's hook: whether the command it sees is one the plugin ran,
+ * which it then no longer waits for.
+ */
+bool OwnCommands_Take(const char[] command) {
 	int pending = 0;
-	if (!s_hPendingOwnCommands.GetValue(command, pending) || pending == 0) {
+	if (!s_PendingOwnCommands.GetValue(command, pending) || pending == 0) {
 		return false;
 	}
-	s_hPendingOwnCommands.SetValue(command, pending - 1);
+	s_PendingOwnCommands.SetValue(command, pending - 1);
 	return true;
 }

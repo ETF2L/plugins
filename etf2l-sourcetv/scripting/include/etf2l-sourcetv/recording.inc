@@ -29,54 +29,62 @@ enum struct Recording {
 	bool isStopping;      // the match is over, the stop delay runs
 }
 
-Recording g_recording;
-Handle g_hStopTimer = null;
+Recording g_Recording;
+Handle g_StopTimer = null;
 
 // The demo of a tv_record seen from outside the plugin, noted only; its
 // path as the demo list writes it (NormalizeDemoPath).
-char g_sForeignDemo[PLATFORM_MAX_PATH];
+char g_ForeignDemo[PLATFORM_MAX_PATH];
 // Tells a confirmation timer whether its recording is still the current one.
-int g_iRecordingSerial = 0;
+int g_RecordingSerial = 0;
 
 // The demo of the last finished recording, as it was recorded.
-static char s_sLastDemo[PLATFORM_MAX_PATH];
+static char s_LastDemo[PLATFORM_MAX_PATH];
 
+/**
+ * Takes over tv_record and tv_stoprecord and counts round wins.
+ */
 void Recording_Init() {
 	RegServerCmd("tv_record", Command_TvRecord);
 	RegServerCmd("tv_stoprecord", Command_TvStopRecord);
 	HookEvent("teamplay_round_win", Event_RoundWin);
 }
 
+/**
+ * Finishes, without an upload, a match recording that outlived its map.
+ */
 void Recording_OnMapStart() {
 	// ETF2LTournament_OnEnd or ETF2LTournament_OnReset always comes at the map
 	// end; a match recording left over means the forward never arrived.
-	if (g_recording.kind == ETF2LSourceTVKind_Match) {
+	if (g_Recording.kind == ETF2LSourceTVKind_Match) {
 		char shownDemo[SHOWN_PATH_LENGTH];
-		ETF2L_Escape(g_recording.path, shownDemo, sizeof(shownDemo));
+		ETF2L_Escape(g_Recording.path, shownDemo, sizeof(shownDemo));
 		ETF2L_LogError("Match recording %s outlived the map without a match end, not uploading it", shownDemo);
-		FinishRecording(false);
+		Recording_Finish(false);
 	}
 }
 
-// A recording whose match is over is finished and uploaded; a manual one is
-// finished and its upload hint held for the next map (hint.inc). A running
-// match recording is finished by ETF2LTournament_OnEnd or
-// ETF2LTournament_OnReset, which etf2l-tournament-state calls at the map
-// end. A foreign recording ends here too: the engine stops SourceTV's demo
-// at every level change (CHLTVServer::Changelevel).
+/**
+ * A recording whose match is over is finished and uploaded; a manual one is
+ * finished and its upload hint held for the next map (hint.inc). A running
+ * match recording is finished by ETF2LTournament_OnEnd or
+ * ETF2LTournament_OnReset, which etf2l-tournament-state calls at the map
+ * end. A foreign recording ends here too: the engine stops SourceTV's demo
+ * at every level change (CHLTVServer::Changelevel).
+ */
 void Recording_OnMapEnd() {
 	// TIMER_FLAG_NO_MAPCHANGE kills it.
-	g_hStopTimer = null;
-	if (g_sForeignDemo[0] != '\0') {
+	g_StopTimer = null;
+	if (g_ForeignDemo[0] != '\0') {
 		AnnounceForeignStop();
 	}
 
-	if (g_recording.isStopping) {
-		FinishRecording(true, true);
+	if (g_Recording.isStopping) {
+		Recording_Finish(true, true);
 		return;
 	}
-	if (g_recording.kind == ETF2LSourceTVKind_Manual) {
-		FinishRecording(false, true);
+	if (g_Recording.kind == ETF2LSourceTVKind_Manual) {
+		Recording_Finish(false, true);
 	}
 }
 
@@ -84,36 +92,40 @@ void Recording_OnMapEnd() {
 // The match, as the plugin file passes on etf2l-tournament-state's forwards
 // -----------------------------------------------------------------------
 
-// The first round of a match starts its recording, after a manual one or one
-// whose match is over.
+/**
+ * The first round of a match starts its recording, after a manual one or one
+ * whose match is over.
+ */
 void Recording_OnFirstRoundStart() {
-	if (g_recording.kind == ETF2LSourceTVKind_Manual) {
-		FinishRecording(false);
+	if (g_Recording.kind == ETF2LSourceTVKind_Manual) {
+		Recording_Finish(false);
 	}
-	if (g_recording.isStopping) {
-		delete g_hStopTimer;
-		FinishRecording(true);
+	if (g_Recording.isStopping) {
+		delete g_StopTimer;
+		Recording_Finish(true);
 	}
-	StartRecording(ETF2LSourceTVKind_Match, 0);
+	Recording_Start(ETF2LSourceTVKind_Match, 0);
 }
 
-// A reset match's recording is kept with enough footage, else discarded. A
-// recording whose match ended at game over belongs to that match, not to
-// the next one being reset in its stop delay.
+/**
+ * A reset match's recording is kept with enough footage, else discarded. A
+ * recording whose match ended at game over belongs to that match, not to
+ * the next one being reset in its stop delay.
+ */
 void Recording_OnMatchReset() {
-	if (g_recording.kind != ETF2LSourceTVKind_Match || g_recording.isStopping) {
+	if (g_Recording.kind != ETF2LSourceTVKind_Match || g_Recording.isStopping) {
 		return;
 	}
 
-	float footage = GetEngineTime() - g_recording.startEngineTime;
-	float minFootage = g_cvarMinFootage.FloatValue;
+	float footage = GetEngineTime() - g_Recording.startEngineTime;
+	float minFootage = g_CvarMinFootage.FloatValue;
 	if (footage >= minFootage) {
-		FinishRecording(false);
+		Recording_Finish(false);
 		return;
 	}
 
 	char demo[PLATFORM_MAX_PATH];
-	strcopy(demo, sizeof(demo), g_recording.path);
+	strcopy(demo, sizeof(demo), g_Recording.path);
 	StopEngineRecording();
 	ClearRecording();
 	char shownDemo[SHOWN_PATH_LENGTH];
@@ -132,7 +144,7 @@ public Action Timer_DeleteDiscardedDemo(Handle timer, DataPack pack) {
 	pack.Reset();
 	char demo[PLATFORM_MAX_PATH];
 	pack.ReadString(demo, sizeof(demo));
-	WhenDemoIsFinal(demo, DeleteDiscardedDemo, 0);
+	Waiting_WhenDemoIsFinal(demo, DeleteDiscardedDemo, 0);
 	return Plugin_Stop;
 }
 
@@ -144,31 +156,33 @@ static void DeleteDiscardedDemo(const char[] demo, any data) {
 	}
 }
 
-// A match ended midgame is uploaded with enough rounds; at game over the
-// recording goes on for the stop delay and is uploaded.
+/**
+ * A match ended midgame is uploaded with enough rounds; at game over the
+ * recording goes on for the stop delay and is uploaded.
+ */
 void Recording_OnMatchEnd(bool endedMidgame) {
-	if (g_recording.kind != ETF2LSourceTVKind_Match || g_recording.isStopping) {
+	if (g_Recording.kind != ETF2LSourceTVKind_Match || g_Recording.isStopping) {
 		return;
 	}
 
 	if (endedMidgame) {
-		FinishRecording(ETF2LTournament.GetRoundsPlayed() >= g_cvarMinRounds.IntValue);
+		Recording_Finish(ETF2LTournament.GetRoundsPlayed() >= g_CvarMinRounds.IntValue);
 		return;
 	}
 
-	g_recording.isStopping = true;
-	g_hStopTimer = CreateTimer(g_cvarStopDelay.FloatValue, Timer_StopAfterGameOver, _, TIMER_FLAG_NO_MAPCHANGE);
+	g_Recording.isStopping = true;
+	g_StopTimer = CreateTimer(g_CvarStopDelay.FloatValue, Timer_StopAfterGameOver, _, TIMER_FLAG_NO_MAPCHANGE);
 }
 
 public Action Timer_StopAfterGameOver(Handle timer) {
-	g_hStopTimer = null;
-	FinishRecording(true);
+	g_StopTimer = null;
+	Recording_Finish(true);
 	return Plugin_Stop;
 }
 
 public void Event_RoundWin(Event event, const char[] name, bool dontBroadcast) {
-	if (g_recording.kind == ETF2LSourceTVKind_Manual) {
-		g_recording.manualRounds++;
+	if (g_Recording.kind == ETF2LSourceTVKind_Manual) {
+		g_Recording.manualRounds++;
 	}
 }
 
@@ -176,91 +190,97 @@ public void Event_RoundWin(Event event, const char[] name, bool dontBroadcast) {
 // Starting and stopping
 // -----------------------------------------------------------------------
 
-// Starts a recording of the given kind; caller is the client who asked, 0
-// for the server, a match or another plugin. Announced once the demo file
-// exists, the admins and the log are told when it does not. Without the
-// SourceTV bot nothing is recorded and the admins and the log are told.
-void StartRecording(ETF2LSourceTVKind kind, int caller) {
-	if (!IsSourceTVActive()) {
+/**
+ * Starts a recording of the given kind; caller is the client who asked, 0
+ * for the server, a match or another plugin. Announced once the demo file
+ * exists, the admins and the log are told when it does not. Without the
+ * SourceTV bot nothing is recorded and the admins and the log are told.
+ */
+void Recording_Start(ETF2LSourceTVKind kind, int caller) {
+	if (!Recording_IsSourceTVActive()) {
 		ETF2L_LogError("SourceTV is not active, nothing is recorded");
-		PrintToAdmins("{error}", "SourceTV inactive");
+		Messages_PrintToAdmins("{error}", "SourceTV inactive");
 		return;
 	}
 
 	int startTimestamp = GetTime();
 	char path[PLATFORM_MAX_PATH];
-	BuildDemoPath(kind == ETF2LSourceTVKind_Match ? g_cvarFilename : g_cvarManualFilename, startTimestamp, path,
-	              sizeof(path));
-	CreateDirectories(path);
+	Demos_BuildPath(kind == ETF2LSourceTVKind_Match ? g_CvarFilename : g_CvarManualFilename, startTimestamp, path,
+	                sizeof(path));
+	Demos_CreateParentDirectories(path);
 
 	StopEngineRecording();
 	// Always with .dem: the engine adds it only to names without any extension.
 	StrCat(path, sizeof(path), ".dem");
-	RunOwnCommand("tv_record", "\"%s\"", path);
+	OwnCommands_Run("tv_record", "\"%s\"", path);
 
-	g_recording.kind = kind;
-	strcopy(g_recording.path, sizeof(g_recording.path), path);
-	g_recording.startTimestamp = startTimestamp;
-	g_recording.startEngineTime = GetEngineTime();
-	g_recording.manualRounds = 0;
-	g_recording.starterUserId = caller > 0 ? GetClientUserId(caller) : 0;
-	g_recording.starterAuth[0] = '\0';
+	g_Recording.kind = kind;
+	strcopy(g_Recording.path, sizeof(g_Recording.path), path);
+	g_Recording.startTimestamp = startTimestamp;
+	g_Recording.startEngineTime = GetEngineTime();
+	g_Recording.manualRounds = 0;
+	g_Recording.starterUserId = caller > 0 ? GetClientUserId(caller) : 0;
+	g_Recording.starterAuth[0] = '\0';
 	if (caller > 0) {
-		GetClientAuthId(caller, AuthId_Steam2, g_recording.starterAuth, sizeof(g_recording.starterAuth));
+		GetClientAuthId(caller, AuthId_Steam2, g_Recording.starterAuth, sizeof(g_Recording.starterAuth));
 	}
-	g_recording.isStopping = false;
+	g_Recording.isStopping = false;
 
-	CreateTimer(RECORD_CHECK_SECONDS, Timer_ConfirmRecording, ++g_iRecordingSerial, TIMER_FLAG_NO_MAPCHANGE);
+	CreateTimer(RECORD_CHECK_SECONDS, Timer_ConfirmRecording, ++g_RecordingSerial, TIMER_FLAG_NO_MAPCHANGE);
 }
 
 public Action Timer_ConfirmRecording(Handle timer, int serial) {
-	if (serial != g_iRecordingSerial || g_recording.kind == ETF2LSourceTVKind_None) {
+	if (serial != g_RecordingSerial || g_Recording.kind == ETF2LSourceTVKind_None) {
 		return Plugin_Stop;
 	}
 
 	char shownDemo[SHOWN_PATH_LENGTH];
-	ETF2L_Escape(g_recording.path, shownDemo, sizeof(shownDemo));
-	if (!FileExists(g_recording.path)) {
+	ETF2L_Escape(g_Recording.path, shownDemo, sizeof(shownDemo));
+	if (!FileExists(g_Recording.path)) {
 		ETF2L_LogError("Recording %s did not start, see the tv_record output above", shownDemo);
-		PrintToAdmins("{error}", "Recording failed");
-		PrintDetailsToAdmins("tv_record %s did not create the demo, see the server console", shownDemo);
+		Messages_PrintToAdmins("{error}", "Recording failed");
+		Messages_PrintDetailsToAdmins("tv_record %s did not create the demo, see the server console", shownDemo);
 		ClearRecording();
 		return Plugin_Stop;
 	}
 
 	char time[16];
-	FormatTime(time, sizeof(time), "%H:%M:%S", g_recording.startTimestamp);
+	FormatTime(time, sizeof(time), "%H:%M:%S", g_Recording.startTimestamp);
 	ETF2L_PrintToChatAll("{success}%t", "Recording started", time);
 	ETF2L_LogInfo("Recording started: %s", shownDemo);
 	return Plugin_Stop;
 }
 
-// Stops the recording, announces it and, as asked, queues its upload. A
-// manual recording's upload hint goes out through hint.inc; atMapEnd holds
-// it for the next map.
-void FinishRecording(bool upload, bool atMapEnd = false) {
-	if (g_recording.kind == ETF2LSourceTVKind_None) {
+/**
+ * Stops the recording, announces it and, as asked, queues its upload. A
+ * manual recording's upload hint goes out through hint.inc; atMapEnd holds
+ * it for the next map.
+ */
+void Recording_Finish(bool upload, bool atMapEnd = false) {
+	if (g_Recording.kind == ETF2LSourceTVKind_None) {
 		return;
 	}
 
 	Recording finished;
-	finished = g_recording;
+	finished = g_Recording;
 	StopEngineRecording();
-	AnnounceStopLater(finished.path, CurrentRounds());
-	strcopy(s_sLastDemo, sizeof(s_sLastDemo), finished.path);
+	AnnounceStopLater(finished.path, Recording_CurrentRounds());
+	strcopy(s_LastDemo, sizeof(s_LastDemo), finished.path);
 	ClearRecording();
 
 	if (upload) {
-		QueueUpload(finished.path, g_cvarUploadDelay.FloatValue, true);
+		Uploads_Queue(finished.path, g_CvarUploadDelay.FloatValue, true);
 	}
 	if (finished.kind == ETF2LSourceTVKind_Manual) {
 		Hint_ManualRecordingFinished(finished.path, finished.starterUserId, finished.starterAuth, atMapEnd);
 	}
 }
 
-// Announced once tv_stoprecord ran and the file has its final size; rounds
-// is FOREIGN_ROUNDS for a foreign recording.
-void AnnounceStopLater(const char[] demo, int rounds) {
+/**
+ * Announced once tv_stoprecord ran and the file has its final size; rounds
+ * is FOREIGN_ROUNDS for a foreign recording.
+ */
+static void AnnounceStopLater(const char[] demo, int rounds) {
 	DataPack pack = new DataPack();
 	pack.WriteString(demo);
 	pack.WriteCell(rounds);
@@ -287,49 +307,60 @@ public Action Timer_AnnounceStop(Handle timer, DataPack pack) {
 	return Plugin_Stop;
 }
 
-// The demo of the last finished recording, or its compressed demo once only
-// that is left; false when none finished since the plugin loaded.
-bool GetLastDemo(char[] path, int maxlen) {
-	if (s_sLastDemo[0] == '\0') {
+/**
+ * The demo of the last finished recording, or its compressed demo once only
+ * that is left; false when none finished since the plugin loaded.
+ */
+bool Recording_GetLastDemo(char[] path, int maxlength) {
+	if (s_LastDemo[0] == '\0') {
 		path[0] = '\0';
 		return false;
 	}
-	CurrentDemoFile(s_sLastDemo, path, maxlen);
+	Demos_CurrentFile(s_LastDemo, path, maxlength);
 	return true;
 }
 
-void ClearRecording() {
-	g_iRecordingSerial++;
+static void ClearRecording() {
+	g_RecordingSerial++;
 	Recording empty;
-	g_recording = empty;
+	g_Recording = empty;
 }
 
-void StopEngineRecording() {
-	RunOwnCommand("tv_stoprecord", "");
+static void StopEngineRecording() {
+	OwnCommands_Run("tv_stoprecord", "");
 
-	if (g_sForeignDemo[0] == '\0') {
+	if (g_ForeignDemo[0] == '\0') {
 		return;
 	}
 	AnnounceForeignStop();
 }
 
-int CurrentRounds() {
-	if (g_recording.kind == ETF2LSourceTVKind_Match) {
+/**
+ * The rounds of the running recording: the match's, or those of a manual
+ * one.
+ */
+int Recording_CurrentRounds() {
+	if (g_Recording.kind == ETF2LSourceTVKind_Match) {
 		return ETF2LTournament.GetRoundsPlayed();
 	}
-	return g_recording.manualRounds;
+	return g_Recording.manualRounds;
 }
 
-// Whether the demo is being written, by the plugin's recording or by a
-// foreign one.
-bool IsRecording(const char[] demo) {
-	if (g_sForeignDemo[0] != '\0' && StrEqual(demo, g_sForeignDemo)) {
+/**
+ * Whether the demo is being written, by the plugin's recording or by a
+ * foreign one.
+ */
+bool Recording_IsRunning(const char[] demo) {
+	if (g_ForeignDemo[0] != '\0' && StrEqual(demo, g_ForeignDemo)) {
 		return true;
 	}
-	return g_recording.kind != ETF2LSourceTVKind_None && StrEqual(demo, g_recording.path);
+	return g_Recording.kind != ETF2LSourceTVKind_None && StrEqual(demo, g_Recording.path);
 }
 
-bool IsSourceTVActive() {
+/**
+ * Whether SourceTV's bot is in game.
+ */
+bool Recording_IsSourceTVActive() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (IsClientInGame(client) && IsClientSourceTV(client)) {
 			return true;
@@ -343,10 +374,10 @@ bool IsSourceTVActive() {
 // -----------------------------------------------------------------------
 
 public Action Command_TvRecord(int args) {
-	if (TakeOwnCommand("tv_record")) {
+	if (OwnCommands_Take("tv_record")) {
 		return Plugin_Continue;
 	}
-	if (g_recording.kind != ETF2LSourceTVKind_None || args < 1) {
+	if (g_Recording.kind != ETF2LSourceTVKind_None || args < 1) {
 		return Plugin_Continue;
 	}
 
@@ -365,11 +396,11 @@ public Action Timer_CheckForeignStart(Handle timer, DataPack pack) {
 	pack.Reset();
 	char demo[PLATFORM_MAX_PATH];
 	pack.ReadString(demo, sizeof(demo));
-	if (g_recording.kind != ETF2LSourceTVKind_None || !FileExists(demo)) {
+	if (g_Recording.kind != ETF2LSourceTVKind_None || !FileExists(demo)) {
 		return Plugin_Stop;
 	}
 
-	strcopy(g_sForeignDemo, sizeof(g_sForeignDemo), demo);
+	strcopy(g_ForeignDemo, sizeof(g_ForeignDemo), demo);
 	char time[16];
 	FormatTime(time, sizeof(time), "%H:%M:%S");
 	ETF2L_PrintToChatAll("{success}%t", "Recording started", time);
@@ -380,25 +411,25 @@ public Action Timer_CheckForeignStart(Handle timer, DataPack pack) {
 }
 
 public Action Command_TvStopRecord(int args) {
-	if (TakeOwnCommand("tv_stoprecord")) {
+	if (OwnCommands_Take("tv_stoprecord")) {
 		return Plugin_Continue;
 	}
 
-	if (g_recording.kind == ETF2LSourceTVKind_Match) {
+	if (g_Recording.kind == ETF2LSourceTVKind_Match) {
 		ETF2L_PrintToServer("{warning}%t", "Match being recorded");
 		return Plugin_Handled;
 	}
-	if (g_recording.kind == ETF2LSourceTVKind_Manual) {
+	if (g_Recording.kind == ETF2LSourceTVKind_Manual) {
 		ETF2L_PrintToServer("{muted}%t", "Use record stop");
 		return Plugin_Handled;
 	}
-	if (g_sForeignDemo[0] != '\0') {
+	if (g_ForeignDemo[0] != '\0') {
 		AnnounceForeignStop();
 	}
 	return Plugin_Continue;
 }
 
-void AnnounceForeignStop() {
-	AnnounceStopLater(g_sForeignDemo, FOREIGN_ROUNDS);
-	g_sForeignDemo[0] = '\0';
+static void AnnounceForeignStop() {
+	AnnounceStopLater(g_ForeignDemo, FOREIGN_ROUNDS);
+	g_ForeignDemo[0] = '\0';
 }

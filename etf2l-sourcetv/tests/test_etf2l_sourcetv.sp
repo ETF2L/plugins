@@ -57,6 +57,8 @@
 #define REQUIRE_PLUGIN
 #include <etf2l-sourcetv/names>
 #include <etf2l-sourcetv/rewrites>
+#include <etf2l-common/directories>
+#include <etf2l-common/tempfiles>
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -156,8 +158,10 @@ public void OnTestBoot(const char[] test) {
 	WriteTextFile(CONFIG_FILE, config);
 
 	if (StrEqual(test, "Test_TemporaryFilesAreRemovedAtTheStart")) {
-		CreateDirectories(TEMP_DIRECTORY ... "/");
-		WriteTextFile(TEMP_DIRECTORY ... "/7.dem", "left over");
+		Directories_Create(TEMP_DIRECTORY, DIRECTORIES_MODE_PRIVATE);
+		char leftOver[PLATFORM_MAX_PATH];
+		TempPath("7.dem", leftOver, sizeof(leftOver));
+		WriteTextFile(leftOver, "left over");
 	}
 }
 
@@ -265,24 +269,22 @@ void ReadTextFile(const char[] path, char[] content, int maxlength) {
 	delete file;
 }
 
-void CreateDirectories(const char[] path) {
-	char directory[PLATFORM_MAX_PATH];
-	strcopy(directory, sizeof(directory), path);
-	for (int i = 1; directory[i] != '\0'; i++) {
-		if (directory[i] != '/') {
-			continue;
-		}
-		directory[i] = '\0';
-		if (!DirExists(directory)) {
-			CreateDirectory(directory, 0o755);
-		}
-		directory[i] = '/';
-	}
+// A file of the plugin's temp directory, with this server's temp mark.
+void TempPath(const char[] name, char[] path, int maxlength) {
+	char mark[TEMPFILES_MARK_LENGTH];
+	TempFiles_FormatMark("etf2l-sourcetv", mark, sizeof(mark));
+	FormatEx(path, maxlength, "%s/%s%s", TEMP_DIRECTORY, mark, name);
 }
 
 // A demo file whose content names it.
 void WriteDemo(const char[] path) {
-	CreateDirectories(path);
+	char directory[PLATFORM_MAX_PATH];
+	strcopy(directory, sizeof(directory), path);
+	int slash = FindCharInString(directory, '/', true);
+	if (slash > 0) {
+		directory[slash] = '\0';
+		Directories_Create(directory, DIRECTORIES_MODE_PRIVATE);
+	}
 	char content[PLATFORM_MAX_PATH + 16];
 	FormatEx(content, sizeof(content), "HL2DEMO of %s", path);
 	WriteTextFile(path, content);

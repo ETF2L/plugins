@@ -19,22 +19,23 @@
 #define COMMAND_USAGE \
 	"[status|start|stop|list|upload [demo]|setuploaded <demo|--all>|setnotuploaded <demo>|mapchange <cancel|now>]"
 #define COMMAND_DESCRIPTION "SourceTV demos: the recording, manual recordings, demos.tf uploads and the map change wait"
-#define MENU_ENTRY_ID "sourcetv"
-#define MENU_ENTRY_ORDER 50
 
-GetoptSpec g_spec;
-GetoptSpec g_shortSpec;
-GetoptSpec g_subSpec;
+static GetoptSpec s_Spec;
+static GetoptSpec s_ShortSpec;
+static GetoptSpec s_SubSpec;
 
+/**
+ * Declares and registers sm_etf2l_sourcetv and sm_record.
+ */
 void Commands_Init() {
-	g_spec = DeclareCommands(new GetoptSpec(COMMAND_NAME));
-	g_shortSpec = DeclareCommands(new GetoptSpec(SHORT_COMMAND_NAME));
-	g_subSpec = DeclareCommands(ETF2L_CreateCommandSpec(SUBCOMMAND_NAME));
+	s_Spec = DeclareCommands(new GetoptSpec(COMMAND_NAME));
+	s_ShortSpec = DeclareCommands(new GetoptSpec(SHORT_COMMAND_NAME));
+	s_SubSpec = DeclareCommands(ETF2L_CreateCommandSpec(SUBCOMMAND_NAME));
 	RegConsoleCmd(COMMAND_NAME, Command_SourceTV, "sm_etf2l_sourcetv " ... COMMAND_USAGE ... " - SourceTV demos");
 	RegConsoleCmd(SHORT_COMMAND_NAME, Command_Record, "sm_record " ... COMMAND_USAGE ... " - SourceTV demos");
 }
 
-GetoptSpec DeclareCommands(GetoptSpec spec) {
+static GetoptSpec DeclareCommands(GetoptSpec spec) {
 	spec.Description(COMMAND_DESCRIPTION);
 	spec.Command("status").Description(
 		"The demo being recorded or the last one, and a map change waiting for SourceTV; the default in the console");
@@ -74,22 +75,27 @@ GetoptSpec DeclareCommands(GetoptSpec spec) {
 }
 
 public Action Command_SourceTV(int client, int args) {
-	RunCommand(client, Getopt_ParseCommand(g_spec, client), false);
+	RunCommand(client, Getopt_ParseCommand(s_Spec, client), false);
 	return Plugin_Handled;
 }
 
 public Action Command_Record(int client, int args) {
-	RunCommand(client, Getopt_ParseCommand(g_shortSpec, client), false);
+	RunCommand(client, Getopt_ParseCommand(s_ShortSpec, client), false);
 	return Plugin_Handled;
 }
 
-void Subcommand_SourceTV(int client, int args) {
-	RunCommand(client, ETF2L_ParseCommand(g_subSpec, client), true);
+/**
+ * The subcommand "sourcetv" of sm_etf2l.
+ */
+void Commands_OnSourceTVSubcommand(int client, int args) {
+	RunCommand(client, ETF2L_ParseCommand(s_SubSpec, client), true);
 }
 
-// Runs what a parsed command line asks for; null when getopt has answered
-// already. viaEtf2l: the menu goes back to the menu of sm_etf2l.
-void RunCommand(int client, GetoptResult opt, bool viaEtf2l) {
+/**
+ * Runs what a parsed command line asks for; null when getopt has answered
+ * already. viaEtf2l: the menu goes back to the menu of sm_etf2l.
+ */
+static void RunCommand(int client, GetoptResult opt, bool viaEtf2l) {
 	if (opt == null) {
 		return;
 	}
@@ -136,37 +142,39 @@ void RunCommand(int client, GetoptResult opt, bool viaEtf2l) {
 // The commands
 // -----------------------------------------------------------------------
 
-// The status, a line each: the recording or the last demo, and a map change
-// waiting for SourceTV.
-void ReplyStatus(int client) {
-	ArrayList lines = StatusLines(client);
+/**
+ * The status, a line each: the recording or the last demo, and a map change
+ * waiting for SourceTV.
+ */
+static void ReplyStatus(int client) {
+	ArrayList lines = Status_Lines(client);
 	for (int i = 0; i < lines.Length; i++) {
 		char line[STATUS_LINE_LENGTH];
 		lines.GetString(i, line, sizeof(line));
-		Reply(client, "%s", line);
+		Messages_Reply(client, "%s", line);
 	}
 	delete lines;
 }
 
-void RecordStart(int client) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access start");
+static void RecordStart(int client) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access start");
 		return;
 	}
-	TellActionResult(client, Action_Start(client), false);
+	Actions_TellActionResult(client, Actions_Start(client), false);
 }
 
-void RecordStop(int client) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access stop");
+static void RecordStop(int client) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access stop");
 		return;
 	}
-	TellActionResult(client, Action_Stop(), false);
+	Actions_TellActionResult(client, Actions_Stop(), false);
 }
 
-void RecordList(int client) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access list");
+static void RecordList(int client) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access list");
 		return;
 	}
 	if (client == 0) {
@@ -176,9 +184,9 @@ void RecordList(int client) {
 	Menu_ShowDemosFromCommand(client, false);
 }
 
-void RecordUpload(int client, const char[] argument) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access upload");
+static void RecordUpload(int client, const char[] argument) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access upload");
 		return;
 	}
 	if (argument[0] == '\0') {
@@ -191,52 +199,54 @@ void RecordUpload(int client, const char[] argument) {
 	}
 
 	ListedDemo demo;
-	TellResult(client, Action_Upload(argument, demo), argument, demo, false);
+	Actions_TellResult(client, Actions_Upload(argument, demo), argument, demo, false);
 }
 
-void RecordSetUploaded(int client, const char[] argument, bool all) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access set uploaded");
+static void RecordSetUploaded(int client, const char[] argument, bool all) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access set uploaded");
 		return;
 	}
 	bool hasDemo = argument[0] != '\0';
 	if (all && hasDemo) {
-		Reply(client, "{warning}%t", "Set uploaded demo and all");
+		Messages_Reply(client, "{warning}%t", "Set uploaded demo and all");
 		return;
 	}
 	if (all) {
-		Reply(client, "{success}%t", "Set all uploaded", Action_SetAllUploaded());
+		Messages_Reply(client, "{success}%t", "Set all uploaded", Actions_SetAllUploaded());
 		return;
 	}
 	if (!hasDemo) {
-		Reply(client, "{warning}%t", "Set uploaded needs demo");
+		Messages_Reply(client, "{warning}%t", "Set uploaded needs demo");
 		return;
 	}
 	ListedDemo demo;
-	TellSetResult(client, Action_SetUploaded(argument, demo), argument, demo, true, false);
+	Actions_TellSetResult(client, Actions_SetUploaded(argument, demo), argument, demo, true, false);
 }
 
-void RecordSetNotUploaded(int client, const char[] argument) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access set not uploaded");
+static void RecordSetNotUploaded(int client, const char[] argument) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access set not uploaded");
 		return;
 	}
 	ListedDemo demo;
-	TellSetResult(client, Action_SetNotUploaded(argument, demo), argument, demo, false, false);
+	Actions_TellSetResult(client, Actions_SetNotUploaded(argument, demo), argument, demo, false, false);
 }
 
-void RecordMapChange(int client, bool now) {
-	if (!IsRecordAdmin(client)) {
-		Reply(client, "{error}%t", "No access mapchange");
+static void RecordMapChange(int client, bool now) {
+	if (!Messages_IsRecordAdmin(client)) {
+		Messages_Reply(client, "{error}%t", "No access mapchange");
 		return;
 	}
-	TellActionResult(client, Action_EndMapChangeWait(now), false);
+	Actions_TellActionResult(client, Actions_EndMapChangeWait(now), false);
 }
 
-// The newest demos, numbered, in the server console.
-void PrintDemoList() {
-	ArrayList demos = ListDemos();
-	int count = demos.Length < g_cvarListMax.IntValue ? demos.Length : g_cvarListMax.IntValue;
+/**
+ * The newest demos, numbered, in the server console.
+ */
+static void PrintDemoList() {
+	ArrayList demos = Demos_List();
+	int count = demos.Length < g_CvarListMax.IntValue ? demos.Length : g_CvarListMax.IntValue;
 	if (count == 0) {
 		ETF2L_PrintToServer("{muted}%t", "List empty");
 	}
@@ -254,27 +264,10 @@ void PrintDemoList() {
 			ETF2L_Escape(demo.url, shownUrl, sizeof(shownUrl));
 		}
 		char state[300];
-		DescribeState(demo.state, shownUrl, LANG_SERVER, state, sizeof(state));
+		Demos_DescribeState(demo.state, shownUrl, LANG_SERVER, state, sizeof(state));
 		char shownDemo[SHOWN_PATH_LENGTH];
 		ETF2L_Escape(demo.file.path, shownDemo, sizeof(shownDemo));
 		ETF2L_PrintToServer("%2d. %s (%s, %s) %s", i + 1, shownDemo, date, size, state);
 	}
 	delete demos;
-}
-
-// -----------------------------------------------------------------------
-// The etf2l plugin
-// -----------------------------------------------------------------------
-
-void Commands_RegisterWithEtf2l() {
-	ETF2L_RegisterCommand(SUBCOMMAND_NAME, Subcommand_SourceTV, COMMAND_DESCRIPTION);
-	ETF2L_AddMenuEntry(MENU_ENTRY_ID, "SourceTV", Etf2lMenu_OnSelect, MENU_ENTRY_ORDER, 0, Etf2lMenu_OnDisplay);
-}
-
-void Etf2lMenu_OnDisplay(int client, const char[] id, char[] label, int maxlength) {
-	FormatEx(label, maxlength, "%T", "Menu entry", client);
-}
-
-void Etf2lMenu_OnSelect(int client, const char[] id) {
-	Menu_ShowSourceTV(client, true);
 }
