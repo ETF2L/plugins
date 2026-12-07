@@ -36,9 +36,10 @@ install only the ones you need.
 - Optional, for etf2l-demo-additions-server-info: the [smcrypto](https://github.com/ETF2L/sm-crypto) extension, for
   the SHA-256 of every plugin's and extension's file.
 
-To build: tf2-demo-add-data's `demo-add-data.inc` and `demo-add-stocks.inc`, from its release. For
-etf2l-demo-additions-server-info also `smcrypto.inc` from smcrypto's release, and
-`etf2l.inc` from this repository's `etf2l/scripting/include/`.
+To build: tf2-demo-add-data's `demo-add-data.inc` and `demo-add-stocks.inc`, from its release, this
+project's `scripting/include/` with each plugin's module, and the stocks of this repository's
+`common/scripting/include/`. For etf2l-demo-additions-server-info also `smcrypto.inc` from
+smcrypto's release, and `etf2l.inc` from this repository's `etf2l/scripting/include/`.
 
 ## Installation
 
