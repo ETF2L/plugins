@@ -56,14 +56,18 @@ request fails as if the network were down.
 1. Install the SteamWorks and SMJansson extensions.
 2. Copy `addons/sourcemod/plugins/etf2l-api.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
-3. Restart the server, or change the map.
+3. Copy `translations/etf2l-common.phrases.txt`, shared with the other ETF2L plugins, to
+   `addons/sourcemod/translations/`, for the message of the cvar lock.
+4. Restart the server, or change the map.
 
 On its first start the plugin writes `cfg/sourcemod/etf2l-api.cfg` with its cvars. It creates the
 directory `addons/sourcemod/data/etf2l-api/` with two subdirectories: `cache/` for the stored
 answers and `tmp/` for answers on their way from Steam's HTTP client to the plugin, which is
 emptied at every plugin start.
 
-The plugin has no commands, no menus, no translations and no admin overrides.
+The plugin has no commands, no menus and no admin overrides. Its only phrase is the cvar lock's
+message on the server console, from `translations/etf2l-common.phrases.txt`, shared with the other
+ETF2L plugins.
 
 ## Features
 

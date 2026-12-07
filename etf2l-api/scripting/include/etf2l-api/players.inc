@@ -59,17 +59,23 @@ static IntMap s_Batches;
 static StringMap s_OpenBatches;
 static int s_LastNumber;
 
-stock void Players_Init() {
+/**
+ * Creates the maps of the groups and batches of player requests.
+ */
+void Players_Init() {
 	s_Groups = new IntMap();
 	s_Batches = new IntMap();
 	s_OpenBatches = new StringMap();
 }
 
-stock void Players_CreateNatives() {
-	CreateNative("ETF2L_RequestPlayers", Players_Native_Request);
+/**
+ * Creates the native ETF2L_RequestPlayers.
+ */
+void Players_CreateNatives() {
+	CreateNative("ETF2L_RequestPlayers", Native_Request);
 }
 
-static any Players_Native_Request(Handle plugin, int numParams) {
+static any Native_Request(Handle plugin, int numParams) {
 	ArrayList given = GetNativeCell(1);
 	if (given == null) {
 		return ThrowNativeError(SP_ERROR_PARAM, "The list of SteamID64s is null");
@@ -105,7 +111,7 @@ static any Players_Native_Request(Handle plugin, int numParams) {
 	group.players = new JsonArray();
 	int number = ++s_LastNumber;
 	s_Groups.SetArray(number, group, sizeof(group));
-	RequestFrame(Players_Frame_BeginGroup, number);
+	RequestFrame(Frame_BeginGroup, number);
 	return 0;
 }
 
@@ -113,7 +119,7 @@ static any Players_Native_Request(Handle plugin, int numParams) {
 // enough are taken from disk, the others go to the API in batches, sorted,
 // so that groups asking for the same players make the same batches. The
 // batches take the group's place in the order of requests.
-static void Players_Frame_BeginGroup(int number) {
+static void Frame_BeginGroup(int number) {
 	Group group;
 	s_Groups.GetArray(number, group, sizeof(group));
 
@@ -122,7 +128,7 @@ static void Players_Frame_BeginGroup(int number) {
 		char steamId64[ETF2L_STEAMID_LENGTH];
 		group.steamIds64.GetString(i, steamId64, sizeof(steamId64));
 		char key[API_KEY_LENGTH];
-		Players_Key(steamId64, key, sizeof(key));
+		Key(steamId64, key, sizeof(key));
 		JsonObject stored;
 		switch (Answers_FindYoung(ETF2LEndpoint_Player, key, group.maxAge, stored)) {
 			case Stored_Answer: {
@@ -145,22 +151,22 @@ static void Players_Frame_BeginGroup(int number) {
 			askedIds.GetString(i, steamId64, sizeof(steamId64));
 			batchIds.PushString(steamId64);
 		}
-		Players_JoinBatch(number, group.order, batchIds);
+		JoinBatch(number, group.order, batchIds);
 		group.openBatches++;
 	}
 	delete askedIds;
 
 	s_Groups.SetArray(number, group, sizeof(group));
 	if (group.openBatches == 0) {
-		Players_DeliverGroup(number);
+		DeliverGroup(number);
 	}
 }
 
 // Adds the group to the POST /players for these SteamID64s, which takes
 // them over, starting it when none for them is on its way.
-static void Players_JoinBatch(int groupNumber, int order, ArrayList steamIds64) {
+static void JoinBatch(int groupNumber, int order, ArrayList steamIds64) {
 	Batch batch;
-	Players_BatchKey(steamIds64, batch.key, sizeof(batch.key));
+	BatchKey(steamIds64, batch.key, sizeof(batch.key));
 	int number;
 	if (s_OpenBatches.GetValue(batch.key, number)) {
 		s_Batches.GetArray(number, batch, sizeof(batch));
@@ -174,11 +180,11 @@ static void Players_JoinBatch(int groupNumber, int order, ArrayList steamIds64) 
 	number = ++s_LastNumber;
 	s_Batches.SetArray(number, batch, sizeof(batch));
 	s_OpenBatches.SetValue(batch.key, number);
-	Http_Post(ENDPOINTS_PLAYERS_PATH, Players_NewBatchBody(steamIds64), order, Players_OnBatchAnswered, number);
+	Http_Post(ENDPOINTS_PLAYERS_PATH, NewBatchBody(steamIds64), order, OnBatchAnswered, number);
 }
 
 // The key of a batch: its SteamID64s, which are sorted, joined by commas.
-static void Players_BatchKey(ArrayList steamIds64, char[] key, int maxlength) {
+static void BatchKey(ArrayList steamIds64, char[] key, int maxlength) {
 	strcopy(key, maxlength, ENDPOINTS_PLAYERS_PATH ... ":");
 	for (int i = 0; i < steamIds64.Length; i++) {
 		char steamId64[ETF2L_STEAMID_LENGTH];
@@ -187,11 +193,11 @@ static void Players_BatchKey(ArrayList steamIds64, char[] key, int maxlength) {
 	}
 }
 
-static void Players_Key(const char[] steamId64, char[] key, int maxlength) {
+static void Key(const char[] steamId64, char[] key, int maxlength) {
 	Endpoints_FormatKey(ETF2LEndpoint_Player, steamId64, "", key, maxlength);
 }
 
-static void Players_OnBatchAnswered(ETF2LStatus status, JsonObject answer, int number) {
+static void OnBatchAnswered(ETF2LStatus status, JsonObject answer, int number) {
 	Batch batch;
 	s_Batches.GetArray(number, batch, sizeof(batch));
 	s_Batches.Remove(number);
@@ -204,11 +210,11 @@ static void Players_OnBatchAnswered(ETF2LStatus status, JsonObject answer, int n
 	}
 	JsonArray players = null;
 	if (found != null) {
-		players = Players_TakeBatchPlayers(batch.steamIds64, found);
+		players = TakeBatchPlayers(batch.steamIds64, found);
 		delete found;
 	}
 	for (int i = 0; i < batch.groups.Length; i++) {
-		Players_EndBatchOfGroup(batch.groups.Get(i), players, batch.steamIds64);
+		EndBatchOfGroup(batch.groups.Get(i), players, batch.steamIds64);
 	}
 	delete players;
 	delete batch.groups;
@@ -218,24 +224,24 @@ static void Players_OnBatchAnswered(ETF2LStatus status, JsonObject answer, int n
 // Gives a group the players of one of its batches: what the batch found,
 // shared with the other groups of the batch, or what is stored of them
 // when the batch failed (players is null).
-static void Players_EndBatchOfGroup(int groupNumber, JsonArray players, ArrayList steamIds64) {
+static void EndBatchOfGroup(int groupNumber, JsonArray players, ArrayList steamIds64) {
 	Group group;
 	s_Groups.GetArray(groupNumber, group, sizeof(group));
 	if (players == null) {
 		group.hasFailed = true;
-		Players_AddStalePlayers(group.players, steamIds64);
+		AddStalePlayers(group.players, steamIds64);
 	} else {
-		Players_AddAll(group.players, players);
+		AddAll(group.players, players);
 	}
 
 	group.openBatches--;
 	s_Groups.SetArray(groupNumber, group, sizeof(group));
 	if (group.openBatches == 0) {
-		Players_DeliverGroup(groupNumber);
+		DeliverGroup(groupNumber);
 	}
 }
 
-static void Players_AddAll(JsonArray players, JsonArray from) {
+static void AddAll(JsonArray players, JsonArray from) {
 	for (int i = 0; i < from.Length; i++) {
 		JsonObject player = from.GetObject(i);
 		players.Push(player);
@@ -246,7 +252,7 @@ static void Players_AddAll(JsonArray players, JsonArray from) {
 // Stores every player a batch found as the answer of its own request and
 // the asked players it did not find as not found; the players found,
 // normalized.
-static JsonArray Players_TakeBatchPlayers(ArrayList askedSteamIds64, JsonArray found) {
+static JsonArray TakeBatchPlayers(ArrayList askedSteamIds64, JsonArray found) {
 	JsonArray players = new JsonArray();
 	ArrayList missing = askedSteamIds64.Clone();
 	for (int i = 0; i < found.Length; i++) {
@@ -255,23 +261,23 @@ static JsonArray Players_TakeBatchPlayers(ArrayList askedSteamIds64, JsonArray f
 			continue;
 		}
 		char steamId64[ETF2L_STEAMID_LENGTH];
-		int asked = Players_ReadSteamId64(player, steamId64, sizeof(steamId64)) ? missing.FindString(steamId64) : -1;
+		int asked = ReadSteamId64(player, steamId64, sizeof(steamId64)) ? missing.FindString(steamId64) : -1;
 		if (asked != -1) {
 			missing.Erase(asked);
-			Players_TakeFoundPlayer(players, steamId64, player);
+			TakeFoundPlayer(players, steamId64, player);
 		}
 		delete player;
 	}
-	Players_StoreUnregistered(missing);
+	StoreUnregistered(missing);
 	delete missing;
 	return players;
 }
 
 // Stores a player a batch found as the answer of GET /player for it and
 // adds it, normalized, to the players.
-static void Players_TakeFoundPlayer(JsonArray players, const char[] steamId64, JsonObject player) {
+static void TakeFoundPlayer(JsonArray players, const char[] steamId64, JsonObject player) {
 	char key[API_KEY_LENGTH];
-	Players_Key(steamId64, key, sizeof(key));
+	Key(steamId64, key, sizeof(key));
 	JsonObject normalized = Answers_StorePayload(ETF2LEndpoint_Player, key, player);
 	if (normalized == null) {
 		return;
@@ -280,7 +286,7 @@ static void Players_TakeFoundPlayer(JsonArray players, const char[] steamId64, J
 	delete normalized;
 }
 
-static bool Players_ReadSteamId64(JsonObject player, char[] steamId64, int maxlength) {
+static bool ReadSteamId64(JsonObject player, char[] steamId64, int maxlength) {
 	JsonObject steam = player.GetObject("steam");
 	if (steam == null) {
 		return false;
@@ -290,23 +296,23 @@ static bool Players_ReadSteamId64(JsonObject player, char[] steamId64, int maxle
 	return hasId;
 }
 
-static void Players_StoreUnregistered(ArrayList steamIds64) {
+static void StoreUnregistered(ArrayList steamIds64) {
 	for (int i = 0; i < steamIds64.Length; i++) {
 		char steamId64[ETF2L_STEAMID_LENGTH];
 		steamIds64.GetString(i, steamId64, sizeof(steamId64));
 		char key[API_KEY_LENGTH];
-		Players_Key(steamId64, key, sizeof(key));
+		Key(steamId64, key, sizeof(key));
 		Answers_StoreNotFound(key);
 	}
 }
 
 // What is stored of the players of a failed batch, however old.
-static void Players_AddStalePlayers(JsonArray players, ArrayList steamIds64) {
+static void AddStalePlayers(JsonArray players, ArrayList steamIds64) {
 	for (int i = 0; i < steamIds64.Length; i++) {
 		char steamId64[ETF2L_STEAMID_LENGTH];
 		steamIds64.GetString(i, steamId64, sizeof(steamId64));
 		char key[API_KEY_LENGTH];
-		Players_Key(steamId64, key, sizeof(key));
+		Key(steamId64, key, sizeof(key));
 		JsonObject stored;
 		if (Answers_FindAny(ETF2LEndpoint_Player, key, stored) == Stored_Answer) {
 			players.Push(stored);
@@ -316,7 +322,7 @@ static void Players_AddStalePlayers(JsonArray players, ArrayList steamIds64) {
 }
 
 // Ends a group: its callback runs with the players as a list.
-static void Players_DeliverGroup(int number) {
+static void DeliverGroup(int number) {
 	Group group;
 	s_Groups.GetArray(number, group, sizeof(group));
 	s_Groups.Remove(number);
@@ -332,7 +338,7 @@ static void Players_DeliverGroup(int number) {
 
 // The body of a batch's POST /players: its players' SteamID64s. The caller
 // deletes it.
-static JsonObject Players_NewBatchBody(ArrayList steamIds64) {
+static JsonObject NewBatchBody(ArrayList steamIds64) {
 	char joined[PLAYERS_BATCH_SIZE * ETF2L_STEAMID_LENGTH];
 	for (int i = 0; i < steamIds64.Length; i++) {
 		char steamId64[ETF2L_STEAMID_LENGTH];

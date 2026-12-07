@@ -28,29 +28,39 @@
 // that created it.
 static IntMap s_Owners;
 
-stock void Query_Init() {
+/**
+ * Creates the map of the queries' owners.
+ */
+void Query_Init() {
 	s_Owners = new IntMap();
 }
 
-stock void Query_CreateNatives() {
-	CreateNative("ETF2LQuery.ETF2LQuery", Query_Native_Create);
-	CreateNative("ETF2LQuery.SetString", Query_Native_SetString);
-	CreateNative("ETF2LQuery.SetInt", Query_Native_SetInt);
-	CreateNative("ETF2LQuery.AddString", Query_Native_AddString);
-	CreateNative("ETF2LQuery.AddInt", Query_Native_AddInt);
+/**
+ * Creates the natives of ETF2LQuery.
+ */
+void Query_CreateNatives() {
+	CreateNative("ETF2LQuery.ETF2LQuery", Native_Create);
+	CreateNative("ETF2LQuery.SetString", Native_SetString);
+	CreateNative("ETF2LQuery.SetInt", Native_SetInt);
+	CreateNative("ETF2LQuery.AddString", Native_AddString);
+	CreateNative("ETF2LQuery.AddInt", Native_AddInt);
 }
 
-// Whether the cell is null or a query that can still be used. Check before
-// Query_Consume, which trusts it.
-stock bool Query_IsUsable(any query) {
+/**
+ * Whether the cell is null or a query that can still be used. Check before
+ * Query_Consume, which trusts it.
+ */
+bool Query_IsUsable(any query) {
 	if (query == 0) {
 		return true;
 	}
 	return s_Owners.ContainsKey(query);
 }
 
-// Deletes the queries the plugin created and never gave to a request.
-stock void Query_DeleteOwnedBy(Handle plugin) {
+/**
+ * Deletes the queries the plugin created and never gave to a request.
+ */
+void Query_DeleteOwnedBy(Handle plugin) {
 	ArrayList queries = s_Owners.Keys();
 	for (int i = 0; i < queries.Length; i++) {
 		ArrayList params = queries.Get(i);
@@ -65,10 +75,12 @@ stock void Query_DeleteOwnedBy(Handle plugin) {
 	delete queries;
 }
 
-// Writes the query string ("limit=3&page=2", empty for null or no
-// parameters) and deletes the query. False when the string does not fit;
-// the query is deleted all the same.
-stock bool Query_Consume(any query, char[] output, int maxlength) {
+/**
+ * Writes the query string ("limit=3&page=2", empty for null or no
+ * parameters) and deletes the query. False when the string does not fit;
+ * the query is deleted all the same.
+ */
+bool Query_Consume(any query, char[] output, int maxlength) {
 	output[0] = '\0';
 	if (query == 0) {
 		return true;
@@ -91,37 +103,37 @@ stock bool Query_Consume(any query, char[] output, int maxlength) {
 	return fits;
 }
 
-static any Query_Native_Create(Handle plugin, int numParams) {
+static any Native_Create(Handle plugin, int numParams) {
 	ArrayList params = new ArrayList(ByteCountToCells(QUERY_PARAM_LENGTH));
 	s_Owners.SetValue(view_as<int>(params), plugin);
 	return params;
 }
 
-static any Query_Native_SetString(Handle plugin, int numParams) {
+static any Native_SetString(Handle plugin, int numParams) {
 	char value[QUERY_VALUE_LENGTH];
-	return Query_ReadValue(value, sizeof(value)) && Query_Put(value, false);
+	return ReadValue(value, sizeof(value)) && Put(value, false);
 }
 
-static any Query_Native_SetInt(Handle plugin, int numParams) {
+static any Native_SetInt(Handle plugin, int numParams) {
 	char value[QUERY_VALUE_LENGTH];
 	IntToString(GetNativeCell(3), value, sizeof(value));
-	return Query_Put(value, false);
+	return Put(value, false);
 }
 
-static any Query_Native_AddString(Handle plugin, int numParams) {
+static any Native_AddString(Handle plugin, int numParams) {
 	char value[QUERY_VALUE_LENGTH];
-	return Query_ReadValue(value, sizeof(value)) && Query_Put(value, true);
+	return ReadValue(value, sizeof(value)) && Put(value, true);
 }
 
-static any Query_Native_AddInt(Handle plugin, int numParams) {
+static any Native_AddInt(Handle plugin, int numParams) {
 	char value[QUERY_VALUE_LENGTH];
 	IntToString(GetNativeCell(3), value, sizeof(value));
-	return Query_Put(value, true);
+	return Put(value, true);
 }
 
 // The value parameter of a native. False after throwing when it is too
 // long.
-static bool Query_ReadValue(char[] value, int maxlength) {
+static bool ReadValue(char[] value, int maxlength) {
 	int length;
 	GetNativeStringLength(3, length);
 	if (length >= maxlength) {
@@ -136,7 +148,7 @@ static bool Query_ReadValue(char[] value, int maxlength) {
 // Puts name=value into the query of the running native: as the only value
 // of the name, or as one more value of the list parameter "name[]". False
 // after throwing for an unusable query or an invalid name.
-static bool Query_Put(const char[] value, bool isListValue) {
+static bool Put(const char[] value, bool isListValue) {
 	any query = GetNativeCell(1);
 	if (query == 0 || !Query_IsUsable(query)) {
 		ThrowNativeError(SP_ERROR_PARAM, "ETF2L query %x is null or was already used by a request", query);
@@ -151,7 +163,7 @@ static bool Query_Put(const char[] value, bool isListValue) {
 		                 sizeof(name) - 1);
 		return false;
 	}
-	if (!Query_IsParamName(name)) {
+	if (!IsParamName(name)) {
 		ThrowNativeError(SP_ERROR_PARAM,
 		                 "\"%s\" is no query parameter name "
 		                 ... "(a lower case letter, then lower case letters, digits and \"_\")",
@@ -168,7 +180,7 @@ static bool Query_Put(const char[] value, bool isListValue) {
 
 	ArrayList params = view_as<ArrayList>(query);
 	if (!isListValue) {
-		Query_RemovePrefixed(params, prefix);
+		RemovePrefixed(params, prefix);
 	}
 	if (params.FindString(param) == -1) {
 		params.PushString(param);
@@ -178,7 +190,7 @@ static bool Query_Put(const char[] value, bool isListValue) {
 
 // A name starts with a lower case letter and goes on with lower case
 // letters, digits and "_", as the API's names do (clan1, clan2).
-static bool Query_IsParamName(const char[] name) {
+static bool IsParamName(const char[] name) {
 	if (name[0] < 'a' || name[0] > 'z') {
 		return false;
 	}
@@ -192,7 +204,7 @@ static bool Query_IsParamName(const char[] name) {
 	return true;
 }
 
-static void Query_RemovePrefixed(ArrayList params, const char[] prefix) {
+static void RemovePrefixed(ArrayList params, const char[] prefix) {
 	int prefixLength = strlen(prefix);
 	for (int i = params.Length - 1; i >= 0; i--) {
 		char param[QUERY_PARAM_LENGTH];

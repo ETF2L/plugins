@@ -77,11 +77,13 @@ static const Endpoint s_Endpoints[ETF2LEndpoint_Count] =
 		{"whitelists", Id_None, "whitelists", Shape_Whitelists}                     // ETF2LEndpoint_Whitelists
 	};
 
-// The key of a request to the endpoint: its path with the id URL-encoded,
-// then "?" and the query string unless that is empty. False when the key
-// does not fit; it is then cut off.
-stock bool Endpoints_FormatKey(ETF2LEndpoint endpoint, const char[] id, const char[] query, char[] key,
-                               int maxlength) {
+/**
+ * The key of a request to the endpoint: its path with the id URL-encoded,
+ * then "?" and the query string unless that is empty. False when the key
+ * does not fit; it is then cut off.
+ */
+bool Endpoints_FormatKey(ETF2LEndpoint endpoint, const char[] id, const char[] query, char[] key,
+                         int maxlength) {
 	char encodedId[ENDPOINTS_ID_LENGTH * 3];
 	bool isIdEncoded = Util_AppendUrlEncoded(encodedId, sizeof(encodedId), id);
 	// One character more than the key holds tells whether it was cut.
@@ -95,28 +97,35 @@ stock bool Endpoints_FormatKey(ETF2LEndpoint endpoint, const char[] id, const ch
 	return isIdEncoded && strlen(formatted) < maxlength;
 }
 
-// The field of the endpoint's answer that holds what was asked for; empty
-// where the answer itself is the page.
-stock void Endpoints_GetPayloadKey(ETF2LEndpoint endpoint, char[] payloadKey, int maxlength) {
+/**
+ * The field of the endpoint's answer that holds what was asked for; empty
+ * where the answer itself is the page.
+ */
+void Endpoints_GetPayloadKey(ETF2LEndpoint endpoint, char[] payloadKey, int maxlength) {
 	strcopy(payloadKey, maxlength, s_Endpoints[endpoint].payloadKey);
 }
 
-stock AnswerShape Endpoints_GetShape(ETF2LEndpoint endpoint) {
+/**
+ * The shape of the endpoint's answers.
+ */
+AnswerShape Endpoints_GetShape(ETF2LEndpoint endpoint) {
 	return s_Endpoints[endpoint].shape;
 }
 
-// Whether the id is one the endpoint takes, empty for one without an id.
-stock bool Endpoints_IsValidId(ETF2LEndpoint endpoint, const char[] id) {
-	return Endpoints_IsValidIdOfKind(s_Endpoints[endpoint].idKind, id);
+/**
+ * Whether the id is one the endpoint takes, empty for one without an id.
+ */
+bool Endpoints_IsValidId(ETF2LEndpoint endpoint, const char[] id) {
+	return IsValidIdOfKind(s_Endpoints[endpoint].idKind, id);
 }
 
-static bool Endpoints_IsValidIdOfKind(IdKind kind, const char[] id) {
+static bool IsValidIdOfKind(IdKind kind, const char[] id) {
 	switch (kind) {
 		case Id_None: {
 			return id[0] == '\0';
 		}
 		case Id_Number: {
-			return Endpoints_IsPositiveNumber(id);
+			return IsPositiveNumber(id);
 		}
 	}
 	if (id[0] == '\0') {
@@ -133,7 +142,7 @@ static bool Endpoints_IsValidIdOfKind(IdKind kind, const char[] id) {
 }
 
 // Only digits, without a sign or white space, and not 0.
-static bool Endpoints_IsPositiveNumber(const char[] id) {
+static bool IsPositiveNumber(const char[] id) {
 	if (id[0] == '\0') {
 		return false;
 	}
@@ -145,7 +154,10 @@ static bool Endpoints_IsPositiveNumber(const char[] id) {
 	return StringToInt(id) > 0;
 }
 
-stock bool Endpoints_IsSteamId64(const char[] steamId64) {
+/**
+ * Whether the text is a SteamID64: API_STEAMID64_DIGITS digits.
+ */
+bool Endpoints_IsSteamId64(const char[] steamId64) {
 	if (strlen(steamId64) != API_STEAMID64_DIGITS) {
 		return false;
 	}

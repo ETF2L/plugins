@@ -23,7 +23,7 @@
 
 #include <etf2l-api>
 #include <etf2l-api/util>
-#include <etf2l-api/lock>
+#include <etf2l-common/cvarlock>
 #include <etf2l-api/objects>
 #include <etf2l-api/query>
 #include <etf2l-api/cache>
@@ -72,8 +72,10 @@ public void OnPluginStart() {
 	                               ... "0 keeps everything",
 	                               _, true, 0.0, true, float(CACHE_MAX_DAYS));
 	AutoExecConfig(true, "etf2l-api");
+	// The cvar lock's message on the server console.
+	LoadTranslations("etf2l-common.phrases");
 
-	Lock_Guard(url);
+	CvarLock_Guard(url);
 	Objects_Init();
 	Query_Init();
 	Cache_Init();
@@ -91,7 +93,7 @@ public void OnNotifyPluginUnloaded(Handle plugin) {
 // leave the lock as it is. Once per map the stored answers nobody asked for
 // in a long time go.
 public void OnConfigsExecuted() {
-	Lock_Engage();
+	CvarLock_Engage();
 	int days = g_CvarCacheDays.IntValue;
 	if (days > 0) {
 		Cache_Prune(days);

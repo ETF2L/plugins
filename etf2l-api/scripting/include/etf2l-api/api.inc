@@ -65,20 +65,27 @@ static ConVar s_CvarMaxAge;
 static StringMap s_Requests;
 static int s_LastOrder;
 
-stock void Api_Init(ConVar url, ConVar timeout, ConVar maxAge) {
+/**
+ * Sets up the requests with the cvars of the URL, the timeout and the
+ * default age of stored answers.
+ */
+void Api_Init(ConVar url, ConVar timeout, ConVar maxAge) {
 	Http_Init(url, timeout);
 	s_CvarMaxAge = maxAge;
 	s_Requests = new StringMap();
 }
 
-stock void Api_CreateNatives() {
-	CreateNative("ETF2L_Request", Api_Native_Request);
-	CreateNative("ETF2L_GetApiStatus", Api_Native_GetApiStatus);
+/**
+ * Creates the natives ETF2L_Request and ETF2L_GetApiStatus.
+ */
+void Api_CreateNatives() {
+	CreateNative("ETF2L_Request", Native_Request);
+	CreateNative("ETF2L_GetApiStatus", Native_GetApiStatus);
 }
 
 // ----------------------------------------------------------------- natives
 
-static any Api_Native_Request(Handle plugin, int numParams) {
+static any Native_Request(Handle plugin, int numParams) {
 	// The query is used up whatever else is wrong with the call.
 	any query = GetNativeCell(3);
 	if (!Query_IsUsable(query)) {
@@ -115,11 +122,11 @@ static any Api_Native_Request(Handle plugin, int numParams) {
 	Waiter waiter;
 	waiter.callback = Api_NewCallback(plugin, callback);
 	waiter.data = GetNativeCell(5);
-	Api_Join(key, endpoint, maxAge, waiter);
+	Join(key, endpoint, maxAge, waiter);
 	return 0;
 }
 
-static any Api_Native_GetApiStatus(Handle plugin, int numParams) {
+static any Native_GetApiStatus(Handle plugin, int numParams) {
 	int size = GetNativeCell(2);
 	if (size < 1) {
 		return ThrowNativeError(SP_ERROR_PARAM, "Invalid size %d of an ETF2LApiStatus", size);
@@ -131,9 +138,11 @@ static any Api_Native_GetApiStatus(Handle plugin, int numParams) {
 	return 0;
 }
 
-// The maxAge parameter of a native with the default resolved. False after
-// throwing for an invalid one.
-stock bool Api_ReadMaxAge(int param, int &maxAge) {
+/**
+ * The maxAge parameter of a native with the default resolved. False after
+ * throwing for an invalid one.
+ */
+bool Api_ReadMaxAge(int param, int &maxAge) {
 	maxAge = GetNativeCell(param);
 	if (maxAge < ETF2L_MAXAGE_DEFAULT) {
 		ThrowNativeError(SP_ERROR_PARAM, "Invalid maxAge %d", maxAge);
@@ -145,15 +154,19 @@ stock bool Api_ReadMaxAge(int param, int &maxAge) {
 	return true;
 }
 
-// A forward for one callback of a request: status, object, data.
-stock PrivateForward Api_NewCallback(Handle plugin, Function callback) {
+/**
+ * A forward for one callback of a request: status, object, data.
+ */
+PrivateForward Api_NewCallback(Handle plugin, Function callback) {
 	PrivateForward forwarded = new PrivateForward(ET_Ignore, Param_Cell, Param_Cell, Param_Cell);
 	forwarded.AddFunction(plugin, callback);
 	return forwarded;
 }
 
-// The place of a new request among the requests sent to the API.
-stock int Api_NextOrder() {
+/**
+ * The place of a new request among the requests sent to the API.
+ */
+int Api_NextOrder() {
 	return ++s_LastOrder;
 }
 
@@ -161,7 +174,7 @@ stock int Api_NextOrder() {
 
 // Adds the waiter to the request with this key, starting it when it is not
 // on its way.
-static void Api_Join(const char[] key, ETF2LEndpoint endpoint, int maxAge, Waiter waiter) {
+static void Join(const char[] key, ETF2LEndpoint endpoint, int maxAge, Waiter waiter) {
 	Request request;
 	if (s_Requests.GetArray(key, request, sizeof(request))) {
 		// The shared request must be fresh enough for every waiter.
@@ -178,17 +191,17 @@ static void Api_Join(const char[] key, ETF2LEndpoint endpoint, int maxAge, Waite
 	request.waiters = new ArrayList(sizeof(Waiter));
 	request.waiters.PushArray(waiter);
 	s_Requests.SetArray(key, request, sizeof(request));
-	RequestFrame(Api_Frame_BeginRequest, Api_NewKeyPack(key));
+	RequestFrame(Frame_BeginRequest, NewKeyPack(key));
 }
 
 // The key of a request through a frame or an answer of http.inc.
-static DataPack Api_NewKeyPack(const char[] key) {
+static DataPack NewKeyPack(const char[] key) {
 	DataPack pack = new DataPack();
 	pack.WriteString(key);
 	return pack;
 }
 
-static void Api_TakeKeyPack(DataPack pack, char[] key, int maxlength) {
+static void TakeKeyPack(DataPack pack, char[] key, int maxlength) {
 	pack.Reset();
 	pack.ReadString(key, maxlength);
 	delete pack;
@@ -196,71 +209,71 @@ static void Api_TakeKeyPack(DataPack pack, char[] key, int maxlength) {
 
 // The frame after a request was made: it is answered from disk or goes to
 // the API.
-static void Api_Frame_BeginRequest(DataPack pack) {
+static void Frame_BeginRequest(DataPack pack) {
 	char key[API_KEY_LENGTH];
-	Api_TakeKeyPack(pack, key, sizeof(key));
+	TakeKeyPack(pack, key, sizeof(key));
 	Request request;
 	s_Requests.GetArray(key, request, sizeof(request));
 	JsonObject stored;
 	switch (Answers_FindYoung(request.endpoint, key, request.maxAge, stored)) {
 		case Stored_Answer: {
-			Api_Deliver(key, ETF2LStatus_OK, stored);
+			Deliver(key, ETF2LStatus_OK, stored);
 			return;
 		}
 		case Stored_NotFound: {
-			Api_Deliver(key, ETF2LStatus_NotFound, null);
+			Deliver(key, ETF2LStatus_NotFound, null);
 			return;
 		}
 	}
-	Http_Get(key, request.order, Api_OnRequestAnswered, Api_NewKeyPack(key));
+	Http_Get(key, request.order, OnRequestAnswered, NewKeyPack(key));
 }
 
-static void Api_OnRequestAnswered(ETF2LStatus status, JsonObject answer, DataPack pack) {
+static void OnRequestAnswered(ETF2LStatus status, JsonObject answer, DataPack pack) {
 	char key[API_KEY_LENGTH];
-	Api_TakeKeyPack(pack, key, sizeof(key));
+	TakeKeyPack(pack, key, sizeof(key));
 	switch (status) {
 		case ETF2LStatus_OK: {
-			Api_TakeAnswer(key, answer);
+			TakeAnswer(key, answer);
 		}
 		case ETF2LStatus_NotFound: {
 			Answers_StoreNotFound(key);
-			Api_Deliver(key, ETF2LStatus_NotFound, null);
+			Deliver(key, ETF2LStatus_NotFound, null);
 		}
 		default: {
-			Api_AnswerFromStoredOr(key, status);
+			AnswerFromStoredOr(key, status);
 		}
 	}
 }
 
 // A 200 is stored and handed out when it is what the API sends; else the
 // request failed, and what is stored stays.
-static void Api_TakeAnswer(const char[] key, JsonObject answer) {
+static void TakeAnswer(const char[] key, JsonObject answer) {
 	Request request;
 	s_Requests.GetArray(key, request, sizeof(request));
 	JsonObject normalized = Answers_Store(request.endpoint, key, answer);
 	if (normalized == null) {
-		Api_AnswerFromStoredOr(key, ETF2LStatus_Failed);
+		AnswerFromStoredOr(key, ETF2LStatus_Failed);
 		return;
 	}
-	Api_Deliver(key, ETF2LStatus_OK, normalized);
+	Deliver(key, ETF2LStatus_OK, normalized);
 }
 
 // Ends a request whose answer was not usable: with the stored answer
 // however old as ETF2LStatus_Stale, a stored 404 as ETF2LStatus_NotFound,
 // or with the status when nothing is stored.
-static void Api_AnswerFromStoredOr(const char[] key, ETF2LStatus status) {
+static void AnswerFromStoredOr(const char[] key, ETF2LStatus status) {
 	Request request;
 	s_Requests.GetArray(key, request, sizeof(request));
 	JsonObject stored;
 	switch (Answers_FindAny(request.endpoint, key, stored)) {
 		case Stored_Answer: {
-			Api_Deliver(key, ETF2LStatus_Stale, stored);
+			Deliver(key, ETF2LStatus_Stale, stored);
 		}
 		case Stored_NotFound: {
-			Api_Deliver(key, ETF2LStatus_NotFound, null);
+			Deliver(key, ETF2LStatus_NotFound, null);
 		}
 		default: {
-			Api_Deliver(key, status, null);
+			Deliver(key, status, null);
 		}
 	}
 }
@@ -268,7 +281,7 @@ static void Api_AnswerFromStoredOr(const char[] key, ETF2LStatus status) {
 // Ends the request with this key: every waiter's callback runs with the
 // status and the normalized answer, which is deleted afterwards; null for
 // a status without one.
-static void Api_Deliver(const char[] key, ETF2LStatus status, JsonObject normalized) {
+static void Deliver(const char[] key, ETF2LStatus status, JsonObject normalized) {
 	Request request;
 	s_Requests.GetArray(key, request, sizeof(request));
 	// A callback may ask for the same key again, which is then a new request.
@@ -285,8 +298,10 @@ static void Api_Deliver(const char[] key, ETF2LStatus status, JsonObject normali
 	delete request.waiters;
 }
 
-// Runs a callback in a scope of its own and deletes its forward.
-stock void Api_Call(PrivateForward callback, any data, ETF2LStatus status, ETF2LObject answer) {
+/**
+ * Runs a callback in a scope of its own and deletes its forward.
+ */
+void Api_Call(PrivateForward callback, any data, ETF2LStatus status, ETF2LObject answer) {
 	int scope = Objects_BeginScope();
 	Call_StartForward(callback);
 	Call_PushCell(status);

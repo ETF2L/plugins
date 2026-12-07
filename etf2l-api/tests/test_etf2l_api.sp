@@ -290,7 +290,7 @@ void OnPlayerListStatus(ETF2LStatus status, ETF2LPlayerList players, any data) {
 	for (int i = 0; i < players.Length; i++) {
 		char name[ETF2L_NAME_LENGTH];
 		players.Get(i).GetName(name, sizeof(name));
-		Format(TEXT, "%s %s", g_Text, name);
+		FormatEx(TEXT, "%s %s", g_Text, name);
 	}
 }
 

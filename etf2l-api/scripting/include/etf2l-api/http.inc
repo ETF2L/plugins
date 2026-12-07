@@ -107,17 +107,23 @@ static bool s_IsFailing;
 static char s_TransferDirectory[PLATFORM_MAX_PATH];
 static int s_LastTransfer;
 
-stock void Http_Init(ConVar url, ConVar timeout) {
+/**
+ * Sets up the queue of requests with the cvars of the URL and the timeout,
+ * and empties the transfer directory.
+ */
+void Http_Init(ConVar url, ConVar timeout) {
 	s_CvarUrl = url;
 	s_CvarTimeout = timeout;
 	s_Tickets = new IntMap();
 	s_Queue = new ArrayList(Queued_Size);
-	Http_PrepareTransferDirectory();
+	PrepareTransferDirectory();
 }
 
-// The queue, the rate limit and whether the API fails, for
-// ETF2L_GetApiStatus; storedAnswers is the cache's.
-stock void Http_FillStatus(ETF2LApiStatus status) {
+/**
+ * The queue, the rate limit and whether the API fails, for
+ * ETF2L_GetApiStatus; storedAnswers is the cache's.
+ */
+void Http_FillStatus(ETF2LApiStatus status) {
 	status.queued = s_Queue.Length;
 	status.inFlight = s_InFlight;
 	status.rateLimitLeft = s_ReportedRemaining;
@@ -126,20 +132,24 @@ stock void Http_FillStatus(ETF2LApiStatus status) {
 	status.isFailing = s_IsFailing;
 }
 
-// Sends a GET of the path after every request with a lower order. The
-// callback gets the context with the answer.
-stock void Http_Get(const char[] path, int order, HttpAnswerCallback onAnswer, any context) {
-	Http_Enqueue(path, null, order, onAnswer, context);
+/**
+ * Sends a GET of the path after every request with a lower order. The
+ * callback gets the context with the answer.
+ */
+void Http_Get(const char[] path, int order, HttpAnswerCallback onAnswer, any context) {
+	Enqueue(path, null, order, onAnswer, context);
 }
 
-// Sends a POST of the path with the body, which it takes over, after every
-// request with a lower order. The callback gets the context with the
-// answer.
-stock void Http_Post(const char[] path, JsonObject body, int order, HttpAnswerCallback onAnswer, any context) {
-	Http_Enqueue(path, body, order, onAnswer, context);
+/**
+ * Sends a POST of the path with the body, which it takes over, after every
+ * request with a lower order. The callback gets the context with the
+ * answer.
+ */
+void Http_Post(const char[] path, JsonObject body, int order, HttpAnswerCallback onAnswer, any context) {
+	Enqueue(path, body, order, onAnswer, context);
 }
 
-static void Http_Enqueue(const char[] path, JsonObject body, int order, Function onAnswer, any context) {
+static void Enqueue(const char[] path, JsonObject body, int order, Function onAnswer, any context) {
 	Ticket ticket;
 	ticket.order = order;
 	strcopy(ticket.path, sizeof(ticket.path), path);
@@ -148,13 +158,13 @@ static void Http_Enqueue(const char[] path, JsonObject body, int order, Function
 	ticket.context = context;
 	int number = ++s_LastTicket;
 	s_Tickets.SetArray(number, ticket, sizeof(ticket));
-	Http_InsertInOrder(number, order);
-	Http_SendQueued();
+	InsertInOrder(number, order);
+	SendQueued();
 }
 
 // Creates the directory of the transfer files and deletes what earlier runs
 // left in it.
-static void Http_PrepareTransferDirectory() {
+static void PrepareTransferDirectory() {
 	if (!Util_PrepareDataDirectory(HTTP_TRANSFER_SUBDIRECTORY, s_TransferDirectory, sizeof(s_TransferDirectory))) {
 		char directory[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(s_TransferDirectory, directory, sizeof(directory));
@@ -183,7 +193,7 @@ static void Http_PrepareTransferDirectory() {
 // Puts the ticket into the queue after every ticket with a lower or the
 // same order, so that a refused request goes back to where it was, before
 // the ones made later.
-static void Http_InsertInOrder(int number, int order) {
+static void InsertInOrder(int number, int order) {
 	int index = s_Queue.Length;
 	while (index > 0 && s_Queue.Get(index - 1, Queued_Order) > order) {
 		index--;
@@ -197,8 +207,8 @@ static void Http_InsertInOrder(int number, int order) {
 	s_Queue.Set(index, number, Queued_Ticket);
 }
 
-static void Http_SendQueued() {
-	while (!s_IsBlocked && s_Queue.Length > 0 && s_InFlight < Http_Capacity()) {
+static void SendQueued() {
+	while (!s_IsBlocked && s_Queue.Length > 0 && s_InFlight < Capacity()) {
 		int number = s_Queue.Get(0, Queued_Ticket);
 		s_Queue.Erase(0);
 		Http_Send(number);
@@ -208,7 +218,7 @@ static void Http_SendQueued() {
 // How many requests may be on their way at once: HTTP_MAX_IN_FLIGHT, fewer
 // when the API's rate limit has fewer left, and one when it has none, whose
 // answer tells when the limit resets.
-static int Http_Capacity() {
+static int Capacity() {
 	if (s_Remaining >= HTTP_MAX_IN_FLIGHT) {
 		return HTTP_MAX_IN_FLIGHT;
 	}
@@ -219,21 +229,21 @@ static void Http_Send(int number) {
 	Ticket ticket;
 	s_Tickets.GetArray(number, ticket, sizeof(ticket));
 	char url[HTTP_PATH_LENGTH + 256];
-	Http_GetBaseUrl(url, sizeof(url));
+	GetBaseUrl(url, sizeof(url));
 	Format(url, sizeof(url), "%s/%s", url, ticket.path);
 	bool isPost = ticket.body != null;
 	char body[HTTP_BODY_LENGTH];
 	if (isPost && !ticket.body.ToString(body, sizeof(body))) {
 		ETF2L_LogError("The body of the request %s does not fit into %d bytes", ticket.path, sizeof(body));
-		RequestFrame(Http_Frame_Fail, number);
+		RequestFrame(Frame_Fail, number);
 		return;
 	}
 
 	SteamWorksHTTPRequest request = new SteamWorksHTTPRequest(isPost ? k_EHTTPMethodPOST : k_EHTTPMethodGET, url);
 	if (request == null) {
-		Http_NoteFailure("The request %s to the ETF2L API could not be created (is the server connected to Steam?)",
-		                 ticket.path);
-		RequestFrame(Http_Frame_Fail, number);
+		NoteFailure("The request %s to the ETF2L API could not be created (is the server connected to Steam?)",
+		            ticket.path);
+		RequestFrame(Frame_Fail, number);
 		return;
 	}
 
@@ -244,18 +254,18 @@ static void Http_Send(int number) {
 		request.SetRawPostBody("application/json", body, strlen(body));
 	}
 	request.SetContextValue(number);
-	request.SetCallbacks(Http_OnTransferDone);
+	request.SetCallbacks(OnTransferDone);
 	if (!request.Send()) {
 		delete request;
-		Http_NoteFailure("The request %s to the ETF2L API could not be sent", ticket.path);
-		RequestFrame(Http_Frame_Fail, number);
+		NoteFailure("The request %s to the ETF2L API could not be sent", ticket.path);
+		RequestFrame(Frame_Fail, number);
 		return;
 	}
 	s_InFlight++;
 }
 
 // The base URL requests go to, without a trailing slash.
-static void Http_GetBaseUrl(char[] url, int maxlength) {
+static void GetBaseUrl(char[] url, int maxlength) {
 	s_CvarUrl.GetString(url, maxlength);
 	int length = strlen(url);
 	if (length > 0 && url[length - 1] == '/') {
@@ -265,12 +275,12 @@ static void Http_GetBaseUrl(char[] url, int maxlength) {
 
 // A request that could not be sent fails on a later frame, as callers of
 // Http_Get and Http_Post expect no answer while they run.
-static void Http_Frame_Fail(int number) {
-	Http_Finish(number, ETF2LStatus_Failed, null);
+static void Frame_Fail(int number) {
+	Finish(number, ETF2LStatus_Failed, null);
 }
 
-static void Http_OnTransferDone(Handle requestHandle, bool isFailure, bool isAnswered, EHTTPStatusCode status,
-                                int number) {
+static void OnTransferDone(Handle requestHandle, bool isFailure, bool isAnswered, EHTTPStatusCode status,
+                           int number) {
 	SteamWorksHTTPRequest request = view_as<SteamWorksHTTPRequest>(requestHandle);
 	Ticket ticket;
 	s_Tickets.GetArray(number, ticket, sizeof(ticket));
@@ -279,28 +289,28 @@ static void Http_OnTransferDone(Handle requestHandle, bool isFailure, bool isAns
 	s_InFlight--;
 	bool hasAnswer = !isFailure && isAnswered;
 	if (hasAnswer) {
-		Http_NoteRemaining(request);
+		NoteRemaining(request);
 	}
 	bool isRateLimited = hasAnswer && status == view_as<EHTTPStatusCode>(HttpStatus_TooManyRequests);
 	if (isRateLimited) {
-		Http_Block(Http_ReadRateLimitWait(request));
+		Block(ReadRateLimitWait(request));
 	}
 	if (isRateLimited && ticket.attempts < HTTP_MAX_ATTEMPTS) {
 		delete request;
-		Http_InsertInOrder(number, ticket.order);
+		InsertInOrder(number, ticket.order);
 		return;
 	}
 
 	JsonObject answer;
-	ETF2LStatus result = Http_Classify(request, hasAnswer, status, ticket.path, answer);
+	ETF2LStatus result = Classify(request, hasAnswer, status, ticket.path, answer);
 	delete request;
-	Http_Finish(number, result, answer);
-	Http_SendQueued();
+	Finish(number, result, answer);
+	SendQueued();
 }
 
 // Ends a ticket: its callback runs with the status and the answer, which is
 // deleted afterwards like the ticket and its body.
-static void Http_Finish(int number, ETF2LStatus status, JsonObject answer) {
+static void Finish(int number, ETF2LStatus status, JsonObject answer) {
 	Ticket ticket;
 	s_Tickets.GetArray(number, ticket, sizeof(ticket));
 	s_Tickets.Remove(number);
@@ -316,34 +326,34 @@ static void Http_Finish(int number, ETF2LStatus status, JsonObject answer) {
 // What an answer of the API is; request names what was asked, for the log.
 // Only ETF2LStatus_OK comes with the answer's JSON, which the caller
 // deletes.
-static ETF2LStatus Http_Classify(SteamWorksHTTPRequest request, bool hasAnswer, EHTTPStatusCode status,
-                                 const char[] requestName, JsonObject &answer) {
+static ETF2LStatus Classify(SteamWorksHTTPRequest request, bool hasAnswer, EHTTPStatusCode status,
+                            const char[] requestName, JsonObject &answer) {
 	answer = null;
 	if (!hasAnswer) {
 		bool isTimedOut = false;
 		request.GetWasTimedOut(isTimedOut);
-		Http_NoteFailure("The request %s to the ETF2L API failed: %s", requestName,
-		                 isTimedOut ? "no answer in time" : "no answer");
+		NoteFailure("The request %s to the ETF2L API failed: %s", requestName,
+		            isTimedOut ? "no answer in time" : "no answer");
 		return ETF2LStatus_Failed;
 	}
 	switch (view_as<HttpStatus>(status)) {
 		case HttpStatus_OK: {
-			if (!Http_ReadBody(request, answer)) {
+			if (!ReadBody(request, answer)) {
 				char directory[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
 				ETF2L_Escape(s_TransferDirectory, directory, sizeof(directory));
-				Http_NoteFailure("The answer of the ETF2L API to %s cannot be written into %s", requestName,
-				                 directory);
+				NoteFailure("The answer of the ETF2L API to %s cannot be written into %s", requestName,
+				            directory);
 				return ETF2LStatus_Failed;
 			}
 			if (answer == null) {
-				Http_NoteFailure("The ETF2L API answered %s with something that is no JSON object", requestName);
+				NoteFailure("The ETF2L API answered %s with something that is no JSON object", requestName);
 				return ETF2LStatus_Failed;
 			}
-			Http_NoteSuccess();
+			NoteSuccess();
 			return ETF2LStatus_OK;
 		}
 		case HttpStatus_NotFound: {
-			Http_NoteSuccess();
+			NoteSuccess();
 			return ETF2LStatus_NotFound;
 		}
 		case HttpStatus_TooManyRequests: {
@@ -351,7 +361,7 @@ static ETF2LStatus Http_Classify(SteamWorksHTTPRequest request, bool hasAnswer, 
 			return ETF2LStatus_RateLimited;
 		}
 	}
-	Http_NoteFailure("The ETF2L API answered %s with status %d", requestName, status);
+	NoteFailure("The ETF2L API answered %s with status %d", requestName, status);
 	return ETF2LStatus_Failed;
 }
 
@@ -359,7 +369,7 @@ static ETF2LStatus Http_Classify(SteamWorksHTTPRequest request, bool hasAnswer, 
 // transfer directory, so no answer has to fit a buffer. False when the file
 // cannot be written; else body is the object, null when it is no JSON
 // object.
-static bool Http_ReadBody(SteamWorksHTTPRequest request, JsonObject &body) {
+static bool ReadBody(SteamWorksHTTPRequest request, JsonObject &body) {
 	body = null;
 	char bodyPath[PLATFORM_MAX_PATH];
 	FormatEx(bodyPath, sizeof(bodyPath), "%s/%d.body", s_TransferDirectory, ++s_LastTransfer);
@@ -382,13 +392,13 @@ static bool Http_ReadBody(SteamWorksHTTPRequest request, JsonObject &body) {
 // The seconds until the API's rate limit resets, from the headers of its
 // 429: Retry-After, else the reset time against this server's clock; -1
 // when the answer tells neither.
-static int Http_ReadRateLimitWait(SteamWorksHTTPRequest request) {
+static int ReadRateLimitWait(SteamWorksHTTPRequest request) {
 	int seconds;
-	if (Http_ReadHeaderInt(request, HTTP_RETRY_AFTER_HEADER, seconds)) {
+	if (ReadHeaderInt(request, HTTP_RETRY_AFTER_HEADER, seconds)) {
 		return seconds;
 	}
 	int reset;
-	if (Http_ReadHeaderInt(request, HTTP_RATE_LIMIT_RESET_HEADER, reset) && reset > 0) {
+	if (ReadHeaderInt(request, HTTP_RATE_LIMIT_RESET_HEADER, reset) && reset > 0) {
 		return reset - GetTime();
 	}
 	return -1;
@@ -396,16 +406,16 @@ static int Http_ReadRateLimitWait(SteamWorksHTTPRequest request) {
 
 // Notes how many requests the API's rate limit has left after this answer;
 // an answer that does not say leaves no limit known.
-static void Http_NoteRemaining(SteamWorksHTTPRequest request) {
+static void NoteRemaining(SteamWorksHTTPRequest request) {
 	int remaining;
-	bool isTold = Http_ReadHeaderInt(request, HTTP_RATE_LIMIT_REMAINING_HEADER, remaining);
+	bool isTold = ReadHeaderInt(request, HTTP_RATE_LIMIT_REMAINING_HEADER, remaining);
 	s_Remaining = isTold ? remaining : HTTP_MAX_IN_FLIGHT;
 	s_ReportedRemaining = isTold ? remaining : -1;
 }
 
 // The number in a header of the answer, asked for as written and in lower
 // case. False when the answer has no such header.
-static bool Http_ReadHeaderInt(SteamWorksHTTPRequest request, const char[] name, int &number) {
+static bool ReadHeaderInt(SteamWorksHTTPRequest request, const char[] name, int &number) {
 	char value[HTTP_HEADER_VALUE_LENGTH];
 	bool hasHeader = request.GetResponseHeaderValue(name, value, sizeof(value));
 	if (!hasHeader) {
@@ -426,7 +436,7 @@ static bool Http_ReadHeaderInt(SteamWorksHTTPRequest request, const char[] name,
 
 // Logs the first failure after a success; the ones that follow are told by
 // their callbacks' status only.
-static void Http_NoteFailure(const char[] format, any ...) {
+static void NoteFailure(const char[] format, any ...) {
 	if (s_IsFailing) {
 		return;
 	}
@@ -438,7 +448,7 @@ static void Http_NoteFailure(const char[] format, any ...) {
 	ETF2L_LogError("%s. Further failures are not logged until the API answers again.", message);
 }
 
-static void Http_NoteSuccess() {
+static void NoteSuccess() {
 	if (!s_IsFailing) {
 		return;
 	}
@@ -448,7 +458,7 @@ static void Http_NoteSuccess() {
 
 // Stops sending until the rate limit resets in the given seconds, or for the
 // fallback delay when the API did not tell (-1).
-static void Http_Block(int seconds) {
+static void Block(int seconds) {
 	if (s_IsBlocked) {
 		return;
 	}
@@ -462,14 +472,14 @@ static void Http_Block(int seconds) {
 	s_IsBlocked = true;
 	s_BlockedUntil = GetTime() + RoundToCeil(delay);
 	ETF2L_LogInfo("The ETF2L API's rate limit is used up, requests wait %.0f seconds", delay);
-	CreateTimer(delay, Http_Timer_Unblock);
+	CreateTimer(delay, Timer_Unblock);
 }
 
 // After the wait one request goes first: the limit may have been used up
 // again by others behind the same address.
-static Action Http_Timer_Unblock(Handle timer) {
+static Action Timer_Unblock(Handle timer) {
 	s_IsBlocked = false;
 	s_Remaining = 1;
-	Http_SendQueued();
+	SendQueued();
 	return Plugin_Stop;
 }

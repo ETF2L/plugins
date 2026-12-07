@@ -41,7 +41,11 @@ enum StoredAnswer {
 
 static char s_Directory[PLATFORM_MAX_PATH];
 
-stock void Cache_Init() {
+/**
+ * Prepares the directory of the stored answers; without it every request
+ * goes to the API, which is logged.
+ */
+void Cache_Init() {
 	if (!Util_PrepareDataDirectory(CACHE_SUBDIRECTORY, s_Directory, sizeof(s_Directory))) {
 		char directory[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(s_Directory, directory, sizeof(directory));
@@ -50,12 +54,14 @@ stock void Cache_Init() {
 	}
 }
 
-// What is stored for the request and its age in seconds. body is the
-// stored answer for Stored_Answer, which the caller deletes, and null for
-// everything else.
-stock StoredAnswer Cache_Find(const char[] request, JsonObject &body, int &age) {
+/**
+ * What is stored for the request and its age in seconds. body is the
+ * stored answer for Stored_Answer, which the caller deletes, and null for
+ * everything else.
+ */
+StoredAnswer Cache_Find(const char[] request, JsonObject &body, int &age) {
 	body = null;
-	JsonObject envelope = Cache_Load(request);
+	JsonObject envelope = Load(request);
 	if (envelope == null) {
 		return Stored_None;
 	}
@@ -68,23 +74,29 @@ stock StoredAnswer Cache_Find(const char[] request, JsonObject &body, int &age) 
 	return isNotFound ? Stored_NotFound : Stored_Answer;
 }
 
-// Stores the answer of the request, a 200 with this body.
-stock void Cache_StoreAnswer(const char[] request, JsonObject body) {
-	JsonObject envelope = Cache_NewEnvelope(request, CACHE_STATUS_OK);
+/**
+ * Stores the answer of the request, a 200 with this body.
+ */
+void Cache_StoreAnswer(const char[] request, JsonObject body) {
+	JsonObject envelope = NewEnvelope(request, CACHE_STATUS_OK);
 	envelope.Set("body", body);
 	Cache_Write(request, envelope);
 	delete envelope;
 }
 
-// Stores that the API knows nothing of the request, a 404.
-stock void Cache_StoreNotFound(const char[] request) {
-	JsonObject envelope = Cache_NewEnvelope(request, CACHE_STATUS_NOT_FOUND);
+/**
+ * Stores that the API knows nothing of the request, a 404.
+ */
+void Cache_StoreNotFound(const char[] request) {
+	JsonObject envelope = NewEnvelope(request, CACHE_STATUS_NOT_FOUND);
 	Cache_Write(request, envelope);
 	delete envelope;
 }
 
-// Deletes the stored answers that were not fetched again for this many days.
-stock void Cache_Prune(int days) {
+/**
+ * Deletes the stored answers that were not fetched again for this many days.
+ */
+void Cache_Prune(int days) {
 	DirectoryListing directory = OpenDirectory(s_Directory);
 	if (directory == null) {
 		return;
@@ -109,8 +121,10 @@ stock void Cache_Prune(int days) {
 	}
 }
 
-// How many answers are stored.
-stock int Cache_CountStored() {
+/**
+ * How many answers are stored.
+ */
+int Cache_CountStored() {
 	DirectoryListing directory = OpenDirectory(s_Directory);
 	if (directory == null) {
 		return 0;
@@ -129,9 +143,9 @@ stock int Cache_CountStored() {
 
 // The stored envelope of the request, null when there is none that can be
 // read or it is not one for the request. The caller deletes it.
-static JsonObject Cache_Load(const char[] request) {
+static JsonObject Load(const char[] request) {
 	char path[PLATFORM_MAX_PATH];
-	Cache_Path(request, path, sizeof(path));
+	Path(request, path, sizeof(path));
 	if (!FileExists(path)) {
 		return null;
 	}
@@ -143,7 +157,7 @@ static JsonObject Cache_Load(const char[] request) {
 		ETF2L_LogError("The stored answer %s cannot be read, ignoring it", escapedPath);
 		return null;
 	}
-	if (!Cache_IsEnvelopeOf(envelope, request)) {
+	if (!IsEnvelopeOf(envelope, request)) {
 		delete envelope;
 		return null;
 	}
@@ -152,7 +166,7 @@ static JsonObject Cache_Load(const char[] request) {
 
 // Whether the envelope is one this module writes for the request: a 404,
 // or a 200 with a body.
-static bool Cache_IsEnvelopeOf(JsonObject envelope, const char[] request) {
+static bool IsEnvelopeOf(JsonObject envelope, const char[] request) {
 	char storedRequest[CACHE_REQUEST_LENGTH];
 	bool isForRequest = envelope.GetString("request", storedRequest, sizeof(storedRequest))
 		&& StrEqual(storedRequest, request)
@@ -174,7 +188,7 @@ static bool Cache_IsEnvelopeOf(JsonObject envelope, const char[] request) {
 	return false;
 }
 
-static JsonObject Cache_NewEnvelope(const char[] request, int status) {
+static JsonObject NewEnvelope(const char[] request, int status) {
 	JsonObject envelope = new JsonObject();
 	envelope.SetString("request", request);
 	envelope.SetInt("fetched", GetTime());
@@ -186,7 +200,7 @@ static JsonObject Cache_NewEnvelope(const char[] request, int status) {
 // crash never leaves half of one.
 static void Cache_Write(const char[] request, JsonObject envelope) {
 	char path[PLATFORM_MAX_PATH];
-	Cache_Path(request, path, sizeof(path));
+	Path(request, path, sizeof(path));
 	char temporaryPath[PLATFORM_MAX_PATH];
 	FormatEx(temporaryPath, sizeof(temporaryPath), "%s.tmp", path);
 	if (!envelope.ToFile(temporaryPath) || !RenameFile(path, temporaryPath)) {
@@ -199,7 +213,7 @@ static void Cache_Write(const char[] request, JsonObject envelope) {
 
 // The file of a request: its characters that are safe in a file name, "_"
 // for every other one, cut to a length every file system takes.
-static void Cache_Path(const char[] request, char[] path, int maxlength) {
+static void Path(const char[] request, char[] path, int maxlength) {
 	char name[CACHE_FILE_NAME_LENGTH];
 	int length = 0;
 	for (int i = 0; request[i] != '\0' && length < sizeof(name) - 1; i++) {

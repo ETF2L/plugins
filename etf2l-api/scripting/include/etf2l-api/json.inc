@@ -32,20 +32,20 @@ methodmap JsonValue < Handle {
 
 // A value that is missing or JSON null is no value: null, with any handle
 // to JSON null deleted.
-static stock JsonValue Json_ValueOrNull(Handle value) {
+static JsonValue ValueOrNull(Handle value) {
 	if (value != null && json_typeof(value) == JSON_NULL) {
 		delete value;
 	}
 	return view_as<JsonValue>(value);
 }
 
-static stock int Json_IntOf(Handle value) {
+static int IntOf(Handle value) {
 	return value != null && json_typeof(value) == JSON_INTEGER ? json_integer_value(value) : 0;
 }
 
 // True for JSON true and for an integer other than 0, which the API sends
 // for some truth values.
-static stock bool Json_BoolOf(Handle value) {
+static bool BoolOf(Handle value) {
 	if (value == null) {
 		return false;
 	}
@@ -53,7 +53,7 @@ static stock bool Json_BoolOf(Handle value) {
 	return type == JSON_TRUE || (type == JSON_INTEGER && json_integer_value(value) != 0);
 }
 
-static stock bool Json_StringOf(Handle value, char[] buffer, int maxlength) {
+static bool StringOf(Handle value, char[] buffer, int maxlength) {
 	if (value == null || json_typeof(value) != JSON_STRING) {
 		return false;
 	}
@@ -98,7 +98,7 @@ methodmap JsonObject < JsonValue {
 
 	// True when the key holds a value that is not JSON null.
 	public bool Has(const char[] key) {
-		JsonValue value = Json_ValueOrNull(json_object_get(this, key));
+		JsonValue value = ValueOrNull(json_object_get(this, key));
 		bool has = value != null;
 		delete value;
 		return has;
@@ -106,7 +106,7 @@ methodmap JsonObject < JsonValue {
 
 	// The value of the key, null when it is missing or JSON null.
 	public JsonValue Get(const char[] key) {
-		return Json_ValueOrNull(json_object_get(this, key));
+		return ValueOrNull(json_object_get(this, key));
 	}
 
 	// The value of the key when it is an object, else null.
@@ -134,14 +134,14 @@ methodmap JsonObject < JsonValue {
 		if (value == null) {
 			return defaultValue;
 		}
-		int result = Json_IntOf(value);
+		int result = IntOf(value);
 		delete value;
 		return result;
 	}
 
 	public bool GetBool(const char[] key) {
 		JsonValue value = this.Get(key);
-		bool result = Json_BoolOf(value);
+		bool result = BoolOf(value);
 		delete value;
 		return result;
 	}
@@ -149,7 +149,7 @@ methodmap JsonObject < JsonValue {
 	// False when the key holds no string; the buffer is then unchanged.
 	public bool GetString(const char[] key, char[] buffer, int maxlength) {
 		JsonValue value = this.Get(key);
-		bool isText = Json_StringOf(value, buffer, maxlength);
+		bool isText = StringOf(value, buffer, maxlength);
 		delete value;
 		return isText;
 	}
@@ -203,7 +203,7 @@ methodmap JsonArray < JsonValue {
 
 	// The item at the index, null when there is none or it is JSON null.
 	public JsonValue Get(int index) {
-		return Json_ValueOrNull(json_array_get(this, index));
+		return ValueOrNull(json_array_get(this, index));
 	}
 
 	// The item at the index when it is an object, else null.
@@ -218,7 +218,7 @@ methodmap JsonArray < JsonValue {
 	// False when the item is no string; the buffer is then unchanged.
 	public bool GetString(int index, char[] buffer, int maxlength) {
 		JsonValue value = this.Get(index);
-		bool isText = Json_StringOf(value, buffer, maxlength);
+		bool isText = StringOf(value, buffer, maxlength);
 		delete value;
 		return isText;
 	}

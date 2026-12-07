@@ -12,27 +12,27 @@
 #endif
 #define _etf2l_api_util_included
 
+#include <etf2l-common/directories>
+
 #define DATA_DIRECTORY "data/etf2l-api"
 #define INT_KEY_LENGTH 12
-#define DATA_DIRECTORY_MODE \
-	(FPERM_U_READ | FPERM_U_WRITE | FPERM_U_EXEC | FPERM_G_READ | FPERM_G_EXEC | FPERM_O_READ | FPERM_O_EXEC)
 
-// The path of a subdirectory of the data directory, which is created with
-// it when it is missing. False when it cannot be created.
-stock bool Util_PrepareDataDirectory(const char[] subdirectory, char[] path, int maxlength) {
+/**
+ * The path of a subdirectory of the data directory, which is created with
+ * it when it is missing. False when it cannot be created.
+ */
+bool Util_PrepareDataDirectory(const char[] subdirectory, char[] path, int maxlength) {
 	char parent[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, parent, sizeof(parent), DATA_DIRECTORY);
 	FormatEx(path, maxlength, "%s/%s", parent, subdirectory);
-	return Util_EnsureDirectory(parent) && Util_EnsureDirectory(path);
+	return Directories_Create(path, DIRECTORIES_MODE_PRIVATE);
 }
 
-static stock bool Util_EnsureDirectory(const char[] path) {
-	return DirExists(path) || CreateDirectory(path, DATA_DIRECTORY_MODE);
-}
-
-// Appends text to output with everything but unreserved characters
-// percent-encoded. False when output is too small; it is then cut off.
-stock bool Util_AppendUrlEncoded(char[] output, int maxlength, const char[] text) {
+/**
+ * Appends text to output with everything but unreserved characters
+ * percent-encoded. False when output is too small; it is then cut off.
+ */
+bool Util_AppendUrlEncoded(char[] output, int maxlength, const char[] text) {
 	int write = strlen(output);
 	static const char hex[] = "0123456789ABCDEF";
 	for (int read = 0; text[read] != '\0'; read++) {

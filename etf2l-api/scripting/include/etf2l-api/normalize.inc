@@ -35,9 +35,11 @@
 #define NORMALIZE_KEY_LENGTH 128
 #define NORMALIZE_TEXT_LENGTH 512
 
-// The object to hand out for an endpoint's answer, null when the answer
-// lacks what the endpoint always sends. The caller deletes it.
-stock JsonObject Normalize_Answer(ETF2LEndpoint endpoint, JsonObject answer) {
+/**
+ * The object to hand out for an endpoint's answer, null when the answer
+ * lacks what the endpoint always sends. The caller deletes it.
+ */
+JsonObject Normalize_Answer(ETF2LEndpoint endpoint, JsonObject answer) {
 	char payloadKey[NORMALIZE_KEY_LENGTH];
 	Endpoints_GetPayloadKey(endpoint, payloadKey, sizeof(payloadKey));
 	switch (Endpoints_GetShape(endpoint)) {
@@ -47,38 +49,40 @@ stock JsonObject Normalize_Answer(ETF2LEndpoint endpoint, JsonObject answer) {
 		case Shape_Player: {
 			JsonObject player = answer.GetObject(payloadKey);
 			if (player != null) {
-				Normalize_Player(player);
+				Player(player);
 			}
 			return player;
 		}
 		case Shape_Team: {
 			JsonObject team = answer.GetObject(payloadKey);
 			if (team != null) {
-				Normalize_Competitions(team);
+				Competitions(team);
 			}
 			return team;
 		}
 		case Shape_Tables: {
-			return Normalize_Tables(answer, payloadKey);
+			return Tables(answer, payloadKey);
 		}
 		case Shape_CompetitionMatches: {
-			return Normalize_CompetitionMatches(answer, payloadKey);
+			return CompetitionMatches(answer, payloadKey);
 		}
 		case Shape_Whitelists: {
-			return Normalize_Whitelists(answer, payloadKey);
+			return Whitelists(answer, payloadKey);
 		}
 		case Shape_PlayerRecruitment: {
-			return Normalize_Recruitment(answer, payloadKey, "player", "player_id");
+			return Recruitment(answer, payloadKey, "player", "player_id");
 		}
 		case Shape_TeamRecruitment: {
-			return Normalize_Recruitment(answer, payloadKey, "team", "team_id");
+			return Recruitment(answer, payloadKey, "team", "team_id");
 		}
 	}
-	return Normalize_Page(answer, payloadKey);
+	return Page(answer, payloadKey);
 }
 
-// A list without pages around the items.
-stock JsonObject Normalize_NewList(JsonArray items) {
+/**
+ * A list without pages around the items.
+ */
+JsonObject Normalize_NewList(JsonArray items) {
 	JsonObject list = new JsonObject();
 	list.Set("items", items);
 	list.SetInt("page", 1);
@@ -89,7 +93,7 @@ stock JsonObject Normalize_NewList(JsonArray items) {
 }
 
 // A player's teams each carry their competitions keyed by id.
-static void Normalize_Player(JsonObject player) {
+static void Player(JsonObject player) {
 	JsonArray teams = player.GetArray("teams");
 	if (teams == null) {
 		return;
@@ -99,7 +103,7 @@ static void Normalize_Player(JsonObject player) {
 		if (team == null) {
 			continue;
 		}
-		Normalize_Competitions(team);
+		Competitions(team);
 		delete team;
 	}
 	delete teams;
@@ -108,7 +112,7 @@ static void Normalize_Player(JsonObject player) {
 // The API sends a page in three ways: as a field of the answer with the
 // page numbers next to its "data", as the answer itself, and as the
 // answer's "data" with the numbers in "meta".
-static JsonObject Normalize_Page(JsonObject answer, const char[] payloadKey) {
+static JsonObject Page(JsonObject answer, const char[] payloadKey) {
 	JsonObject page = payloadKey[0] == '\0' ? null : answer.GetObject(payloadKey);
 	JsonObject holder = page == null ? answer : page;
 	JsonArray items = holder.GetArray("data");
@@ -134,7 +138,7 @@ static JsonObject Normalize_Page(JsonObject answer, const char[] payloadKey) {
 // Replaces "competitions", keyed by competition id, with a list whose
 // items have the id as "id" and the competition's name as "name", as every
 // other competition has it.
-static void Normalize_Competitions(JsonObject team) {
+static void Competitions(JsonObject team) {
 	JsonObject keyed = team.GetObject("competitions");
 	JsonArray competitions = new JsonArray();
 	if (keyed != null) {
@@ -164,7 +168,7 @@ static void Normalize_Competitions(JsonObject team) {
 // A field that holds things keyed by name: an object, or an empty array
 // when there are none (an array has no keys); null for anything else. The
 // caller deletes it.
-static JsonObject Normalize_GetKeyed(JsonObject answer, const char[] key) {
+static JsonObject GetKeyed(JsonObject answer, const char[] key) {
 	JsonValue value = answer.Get(key);
 	if (value == null || value.IsObject) {
 		return view_as<JsonObject>(value);
@@ -178,8 +182,8 @@ static JsonObject Normalize_GetKeyed(JsonObject answer, const char[] key) {
 
 // The tables come keyed by division name, each a list of rows in the order
 // of the table; no tables come as an empty array.
-static JsonObject Normalize_Tables(JsonObject answer, const char[] payloadKey) {
-	JsonObject tables = Normalize_GetKeyed(answer, payloadKey);
+static JsonObject Tables(JsonObject answer, const char[] payloadKey) {
+	JsonObject tables = GetKeyed(answer, payloadKey);
 	if (tables == null) {
 		return null;
 	}
@@ -212,8 +216,8 @@ static JsonObject Normalize_Tables(JsonObject answer, const char[] payloadKey) {
 }
 
 // The whitelists come keyed by their title; none come as an empty array.
-static JsonObject Normalize_Whitelists(JsonObject answer, const char[] payloadKey) {
-	JsonObject keyed = Normalize_GetKeyed(answer, payloadKey);
+static JsonObject Whitelists(JsonObject answer, const char[] payloadKey) {
+	JsonObject keyed = GetKeyed(answer, payloadKey);
 	if (keyed == null) {
 		return null;
 	}
@@ -240,8 +244,8 @@ static JsonObject Normalize_Whitelists(JsonObject answer, const char[] payloadKe
 
 // The matches of a competition carry their score as "result": { r1, r2 },
 // where every other match has "r1" and "r2" itself.
-static JsonObject Normalize_CompetitionMatches(JsonObject answer, const char[] payloadKey) {
-	JsonObject list = Normalize_Page(answer, payloadKey);
+static JsonObject CompetitionMatches(JsonObject answer, const char[] payloadKey) {
+	JsonObject list = Page(answer, payloadKey);
 	if (list == null) {
 		return null;
 	}
@@ -253,8 +257,8 @@ static JsonObject Normalize_CompetitionMatches(JsonObject answer, const char[] p
 		}
 		JsonObject result = match.GetObject("result");
 		if (result != null) {
-			Normalize_CopyInt(result, "r1", match);
-			Normalize_CopyInt(result, "r2", match);
+			CopyInt(result, "r1", match);
+			CopyInt(result, "r2", match);
 			match.Remove("result");
 			delete result;
 		}
@@ -265,7 +269,7 @@ static JsonObject Normalize_CompetitionMatches(JsonObject answer, const char[] p
 }
 
 // Copies a number that is there and not null.
-static void Normalize_CopyInt(JsonObject from, const char[] key, JsonObject to) {
+static void CopyInt(JsonObject from, const char[] key, JsonObject to) {
 	if (from.Has(key)) {
 		to.SetInt(key, from.GetInt(key));
 	}
@@ -273,9 +277,9 @@ static void Normalize_CopyInt(JsonObject from, const char[] key, JsonObject to) 
 
 // A recruitment post names its player or team only as the URL of the API
 // for it, which ends in the id.
-static JsonObject Normalize_Recruitment(JsonObject answer, const char[] payloadKey, const char[] urlKey,
-                                        const char[] idField) {
-	JsonObject list = Normalize_Page(answer, payloadKey);
+static JsonObject Recruitment(JsonObject answer, const char[] payloadKey, const char[] urlKey,
+                              const char[] idField) {
+	JsonObject list = Page(answer, payloadKey);
 	if (list == null) {
 		return null;
 	}
