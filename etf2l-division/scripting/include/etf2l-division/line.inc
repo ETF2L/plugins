@@ -143,7 +143,7 @@ void Line_Format(int client, bool withTitle, int language, char[] line, int maxl
 // The team type to show: the home team's when etf2l-team runs and knows it
 // as 6v6 or Highlander, else sm_etf2l_division_teamtype.
 static void GetTeamType(char[] teamType, int maxlength) {
-	bool hasHomeTeam = GetFeatureStatus(FeatureType_Native, "ETF2LHomeTeam.GetType") == FeatureStatus_Available;
+	bool hasHomeTeam = ETF2L_IsPluginNativeAvailable("ETF2LHomeTeam.GetType");
 	switch (hasHomeTeam ? ETF2LHomeTeam.GetType() : ETF2LTeamType_Unknown) {
 		case ETF2LTeamType_6v6: {
 			strcopy(teamType, maxlength, "6v6");

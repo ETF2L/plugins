@@ -144,7 +144,7 @@ void Pools_Replace(const MapPool[] pools) {
  * false unless etf2l-team runs and its team is a 6v6 or a Highlander team.
  */
 bool Pools_FindHomeTeamGroup(MapGroup &group) {
-	if (GetFeatureStatus(FeatureType_Native, "ETF2LHomeTeam.GetType") != FeatureStatus_Available) {
+	if (!ETF2L_IsPluginNativeAvailable("ETF2LHomeTeam.GetType")) {
 		return false;
 	}
 	switch (ETF2LHomeTeam.GetType()) {

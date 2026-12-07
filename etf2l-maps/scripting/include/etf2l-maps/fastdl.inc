@@ -189,7 +189,7 @@ void Fastdl_Put(FastdlDirectory directory, const char[] map, int downloadId, con
 
 // Whether the map can be compressed: the smarchive extension is loaded.
 static bool CanCompress() {
-	return GetFeatureStatus(FeatureType_Native, "Compression.CompressFile") == FeatureStatus_Available;
+	return ETF2L_IsPluginNativeAvailable("Compression.CompressFile");
 }
 
 // Next to the installed map, a temp file of the downloads.

@@ -162,7 +162,7 @@ void Downloads_Configure(const char[] baseUrl, int maxBytes) {
 
 /** Whether maps are asked for as .bz2 first: the smarchive extension is loaded. */
 static bool CanDecompress() {
-	return GetFeatureStatus(FeatureType_Native, "Compression.DecompressFile") == FeatureStatus_Available;
+	return ETF2L_IsPluginNativeAvailable("Compression.DecompressFile");
 }
 
 /**
