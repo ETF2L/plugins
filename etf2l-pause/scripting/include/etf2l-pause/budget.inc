@@ -93,7 +93,7 @@ void Budget_Reset() {
  * Whether the team can start a manual or automatic pause from its budget.
  */
 bool Budget_Has(int team, PauseKind kind) {
-	return Budget_PausesLeft(team, kind) != 0 && Budget_SecondsLeft(team) != 0.0;
+	return Budget_PausesLeft(team, kind) != 0 && SecondsLeft(team) != 0.0;
 }
 
 /**
@@ -118,7 +118,7 @@ int Budget_PausesLeft(int team, PauseKind kind) {
 /**
  * The seconds the team's pauses may still last, or NO_TIME_LIMIT.
  */
-float Budget_SecondsLeft(int team) {
+static float SecondsLeft(int team) {
 	float total = s_CvarLengthTotal.FloatValue;
 	if (total <= 0.0) {
 		return NO_TIME_LIMIT;
@@ -189,7 +189,7 @@ static float LengthOf(int team, PauseKind kind) {
 	if (!IsCharged(kind)) {
 		return single;
 	}
-	float left = Budget_SecondsLeft(team);
+	float left = SecondsLeft(team);
 	if (single == NO_TIME_LIMIT) {
 		return left;
 	}
@@ -309,9 +309,9 @@ void Budget_Describe(int team, int client, char[] text, int maxlength) {
 	FormatEx(text, maxlength, "%T", "Budget left", client, parts);
 }
 
-// Budget_SecondsLeft less what the running pause has cost the team so far.
+// SecondsLeft less what the running pause has cost the team so far.
 static float SecondsLeftNow(int team) {
-	float left = Budget_SecondsLeft(team);
+	float left = SecondsLeft(team);
 	if (left == NO_TIME_LIMIT) {
 		return NO_TIME_LIMIT;
 	}

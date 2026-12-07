@@ -32,7 +32,7 @@ void Labels_Competition(const char[] competitionName, const char[] category, con
 		strcopy(label, maxlength, "Cup");
 		return;
 	}
-	int season = isSeason ? Labels_SeasonNumber(competitionName) : 0;
+	int season = isSeason ? SeasonNumber(competitionName) : 0;
 	if (season == 0) {
 		Strings_CutToCharacters(competitionName, LABEL_NAME_CHARACTERS, label, maxlength);
 		return;
@@ -46,7 +46,7 @@ void Labels_Competition(const char[] competitionName, const char[] category, con
  * A division in a few characters: "Premiership" as "Prem", "Division 6B"
  * as "Div6B", any other as it is named.
  */
-void Labels_Division(const char[] divisionName, char[] label, int maxlength) {
+static void Labels_Division(const char[] divisionName, char[] label, int maxlength) {
 	if (StrEqual(divisionName, "Premiership", false)) {
 		strcopy(label, maxlength, "Prem");
 		return;
@@ -62,7 +62,7 @@ void Labels_Division(const char[] divisionName, char[] label, int maxlength) {
 /**
  * The number after "Season " in a competition's name, 0 when it has none.
  */
-int Labels_SeasonNumber(const char[] competitionName) {
+static int SeasonNumber(const char[] competitionName) {
 	static const char word[] = "Season ";
 	int start = StrContains(competitionName, word, false);
 	if (start == -1) {

@@ -73,14 +73,14 @@ PanelsOutcome Panels_Open(int client) {
 	if (!HomeTeam_IsLoaded()) {
 		return PanelsOutcome_NotLoaded;
 	}
-	bool isShown = Panels_MaySeeTeam(client) ? ShowTeam(client) : ShowMembers(client);
+	bool isShown = MaySeeTeam(client) ? ShowTeam(client) : ShowMembers(client);
 	return isShown ? PanelsOutcome_Shown : PanelsOutcome_NotShown;
 }
 
 /**
  * Whether the client is on the home team's roster in any role but Inactive.
  */
-bool Panels_MaySeeTeam(int client) {
+static bool MaySeeTeam(int client) {
 	char steamId64[STEAMID64_LENGTH];
 	return ClientInfo_GetSteamId64(client, steamId64, sizeof(steamId64))
 		&& Roster_RoleOf(steamId64) >= ETF2LTeamRole_Buddy;

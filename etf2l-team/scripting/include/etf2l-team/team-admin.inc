@@ -73,7 +73,7 @@ RightsLevel TeamAdmin_LevelOf(ETF2LTeamRole role) {
 /**
  * The member the SteamID64 is a team admin as.
  */
-bool TeamAdmin_Find(const char[] steamId64, RosterMember member) {
+static bool TeamAdmin_Find(const char[] steamId64, RosterMember member) {
 	return TeamAdmin_IsActive() && Roster_Find(steamId64, member) && Rights_Grants(member.role)
 		&& !IsExplicitAdmin(steamId64);
 }

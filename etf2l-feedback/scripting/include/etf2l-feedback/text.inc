@@ -35,7 +35,7 @@ void Text_Add(ArrayList lines, const char[] format, any ...) {
 /**
  * Adds every line of a text, without a last empty one.
  */
-void Text_AddLinesOf(ArrayList lines, const char[] text) {
+static void AddLinesOf(ArrayList lines, const char[] text) {
 	int start = 0;
 	while (text[start] != '\0') {
 		char line[TEXT_LINE_LENGTH];
@@ -57,7 +57,7 @@ ArrayList Text_CommandOutput(const char[] command) {
 	char output[TEXT_OUTPUT_LENGTH];
 	ServerCommandEx(output, sizeof(output), "%s", command);
 	ArrayList lines = Text_NewLines();
-	Text_AddLinesOf(lines, output);
+	AddLinesOf(lines, output);
 	return lines;
 }
 
