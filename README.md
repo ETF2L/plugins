@@ -177,6 +177,9 @@ For any server with all the plugins (install fewer if you need fewer):
    addons/sourcemod/translations/etf2l-pause.phrases.txt
    ```
 
+   Several plugins also share `translations/etf2l-common.phrases.txt` and
+   `gamedata/etf2l-common.games.txt`; each plugin's README says which it needs.
+
 4. Create the directory `tf/custom/etf2l/` (for etf2l-configs) and start the server once. Each
    plugin except etf2l writes its config file to `cfg/sourcemod/`.
 5. Set what you need, such as the demos.tf API key (`sm_etf2l_sourcetv_demostf_apikey`) or the
