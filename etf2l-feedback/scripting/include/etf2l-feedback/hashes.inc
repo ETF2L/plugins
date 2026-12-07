@@ -21,15 +21,11 @@ static int s_Pending;
 // number and are ignored.
 static int s_Run;
 
-// Whether files can be hashed: SourceMod binds the natives of an extension
-// loaded after this plugin only when the plugin loads again.
-stock bool Hashes_CanHash() {
-	return GetFeatureStatus(FeatureType_Native, "Crypto.HashFile") == FeatureStatus_Available;
-}
-
-// Hashes the files, paths below the game directory; Hashes_CanHash must be
-// true and the list must not be empty.
-stock void Hashes_Start(ArrayList paths) {
+/**
+ * Hashes the files, paths below the game directory; ServerInfo_CanHash must be
+ * true and the list must not be empty.
+ */
+void Hashes_Start(ArrayList paths) {
 	s_Run++;
 	s_Digests = new StringMap();
 	s_Pending = paths.Length;
@@ -41,9 +37,11 @@ stock void Hashes_Start(ArrayList paths) {
 	CreateTimer(HASHES_TIMEOUT, Timer_HashesTimeout, s_Run);
 }
 
-// Ends the running hashing with the digests that arrived: smcrypto is gone,
-// and its jobs end without callbacks.
-stock void Hashes_Abandon() {
+/**
+ * Ends the running hashing with the digests that arrived: smcrypto is gone,
+ * and its jobs end without callbacks.
+ */
+void Hashes_Abandon() {
 	if (s_Digests == null) {
 		return;
 	}

@@ -108,10 +108,9 @@ sm_etf2l_sourcetv_demostf_apikey "<set>"
 sm_etf2l_team_id "8081"
 ```
 
-A cvar is masked when it is protected (`FCVAR_PROTECTED`), as `sm_etf2l_api_url` and the demos.tf
-API key are, or when it is on the plugin's own list of secrets, which holds
-`sm_etf2l_sourcetv_demostf_apikey` in case the flag ever goes. A masked cvar shows `<set>` or
-`<empty>`.
+A cvar is masked when it is protected (`FCVAR_PROTECTED`), as `sm_etf2l_api_url` is, or when its
+name holds `password`, `passwd`, `key`, `token` or `secret` in any case, as the demos.tf API key's
+does. A masked cvar shows `<set>` or `<empty>`.
 
 ## ETF2L state
 
@@ -141,7 +140,8 @@ the report to get more of the ETF2L plugins' lines.
 
 ## What is masked and what is not
 
-Masked: protected `sm_etf2l_*` cvars and the demos.tf API key. Not in the report at all: RCON and
+Masked: `sm_etf2l_*` cvars that are protected or have a secret word in their name, such as the
+demos.tf API key. Not in the report at all: RCON and
 server passwords and every other cvar of the server.
 
 Not masked: the log lines. They can hold player names, SteamIDs and IP addresses. Read the report

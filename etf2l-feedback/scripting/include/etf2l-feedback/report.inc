@@ -27,8 +27,10 @@ static ArrayList s_Plugins;
 static StringMap s_Extensions;
 static char s_DirectoryError[PLATFORM_MAX_PATH];
 
-// Writes a report for the client, 0 for the server console.
-stock void Report_Start(int client, bool withHashes) {
+/**
+ * Writes a report for the client, 0 for the server console.
+ */
+void Report_Start(int client, bool withHashes) {
 	if (s_IsWaiting) {
 		ETF2L_Reply(client, "%t", "Report busy");
 		return;
@@ -41,7 +43,7 @@ stock void Report_Start(int client, bool withHashes) {
 	s_IsWaiting = true;
 	ReadWhatRuns();
 	ArrayList paths = CollectPaths();
-	if (withHashes && Hashes_CanHash() && paths.Length > 0) {
+	if (withHashes && ServerInfo_CanHash() && paths.Length > 0) {
 		Hashes_Start(paths);
 	} else {
 		RequestFrame(Frame_WriteWithoutHashes);
@@ -49,8 +51,10 @@ stock void Report_Start(int client, bool withHashes) {
 	delete paths;
 }
 
-// The digests of the files arrived; the report is written.
-stock void Report_OnHashesDone(StringMap digests) {
+/**
+ * The digests of the files arrived; the report is written.
+ */
+void Report_OnHashesDone(StringMap digests) {
 	Finish(digests);
 }
 

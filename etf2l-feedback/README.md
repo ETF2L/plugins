@@ -112,7 +112,7 @@ block per section:
 | Plugins that failed to load | The errors of `sm plugins list`. |
 | Extensions | Every running extension with the file SourceMod loaded and its SHA-256. |
 | sm exts list | The output of `sm exts list`, with the extensions that failed to load. |
-| ETF2L cvars | Every `sm_etf2l_*` cvar and its value. Protected cvars, and the demos.tf API key, show only `<set>` or `<empty>`. |
+| ETF2L cvars | Every `sm_etf2l_*` cvar and its value. Protected cvars, and those with a secret word such as `key` or `password` in their name, show only `<set>` or `<empty>`. |
 | ETF2L state | Whether the etf2l plugin runs; the state of the match from etf2l-tournament-state; the queue, rate limit and stored answers of etf2l-api. |
 | Last 50 lines of the logs | The ends of today's shared ETF2L log and SourceMod error log. |
 

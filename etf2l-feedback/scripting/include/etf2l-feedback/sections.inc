@@ -11,20 +11,18 @@
 #endif
 #define _etf2l_feedback_sections_included
 
+#include <etf2l-common/secrets>
+
 #define SECTIONS_VALUE_LENGTH 512
 #define SECTIONS_DIGEST_LENGTH 72
 #define SECTIONS_LOG_LINES 50
 #define SECTIONS_CVAR_PREFIX "sm_etf2l_"
 
-// Cvars that hold secrets without being FCVAR_PROTECTED, or that must stay
-// masked should the flag ever go.
-static const char SECRET_CVARS[][] = {
-	"sm_etf2l_sourcetv_demostf_apikey"
-};
-
-// The versions of the plugins, SourceMod and Metamod:Source, the platform,
-// the map and the clients.
-stock ArrayList Sections_Versions() {
+/**
+ * The versions of the plugins, SourceMod and Metamod:Source, the platform,
+ * the map and the clients.
+ */
+ArrayList Sections_Versions() {
 	ArrayList lines = Text_NewLines();
 	Text_Add(lines, "ETF2L plugins:  %s", PLUGIN_VERSION);
 	char value[SECTIONS_VALUE_LENGTH];
@@ -60,8 +58,10 @@ static void ReadCvar(const char[] name, char[] value, int maxlength) {
 	cvar.GetString(value, maxlength);
 }
 
-// The loaded plugins: file, status, name, version, author and SHA-256.
-stock ArrayList Sections_Plugins(ArrayList plugins, StringMap digests) {
+/**
+ * The loaded plugins: file, status, name, version, author and SHA-256.
+ */
+ArrayList Sections_Plugins(ArrayList plugins, StringMap digests) {
 	ArrayList lines = Text_NewLines();
 	for (int i = 0; i < plugins.Length; i++) {
 		ServerInfoPlugin plugin;
@@ -78,10 +78,12 @@ stock ArrayList Sections_Plugins(ArrayList plugins, StringMap digests) {
 	return lines;
 }
 
-// The plugins that failed to load with their errors, the lines after
-// "Errors:" of SourceMod's plugin list: SourceMod gives plugins no handle of
-// a plugin that failed while it loaded.
-stock ArrayList Sections_LoadErrors() {
+/**
+ * The plugins that failed to load with their errors, the lines after
+ * "Errors:" of SourceMod's plugin list: SourceMod gives plugins no handle of
+ * a plugin that failed while it loaded.
+ */
+ArrayList Sections_LoadErrors() {
 	ArrayList output = Text_CommandOutput("sm plugins list");
 	ArrayList lines = Text_NewLines();
 	bool isInErrors = false;
@@ -97,9 +99,11 @@ stock ArrayList Sections_LoadErrors() {
 	return lines;
 }
 
-// The running extensions: name, file and SHA-256; the reason when the
-// extension directory is not known.
-stock ArrayList Sections_Extensions(StringMap running, const char[] directoryError, StringMap digests) {
+/**
+ * The running extensions: name, file and SHA-256; the reason when the
+ * extension directory is not known.
+ */
+ArrayList Sections_Extensions(StringMap running, const char[] directoryError, StringMap digests) {
 	ArrayList lines = Text_NewLines();
 	if (directoryError[0] != '\0') {
 		Text_Add(lines, "The extension directory is not known: %s", directoryError);
@@ -133,9 +137,11 @@ static void DigestOf(StringMap digests, const char[] path, char[] digest, int ma
 	}
 }
 
-// Every sm_etf2l_* cvar with its value, sorted; protected and secret ones
-// show only whether they are set.
-stock ArrayList Sections_Cvars() {
+/**
+ * Every sm_etf2l_* cvar with its value, sorted; protected and secret ones
+ * show only whether they are set.
+ */
+ArrayList Sections_Cvars() {
 	ArrayList names = FindEtf2lCvars();
 	ArrayList lines = Text_NewLines();
 	for (int i = 0; i < names.Length; i++) {
@@ -144,7 +150,7 @@ stock ArrayList Sections_Cvars() {
 		ConVar cvar = FindConVar(name);
 		char value[SECTIONS_VALUE_LENGTH];
 		cvar.GetString(value, sizeof(value));
-		if (IsSecret(cvar, name)) {
+		if (Secrets_IsSecretCvar(name)) {
 			strcopy(value, sizeof(value), value[0] == '\0' ? "<empty>" : "<set>");
 		}
 		Text_Add(lines, "%s \"%s\"", name, value);
@@ -172,21 +178,11 @@ static ArrayList FindEtf2lCvars() {
 	return names;
 }
 
-static bool IsSecret(ConVar cvar, const char[] name) {
-	if ((cvar.Flags & FCVAR_PROTECTED) != 0) {
-		return true;
-	}
-	for (int i = 0; i < sizeof(SECRET_CVARS); i++) {
-		if (StrEqual(name, SECRET_CVARS[i], false)) {
-			return true;
-		}
-	}
-	return false;
-}
-
-// Whether the etf2l plugin runs, and the state of etf2l-tournament-state
-// and etf2l-api.
-stock ArrayList Sections_State() {
+/**
+ * Whether the etf2l plugin runs, and the state of etf2l-tournament-state
+ * and etf2l-api.
+ */
+ArrayList Sections_State() {
 	ArrayList lines = Text_NewLines();
 	Text_Add(lines, "etf2l:                  %s", LibraryExists("etf2l") ? "running" : "not loaded");
 	char state[SECTIONS_VALUE_LENGTH];
@@ -197,12 +193,8 @@ stock ArrayList Sections_State() {
 	return lines;
 }
 
-static bool IsNativeAvailable(const char[] name) {
-	return GetFeatureStatus(FeatureType_Native, name) == FeatureStatus_Available;
-}
-
 static void DescribeTournament(char[] state, int maxlength) {
-	if (!LibraryExists("etf2l-tournament-state") || !IsNativeAvailable("ETF2LTournament.IsInMatch")) {
+	if (!LibraryExists("etf2l-tournament-state") || !ETF2L_IsPluginNativeAvailable("ETF2LTournament.IsInMatch")) {
 		strcopy(state, maxlength, "not loaded");
 		return;
 	}
@@ -223,7 +215,7 @@ static void DescribeApi(char[] state, int maxlength) {
 		strcopy(state, maxlength, "not loaded");
 		return;
 	}
-	if (!IsNativeAvailable("ETF2L_GetApiStatus")) {
+	if (!ETF2L_IsPluginNativeAvailable("ETF2L_GetApiStatus")) {
 		strcopy(state, maxlength, "running, too old to tell its status");
 		return;
 	}
@@ -235,8 +227,10 @@ static void DescribeApi(char[] state, int maxlength) {
 	         status.isFailing ? "failing" : "not failing", status.storedAnswers);
 }
 
-// The last lines of a log file of today.
-stock ArrayList Sections_LogTail(const char[] path) {
+/**
+ * The last lines of a log file of today.
+ */
+ArrayList Sections_LogTail(const char[] path) {
 	ArrayList lines = Text_TailOfFile(path, SECTIONS_LOG_LINES);
 	if (lines == null) {
 		lines = Text_NewLines();
