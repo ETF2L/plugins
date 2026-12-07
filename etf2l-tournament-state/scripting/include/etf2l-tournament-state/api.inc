@@ -9,6 +9,9 @@
 #endif
 #define _etf2l_tournament_state_api_included
 
+/**
+ * Registers the library, its forwards and the natives of ETF2LTournament.
+ */
 void Api_Init() {
 	RegPluginLibrary("etf2l-tournament-state");
 	Match_CreateForwards();

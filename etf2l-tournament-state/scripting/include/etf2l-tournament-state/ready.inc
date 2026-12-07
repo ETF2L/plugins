@@ -21,10 +21,16 @@
 
 static GlobalForward s_OnReadyUp;
 
+/**
+ * Creates the forward ETF2LTournament_OnReadyUp.
+ */
 void Ready_CreateForward() {
 	s_OnReadyUp = new GlobalForward("ETF2LTournament_OnReadyUp", ET_Hook, Param_Cell, Param_Cell, Param_Cell);
 }
 
+/**
+ * Listens to the commands that ready up a team or a player.
+ */
 void Ready_Init() {
 	AddCommandListener(Command_TeamReadyState, "tournament_readystate");
 	AddCommandListener(Command_PlayerReadyState, "tournament_player_readystate");
@@ -68,7 +74,7 @@ static bool IsReadyRequest(int client, int argc) {
 		return false;
 	}
 	int team = GetClientTeam(client);
-	if (team != TEAM_RED && team != TEAM_BLUE) {
+	if (team != TEAM_RED && team != TEAM_BLU) {
 		return false;
 	}
 	return Conditions_IsTournamentEnabled() && GameRules_GetProp("m_bInWaitingForPlayers");

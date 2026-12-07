@@ -46,11 +46,6 @@ public Plugin myinfo = {
 	url = ""
 };
 
-#define COMMAND_STATE "sm_etf2l_tournament_state"
-#define COMMAND_STATE_SHORT "sm_tournament"
-#define SUBCOMMAND_STATE "tournament"
-#define DESCRIPTION_STATE "The state of the tournament match"
-
 #include <etf2l-tournament-state/match>
 #include <etf2l-tournament-state/conditions>
 #include <etf2l-tournament-state/teams>
@@ -61,12 +56,9 @@ public Plugin myinfo = {
 #include <etf2l-tournament-state/events>
 #include <etf2l-tournament-state/api>
 #include <etf2l-tournament-state/summary>
+#include <etf2l-tournament-state/commands>
 
 bool g_LateLoad;
-
-GetoptSpec g_StateSpec;
-GetoptSpec g_StateShortSpec;
-GetoptSpec g_StateSubSpec;
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlength) {
 	Api_Init();
@@ -87,18 +79,7 @@ public void OnPluginStart() {
 	Events_Init();
 	Ready_Init();
 	AutoExecConfig(true, "etf2l-tournament-state");
-
-	g_StateSpec = DeclareState(new GetoptSpec(COMMAND_STATE));
-	g_StateShortSpec = DeclareState(new GetoptSpec(COMMAND_STATE_SHORT));
-	g_StateSubSpec = DeclareState(ETF2L_CreateCommandSpec(SUBCOMMAND_STATE));
-	RegConsoleCmd(COMMAND_STATE, Command_State, "sm_etf2l_tournament_state: the state of the tournament match");
-	RegConsoleCmd(COMMAND_STATE_SHORT, Command_StateShort, "sm_tournament: the state of the tournament match");
-}
-
-static GetoptSpec DeclareState(GetoptSpec spec) {
-	spec.Description(DESCRIPTION_STATE);
-	spec.Validate();
-	return spec;
+	Commands_Init();
 }
 
 // The etf2l plugin forgets its subcommands when it is reloaded, and this
@@ -116,7 +97,7 @@ public void OnLibraryAdded(const char[] name) {
 }
 
 static void RegisterWithEtf2l() {
-	ETF2L_RegisterCommand(SUBCOMMAND_STATE, Subcommand_State, DESCRIPTION_STATE);
+	ETF2L_RegisterCommand(SUBCOMMAND_STATE, Commands_OnStateSubcommand, DESCRIPTION_STATE);
 }
 
 public void OnMapStart() {
@@ -133,27 +114,4 @@ public void OnMapStart() {
 
 public void OnMapEnd() {
 	Match_Stop();
-}
-
-static Action Command_State(int client, int args) {
-	RunState(client, Getopt_ParseCommand(g_StateSpec, client));
-	return Plugin_Handled;
-}
-
-static Action Command_StateShort(int client, int args) {
-	RunState(client, Getopt_ParseCommand(g_StateShortSpec, client));
-	return Plugin_Handled;
-}
-
-static void Subcommand_State(int client, int args) {
-	RunState(client, ETF2L_ParseCommand(g_StateSubSpec, client));
-}
-
-// Takes the result of a parse, null when getopt has answered already.
-static void RunState(int client, GetoptResult opt) {
-	if (opt == null) {
-		return;
-	}
-	delete opt;
-	Summary_Tell(client);
 }

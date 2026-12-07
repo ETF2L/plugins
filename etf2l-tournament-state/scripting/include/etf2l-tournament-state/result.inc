@@ -44,18 +44,21 @@ enum struct MatchResult {
 
 static MatchResult s_Result;
 
-static ConVar s_ScoreCtf;
-static ConVar s_ScoreStopwatch;
-static ConVar s_ScoreOther;
+static ConVar s_CvarScoreCtf;
+static ConVar s_CvarScoreStopwatch;
+static ConVar s_CvarScoreOther;
 
+/**
+ * Creates the cvars that say what a mode's score counts.
+ */
 void Result_Init() {
-	s_ScoreCtf = CreateScoreConVar("sm_etf2l_tournament_state_score_ctf", "game",
-	                               "What the score of a ctf match counts: game (the flag captures) or rounds");
-	s_ScoreStopwatch = CreateScoreConVar(
+	s_CvarScoreCtf = CreateScoreConVar("sm_etf2l_tournament_state_score_ctf", "game",
+	                                   "What the score of a ctf match counts: game (the flag captures) or rounds");
+	s_CvarScoreStopwatch = CreateScoreConVar(
 		"sm_etf2l_tournament_state_score_stopwatch", "rounds",
 		"What the score of a stopwatch match counts: game (the captures) or rounds (the pairs won)");
-	s_ScoreOther = CreateScoreConVar("sm_etf2l_tournament_state_score_other", "game",
-	                                 "What the score of any other match counts: game (the round wins) or rounds");
+	s_CvarScoreOther = CreateScoreConVar("sm_etf2l_tournament_state_score_other", "game",
+	                                     "What the score of any other match counts: game (the round wins) or rounds");
 }
 
 // A value set while the plugin was not loaded is checked here.
@@ -102,6 +105,9 @@ static bool ParseScoreCount(const char[] value, ScoreCount &count) {
 	return false;
 }
 
+/**
+ * Starts the result of a new match of the mode at 0:0.
+ */
 void Result_Start(GameMode mode) {
 	MatchResult fresh;
 	fresh.known = true;
@@ -111,7 +117,9 @@ void Result_Start(GameMode mode) {
 	s_Result = fresh;
 }
 
-// The score of a match taken over is unknown, its game mode is not.
+/**
+ * The score of a match taken over is unknown, its game mode is not.
+ */
 void Result_Adopt(GameMode mode) {
 	MatchResult unknown;
 	unknown.mode = mode;
@@ -119,19 +127,31 @@ void Result_Adopt(GameMode mode) {
 	s_Result = unknown;
 }
 
-// Before the forwards of the match's end, which see the match still running.
+/**
+ * Before the forwards of the match's end, which see the match still running.
+ */
 void Result_Freeze() {
 	BankLiveScore();
 }
 
+/**
+ * Whether the match is played as stopwatch.
+ */
 bool Result_IsStopwatch() {
 	return s_Result.mode == GameMode_Stopwatch;
 }
 
+/**
+ * Whether the score is known: not before the first match since the plugin
+ * loaded, nor for a match taken over on a late load.
+ */
 bool Result_IsScoreKnown() {
 	return s_Result.known;
 }
 
+/**
+ * The team's score, -1 when it is not known.
+ */
 int Result_GetScore(ETF2LTournamentTeam team) {
 	if (!s_Result.known) {
 		return -1;
@@ -143,6 +163,10 @@ int Result_GetScore(ETF2LTournamentTeam team) {
 	return score;
 }
 
+/**
+ * The team with the higher score, ETF2LTeam_None on a tie or while the
+ * score is unknown.
+ */
 ETF2LTournamentTeam Result_GetWinner() {
 	int scoreA = Result_GetScore(ETF2LTeam_A);
 	int scoreB = Result_GetScore(ETF2LTeam_B);
@@ -152,7 +176,9 @@ ETF2LTournamentTeam Result_GetWinner() {
 	return scoreA > scoreB ? ETF2LTeam_A : ETF2LTeam_B;
 }
 
-// A new stopwatch pair counts the game's score from here.
+/**
+ * A new stopwatch pair counts the game's score from here.
+ */
 void Result_RoundStarted() {
 	if (!s_Result.known || s_Result.count != ScoreCount_Game || s_Result.readsLiveScore) {
 		return;
@@ -162,7 +188,9 @@ void Result_RoundStarted() {
 	s_Result.readsLiveScore = true;
 }
 
-// pairEnded: the win ended a stopwatch pair, as Stopwatch_RoundWon tells it.
+/**
+ * pairEnded: the win ended a stopwatch pair, as Stopwatch_RoundWon tells it.
+ */
 void Result_RoundWon(ETF2LTournamentTeam winner, bool fullRound, bool pairEnded) {
 	if (!s_Result.known || !fullRound) {
 		return;
@@ -193,7 +221,8 @@ static int LiveScoreOf(ETF2LTournamentTeam team) {
 }
 
 static ScoreCount ScoreCountOf(GameMode mode) {
-	ConVar convar = mode == GameMode_Ctf ? s_ScoreCtf : (mode == GameMode_Stopwatch ? s_ScoreStopwatch : s_ScoreOther);
+	ConVar convar = mode == GameMode_Ctf ? s_CvarScoreCtf :
+		(mode == GameMode_Stopwatch ? s_CvarScoreStopwatch : s_CvarScoreOther);
 	char value[SCORE_COUNT_LENGTH];
 	convar.GetString(value, sizeof(value));
 	ScoreCount count;

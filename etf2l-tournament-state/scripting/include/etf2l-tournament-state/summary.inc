@@ -11,9 +11,14 @@
 #endif
 #define _etf2l_tournament_state_summary_included
 
+#include <etf2l-common/duration>
+
 #define DURATION_LENGTH 16
 #define ROUNDS_LENGTH 64
 
+/**
+ * Tells the client (0: the server console) the state of the match.
+ */
 void Summary_Tell(int client) {
 	if (!Match_IsRunning()) {
 		TellLine(client, "No match");
@@ -26,7 +31,7 @@ void Summary_Tell(int client) {
 
 	int language = client == 0 ? LANG_SERVER : client;
 	char duration[DURATION_LENGTH];
-	FormatDuration(RoundToFloor(Match_SecondsSinceStart()), duration, sizeof(duration));
+	Duration_Format(RoundToFloor(Match_SecondsSinceStart()), duration, sizeof(duration));
 	int roundsPlayed = Match_GetRoundsPlayed();
 	char rounds[ROUNDS_LENGTH];
 	FormatEx(rounds, sizeof(rounds), "%T", roundsPlayed == 1 ? "One round played" : "Rounds played", language,
@@ -46,7 +51,7 @@ void Summary_Tell(int client) {
 		return;
 	}
 	char left[DURATION_LENGTH];
-	FormatDuration(timeLeft, left, sizeof(left));
+	Duration_Format(timeLeft, left, sizeof(left));
 	TellLine(client, "Time left", left);
 }
 
@@ -56,15 +61,4 @@ static void TellLine(int client, const char[] phrase, const char[] first = "", c
 		return;
 	}
 	ETF2L_PrintToChat(client, "%t", phrase, first, second);
-}
-
-// "m:ss", or "h:mm:ss" from an hour on.
-static void FormatDuration(int seconds, char[] buffer, int maxlength) {
-	int hours = seconds / 3600;
-	int minutes = seconds / 60 % 60;
-	if (hours > 0) {
-		FormatEx(buffer, maxlength, "%d:%02d:%02d", hours, minutes, seconds % 60);
-		return;
-	}
-	FormatEx(buffer, maxlength, "%d:%02d", minutes, seconds % 60);
 }

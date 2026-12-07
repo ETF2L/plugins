@@ -16,6 +16,9 @@
 // ETF2LTournament_OnAboutToEnd fires when the time limit has this many seconds left.
 #define ABOUT_TO_END_SECONDS 5
 
+/**
+ * Hooks the game's events the match follows.
+ */
 void Events_Init() {
 	// The countdown starts.
 	HookEvent("teamplay_round_restart_seconds", Event_RoundRestartSeconds, EventHookMode_PostNoCopy);
@@ -92,7 +95,7 @@ static void Event_PlayerTeam(Event event, const char[] name, bool dontBroadcast)
 // countdown and joins a team again resumes it. Only after both teams were
 // ready (a match runs), so a single person can still ready both teams.
 static void Frame_CheckTeamsEmpty(any data) {
-	if (!Match_IsRunning() || GetTeamClientCount(TEAM_RED) + GetTeamClientCount(TEAM_BLUE) > 0) {
+	if (!Match_IsRunning() || GetTeamClientCount(TEAM_RED) + GetTeamClientCount(TEAM_BLU) > 0) {
 		return;
 	}
 	ETF2L_LogInfo("The teams emptied during the match: restarting the tournament");

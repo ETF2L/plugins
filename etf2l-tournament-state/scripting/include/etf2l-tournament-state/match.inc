@@ -16,9 +16,9 @@
 #endif
 #define _etf2l_tournament_state_match_included
 
+#include <etf2l-common/game>
+
 #define UNKNOWN_TIME -1.0
-#define TEAM_RED 2
-#define TEAM_BLUE 3
 // A match stopped within this many seconds of its start counts as never begun.
 #define RESET_GRACE_SECONDS 60.0
 // On ctf maps a game over only ends the match within the bonus time and
@@ -54,6 +54,10 @@ static GlobalForward s_OnRoundWon;
 static GlobalForward s_OnRoundStalemate;
 static GlobalForward s_OnAboutToEnd;
 
+/**
+ * Creates the forwards of the match: start, reset, end, round start, round
+ * won, stalemate and about to end.
+ */
 void Match_CreateForwards() {
 	s_OnStart = new GlobalForward("ETF2LTournament_OnStart", ET_Ignore);
 	s_OnReset = new GlobalForward("ETF2LTournament_OnReset", ET_Ignore);
@@ -66,7 +70,9 @@ void Match_CreateForwards() {
 	s_OnAboutToEnd = new GlobalForward("ETF2LTournament_OnAboutToEnd", ET_Ignore);
 }
 
-// A new map has no match and no rounds; the last match's times are gone.
+/**
+ * A new map has no match and no rounds; the last match's times are gone.
+ */
 void Match_ForgetMap() {
 	MatchState empty;
 	empty.startTime = UNKNOWN_TIME;
@@ -75,42 +81,73 @@ void Match_ForgetMap() {
 	s_Match = empty;
 }
 
+/**
+ * Whether a match runs.
+ */
 bool Match_IsRunning() {
 	return s_Match.inMatch;
 }
 
+/**
+ * Whether the match is in the bonus time after a round win.
+ */
 bool Match_IsBonusRoundTime() {
 	return s_Match.bonusRoundTime;
 }
 
+/**
+ * Whether the match's first round started.
+ */
 bool Match_HasFirstRoundStarted() {
 	return s_Match.firstRoundStarted;
 }
 
+/**
+ * Whether the ready-up countdown runs.
+ */
 bool Match_IsCountdownRunning() {
 	return s_Match.countdownRunning;
 }
 
+/**
+ * The rounds the match has played.
+ */
 int Match_GetRoundsPlayed() {
 	return s_Match.roundsPlayed;
 }
 
+/**
+ * The engine time the match started at.
+ */
 float Match_GetStartTime() {
 	return s_Match.startTime;
 }
 
+/**
+ * The engine time the last round started at.
+ */
 float Match_GetLastRoundStart() {
 	return s_Match.lastRoundStart;
 }
 
+/**
+ * The engine time the last round ended at.
+ */
 float Match_GetLastRoundEnd() {
 	return s_Match.lastRoundEnd;
 }
 
+/**
+ * The seconds since the match started.
+ */
 float Match_SecondsSinceStart() {
 	return GetEngineTime() - s_Match.startTime;
 }
 
+/**
+ * Starts a match while the tournament mode is on and none runs;
+ * isCountdownStart for one whose ready-up countdown started.
+ */
 void Match_Start(bool isCountdownStart) {
 	if (s_Match.inMatch || !Conditions_IsTournamentEnabled()) {
 		return;
@@ -123,16 +160,20 @@ void Match_Start(bool isCountdownStart) {
 	Call_Finish();
 }
 
-// A late load in the ready-up countdown: the match starts now, without a
-// forward.
+/**
+ * A late load in the ready-up countdown: the match starts now, without a
+ * forward.
+ */
 void Match_AdoptCountdown() {
 	Begin(GetEngineTime(), true);
 	s_Match.countdownRunning = true;
 	ETF2L_LogInfo("Adopted a running match in its ready-up countdown");
 }
 
-// A late load in a round, without a forward: the match started with its
-// first round, and the last round start is unknown.
+/**
+ * A late load in a round, without a forward: the match started with its
+ * first round, and the last round start is unknown.
+ */
 void Match_AdoptRound(float secondsSinceFirstRound, int roundsPlayed, bool isBonusRoundTime) {
 	Begin(GetEngineTime() - secondsSinceFirstRound, true);
 	s_Match.firstRoundStarted = true;
@@ -161,9 +202,11 @@ static void Begin(float startTime, bool isAdopted) {
 	Stopwatch_Start(isStopwatch);
 }
 
-// A team unreadied, the tournament restarted or was turned off, or the map
-// ends: within a minute of the start the match is reset, later it ends
-// midgame.
+/**
+ * A team unreadied, the tournament restarted or was turned off, or the map
+ * ends: within a minute of the start the match is reset, later it ends
+ * midgame.
+ */
 void Match_Stop() {
 	if (!s_Match.inMatch) {
 		return;
@@ -171,12 +214,14 @@ void Match_Stop() {
 	Leave(Match_SecondsSinceStart() > RESET_GRACE_SECONDS ? MatchExit_EndedMidgame : MatchExit_Reset);
 }
 
-// tf_game_over or teamplay_game_over. Other events such as the round win may
-// come in the same frame. A log with the game over before the round win has
-// no valid rounds for logs.tf, so the end waits for the next frame. On ctf
-// maps, as in F2's match.inc, only a game over at the end of a round win's
-// bonus time counts; F2's 7.5 seconds were the shortest bonus time plus the
-// margin, which a longer mp_bonusroundtime outlasted.
+/**
+ * tf_game_over or teamplay_game_over. Other events such as the round win may
+ * come in the same frame. A log with the game over before the round win has
+ * no valid rounds for logs.tf, so the end waits for the next frame. On ctf
+ * maps, as in F2's match.inc, only a game over at the end of a round win's
+ * bonus time counts; F2's 7.5 seconds were the shortest bonus time plus the
+ * margin, which a longer mp_bonusroundtime outlasted.
+ */
 void Match_GameOver() {
 	if (!s_Match.inMatch) {
 		return;
@@ -221,6 +266,9 @@ static void Leave(MatchExit matchExit) {
 	s_Match.inMatch = false;
 }
 
+/**
+ * A round of the match started.
+ */
 void Match_RoundStarted() {
 	if (!s_Match.inMatch) {
 		return;
@@ -242,8 +290,10 @@ void Match_RoundStarted() {
 	Call_Finish();
 }
 
-// The colors are still the round's: TF2 swaps them at the next round's
-// respawn. A winner of team 0 is a stalemate.
+/**
+ * The colors are still the round's: TF2 swaps them at the next round's
+ * respawn. A winner of team 0 is a stalemate.
+ */
 void Match_RoundWon(int winnerColor, bool fullRound, ETF2LWinReason reason, float duration) {
 	if (!s_Match.inMatch) {
 		return;
@@ -279,7 +329,9 @@ static int RoundOfWin(bool fullRound) {
 	return fullRound ? s_Match.roundsPlayed : s_Match.roundsPlayed + 1;
 }
 
-// teamplay_setup_finished: the stopwatch's clock of the half starts.
+/**
+ * teamplay_setup_finished: the stopwatch's clock of the half starts.
+ */
 void Match_SetupFinished() {
 	if (!s_Match.inMatch) {
 		return;
@@ -287,8 +339,10 @@ void Match_SetupFinished() {
 	Stopwatch_SetupFinished();
 }
 
-// teamplay_point_captured by the color: the stopwatch's capture times. A
-// capture that won the round comes after the win, which took it into account.
+/**
+ * teamplay_point_captured by the color: the stopwatch's capture times. A
+ * capture that won the round comes after the win, which took it into account.
+ */
 void Match_PointCaptured(int cappingColor) {
 	if (!s_Match.inMatch || s_Match.bonusRoundTime) {
 		return;
@@ -296,7 +350,9 @@ void Match_PointCaptured(int cappingColor) {
 	Stopwatch_PointCaptured(cappingColor);
 }
 
-// Once per match.
+/**
+ * Once per match.
+ */
 void Match_AboutToEnd() {
 	if (!s_Match.inMatch || s_Match.aboutToEndFired) {
 		return;

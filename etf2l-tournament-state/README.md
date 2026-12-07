@@ -285,7 +285,7 @@ in chat, `--help` prints the help to the console and `See console for output.` t
 argument prints the error and `See console for output.` to chat, and the error and the help to
 the console.
 
-The state is one or two lines: what the match does now, then its clock. Durations are `m:ss`, or
+The state is one or two lines: what the match does now, then its clock. Durations are `mm:ss`, or
 `h:mm:ss` from an hour on.
 
 | First line | When |

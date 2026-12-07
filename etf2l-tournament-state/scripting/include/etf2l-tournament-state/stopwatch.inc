@@ -60,16 +60,23 @@ enum struct StopwatchPair {
 
 static StopwatchPair s_Pair;
 
-// Before any match: nothing is known.
+/**
+ * Before any match: nothing is known.
+ */
 void Stopwatch_Forget() {
 	s_Pair = NewPair(false, UNKNOWN_PAIR_START);
 }
 
+/**
+ * Starts the first pair of a new match.
+ */
 void Stopwatch_Start(bool isStopwatch) {
 	s_Pair = NewPair(isStopwatch, 0);
 }
 
-// A match taken over on a late load: the half is unknown until a pair ends.
+/**
+ * A match taken over on a late load: the half is unknown until a pair ends.
+ */
 void Stopwatch_Adopt(bool isStopwatch) {
 	s_Pair = NewPair(isStopwatch, UNKNOWN_PAIR_START);
 }
@@ -91,20 +98,33 @@ static void ForgetCaptures(StopwatchPair pair) {
 	pair.firstHalfWholeSeconds = 0;
 }
 
-// UNKNOWN_HALF outside stopwatch too: only a stopwatch match sets a half.
+/**
+ * UNKNOWN_HALF outside stopwatch too: only a stopwatch match sets a half.
+ */
 int Stopwatch_GetHalf() {
 	return s_Pair.half;
 }
 
+/**
+ * The points the team captured as attackers in the running (or last)
+ * pair; -1 while it has not attacked yet in the pair.
+ */
 int Stopwatch_GetCaptures(ETF2LTournamentTeam team) {
 	return s_Pair.captures[team];
 }
 
+/**
+ * The game time from the end of setup to the team's last capture in the
+ * running (or last) pair; -1.0 when it captured nothing or has not
+ * attacked yet.
+ */
 float Stopwatch_GetCaptureSeconds(ETF2LTournamentTeam team) {
 	return s_Pair.captureSeconds[team];
 }
 
-// The stages of a multi-stage map start rounds within the same half.
+/**
+ * The stages of a multi-stage map start rounds within the same half.
+ */
 void Stopwatch_RoundStarted(int roundsPlayed) {
 	if (!s_Pair.isStopwatch) {
 		return;
@@ -129,7 +149,9 @@ void Stopwatch_RoundStarted(int roundsPlayed) {
 	}
 }
 
-// Only the first setup of a half counts.
+/**
+ * Only the first setup of a half counts.
+ */
 void Stopwatch_SetupFinished() {
 	if (!s_Pair.isStopwatch || s_Pair.half == UNKNOWN_HALF || s_Pair.setupEnded) {
 		return;
@@ -138,6 +160,10 @@ void Stopwatch_SetupFinished() {
 	s_Pair.setupEndTime = GetGameTime();
 }
 
+/**
+ * A point was captured by the team of the color; notes the time of the
+ * attackers' captures in the second half.
+ */
 void Stopwatch_PointCaptured(int cappingColor) {
 	if (!s_Pair.isStopwatch || s_Pair.half != 2 || cappingColor != Teams_GetColorOfRole(TEAM_ROLE_ATTACKERS)) {
 		return;
@@ -154,8 +180,10 @@ static float SecondsOfCaptureNow() {
 	return remaining < 0.0 ? UNKNOWN_TIME : float(s_Pair.firstHalfWholeSeconds) - remaining;
 }
 
-// After the rounds played were counted. Returns whether the win ended the
-// pair's second half.
+/**
+ * After the rounds played were counted. Returns whether the win ended the
+ * pair's second half.
+ */
 bool Stopwatch_RoundWon(int winnerColor, bool fullRound, int roundsPlayed) {
 	if (!s_Pair.isStopwatch || !fullRound) {
 		return false;
@@ -222,7 +250,7 @@ static float GetTimerRemaining() {
 
 // -1 when there is none, which is logged.
 static int FindStopwatchTimer() {
-	int resource = FindEntityByClassname(-1, "tf_objective_resource");
+	int resource = Game_FindObjectiveResource();
 	int timer = resource == -1 ? 0 : GetEntProp(resource, Prop_Send, "m_iStopWatchTimer");
 	if (timer <= 0 || !IsValidEntity(timer)) {
 		ETF2L_LogError("No stopwatch timer in stopwatch half %d: capture seconds unknown", s_Pair.half);

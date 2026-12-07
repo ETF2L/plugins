@@ -16,6 +16,10 @@
 #endif
 #define _etf2l_tournament_state_adopt_included
 
+/**
+ * Takes over a match that ran before a late load: its countdown, or its
+ * running round.
+ */
 void Adopt_RunningMatch() {
 	if (!Conditions_IsTournamentEnabled()) {
 		return;
