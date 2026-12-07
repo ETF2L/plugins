@@ -111,7 +111,7 @@ enum struct Registry {
 	// callbacks are the registry's from now on.
 	void Insert(const any[] element) {
 		this.elements.PushArray(element);
-		this.elements.SortCustom(Registry_CompareElements);
+		this.elements.SortCustom(CompareElements);
 	}
 
 	// Removes the plugin's registration of that name. False when the plugin
@@ -138,7 +138,7 @@ enum struct Registry {
 			return false;
 		}
 		this.elements.GetArray(index, element);
-		return Registry_IsOwnerRunning(index, this.elements);
+		return IsOwnerRunning(index, this.elements);
 	}
 
 	// A copy of the elements of running plugins, in their order, for the
@@ -148,7 +148,7 @@ enum struct Registry {
 		this.RemoveDead();
 		ArrayList running = this.elements.Clone();
 		for (int i = running.Length - 1; i >= 0; i--) {
-			if (!Registry_IsOwnerRunning(i, running)) {
+			if (!IsOwnerRunning(i, running)) {
 				running.Erase(i);
 			}
 		}
@@ -191,26 +191,28 @@ enum struct Registry {
 	void RemoveAt(int index) {
 		Registration registration;
 		this.elements.GetArray(index, registration, sizeof(registration));
-		Registry_DeleteCallbackLater(registration.callback);
-		Registry_DeleteCallbackLater(registration.displayCallback);
+		DeleteCallbackLater(registration.callback);
+		DeleteCallbackLater(registration.displayCallback);
 		this.elements.Erase(index);
 	}
 }
 
-// Reads a native parameter into name; false when it is no registered name,
-// such as one too long for name, which is then cut off and names nothing.
-stock bool Registry_ReadNameParam(int param, char[] name, int maxlength) {
+/**
+ * Reads a native parameter into name; false when it is no registered name,
+ * such as one too long for name, which is then cut off and names nothing.
+ */
+bool Registry_ReadNameParam(int param, char[] name, int maxlength) {
 	GetNativeString(param, name, maxlength);
 	int length;
 	GetNativeStringLength(param, length);
-	return length < maxlength && Registry_IsName(name);
+	return length < maxlength && IsName(name);
 }
 
 // Whether name is a registered name, a subcommand name or menu entry id: a
 // lower case letter, then lower case letters, digits, "_" and "-", at most
 // REGISTERED_NAME_LENGTH - 1 characters. A subcommand is a command of the
 // getopt spec of sm_etf2l, whose names start with a letter.
-static bool Registry_IsName(const char[] name) {
+static bool IsName(const char[] name) {
 	int length = strlen(name);
 	if (length == 0 || length >= REGISTERED_NAME_LENGTH) {
 		return false;
@@ -228,15 +230,17 @@ static bool Registry_IsName(const char[] name) {
 	return true;
 }
 
-// Whether the plugin a callback belongs to is still loaded: SourceMod takes
-// the functions of an unloaded plugin out of every forward.
-stock bool Registry_IsCallbackAlive(PrivateForward callback) {
+/**
+ * Whether the plugin a callback belongs to is still loaded: SourceMod takes
+ * the functions of an unloaded plugin out of every forward.
+ */
+bool Registry_IsCallbackAlive(PrivateForward callback) {
 	return callback != null && callback.FunctionCount > 0;
 }
 
 // Whether the owner of the registration at an index runs: a paused or
 // failed plugin is not called by SourceMod.
-static bool Registry_IsOwnerRunning(int index, ArrayList elements) {
+static bool IsOwnerRunning(int index, ArrayList elements) {
 	Registration registration;
 	elements.GetArray(index, registration, sizeof(registration));
 	return GetPluginStatus(registration.owner) == Plugin_Running;
@@ -245,17 +249,17 @@ static bool Registry_IsOwnerRunning(int index, ArrayList elements) {
 // Deletes a callback on the next frame. A registration can be removed from
 // inside its own callback, and a forward must outlive the call it is
 // running.
-static void Registry_DeleteCallbackLater(PrivateForward callback) {
+static void DeleteCallbackLater(PrivateForward callback) {
 	if (callback != null) {
-		RequestFrame(Registry_Frame_DeleteCallback, callback);
+		RequestFrame(Frame_DeleteCallback, callback);
 	}
 }
 
-static void Registry_Frame_DeleteCallback(PrivateForward callback) {
+static void Frame_DeleteCallback(PrivateForward callback) {
 	delete callback;
 }
 
-static int Registry_CompareElements(int index1, int index2, Handle array, Handle hndl) {
+static int CompareElements(int index1, int index2, Handle array, Handle hndl) {
 	ArrayList elements = view_as<ArrayList>(array);
 	Registration first;
 	elements.GetArray(index1, first, sizeof(first));

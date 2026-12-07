@@ -33,15 +33,20 @@ static char s_Prefix[ETF2L_PREFIX_LENGTH];
 // already or not: Branding_RegisterCommands checks that.
 static ArrayList s_Commands;
 
-stock void Branding_CreateNatives() {
-	CreateNative("ETF2L_GetPrefix", Branding_Native_GetPrefix);
-	CreateNative("ETF2L_ReadShortName", Branding_Native_ReadShortName);
-	CreateNative("ETF2L_ReadLongName", Branding_Native_ReadLongName);
+/**
+ * Creates the natives of the league's prefix and names.
+ */
+void Branding_CreateNatives() {
+	CreateNative("ETF2L_GetPrefix", Native_GetPrefix);
+	CreateNative("ETF2L_ReadShortName", Native_ReadShortName);
+	CreateNative("ETF2L_ReadLongName", Native_ReadLongName);
 }
 
-// Reads branding.cfg: the built-in names and prefix, replaced by those the
-// file gives, and its usable commands.
-stock void Branding_Load() {
+/**
+ * Reads branding.cfg: the built-in names and prefix, replaced by those the
+ * file gives, and its usable commands.
+ */
+void Branding_Load() {
 	s_Commands = new ArrayList(ByteCountToCells(BRANDING_COMMAND_LENGTH));
 	bool hasPrefix = Branding_ReadFile();
 	// The short name is the operator's text like the prefix: its codes count.
@@ -50,10 +55,12 @@ stock void Branding_Load() {
 	}
 }
 
-// Registers sm_etf2l and every command of the file with the callback; a
-// command that exists already is logged and left out.
-stock void Branding_RegisterCommands(ConCmd callback) {
-	Branding_RegisterCommand(BRANDING_COMMAND_PREFIX ... BRANDING_BUILT_IN_NAME, callback);
+/**
+ * Registers sm_etf2l and every command of the file with the callback; a
+ * command that exists already is logged and left out.
+ */
+void Branding_RegisterCommands(ConCmd callback) {
+	RegisterCommand(BRANDING_COMMAND_PREFIX ... BRANDING_BUILT_IN_NAME, callback);
 	for (int i = 0; i < s_Commands.Length; i++) {
 		char command[BRANDING_COMMAND_LENGTH];
 		s_Commands.GetString(i, command, sizeof(command));
@@ -61,15 +68,18 @@ stock void Branding_RegisterCommands(ConCmd callback) {
 			ETF2L_LogError("%s: %s exists already, it is not registered", BRANDING_PATH, command);
 			continue;
 		}
-		Branding_RegisterCommand(command, callback);
+		RegisterCommand(command, callback);
 	}
 }
 
-stock void Branding_GetLongName(char[] name, int maxlength) {
+/**
+ * The league's long name of branding.cfg.
+ */
+void Branding_GetLongName(char[] name, int maxlength) {
 	strcopy(name, maxlength, s_LongName);
 }
 
-static void Branding_RegisterCommand(const char[] command, ConCmd callback) {
+static void RegisterCommand(const char[] command, ConCmd callback) {
 	char description[256];
 	FormatEx(description, sizeof(description),
 	         "%s [subcommand] [arguments]: the %s menu, or a subcommand of one of its plugins", command, s_LongName);
@@ -92,7 +102,7 @@ static bool Branding_ReadFile() {
 	bool hasPrefix = false;
 	if (file.GotoFirstSubKey(false)) {
 		do {
-			hasPrefix = Branding_ReadKey(file) || hasPrefix;
+			hasPrefix = ReadKey(file) || hasPrefix;
 		} while (file.GotoNextKey(false));
 	}
 	delete file;
@@ -102,17 +112,17 @@ static bool Branding_ReadFile() {
 // Reads the key the file is at; true when it is the prefix. KeyValues
 // gives a key in the case it was first seen in by any plugin, so its case
 // does not count.
-static bool Branding_ReadKey(KeyValues file) {
+static bool ReadKey(KeyValues file) {
 	char key[32];
 	file.GetSectionName(key, sizeof(key));
 	char value[BRANDING_COMMANDS_LENGTH];
 	file.GetString(NULL_STRING, value, sizeof(value));
 	if (StrEqual(key, "short", false)) {
-		Branding_ReadName(key, value, s_ShortName, sizeof(s_ShortName));
+		ReadName(key, value, s_ShortName, sizeof(s_ShortName));
 		return false;
 	}
 	if (StrEqual(key, "long", false)) {
-		Branding_ReadName(key, value, s_LongName, sizeof(s_LongName));
+		ReadName(key, value, s_LongName, sizeof(s_LongName));
 		return false;
 	}
 	if (StrEqual(key, "prefix", false)) {
@@ -120,7 +130,7 @@ static bool Branding_ReadKey(KeyValues file) {
 		return true;
 	}
 	if (StrEqual(key, "commands", false)) {
-		Branding_ReadCommands(value);
+		ReadCommands(value);
 		return false;
 	}
 	// The file's text is logged as it is, not as codes.
@@ -132,7 +142,7 @@ static bool Branding_ReadKey(KeyValues file) {
 
 // An empty name or one too long for the buffer is logged and leaves the
 // name as it is.
-static void Branding_ReadName(const char[] key, const char[] value, char[] name, int maxlength) {
+static void ReadName(const char[] key, const char[] value, char[] name, int maxlength) {
 	char shownName[ETF2L_LEAGUE_NAME_LENGTH + ETF2L_ESCAPE_BYTES];
 	ETF2L_Escape(name, shownName, sizeof(shownName));
 	if (value[0] == '\0') {
@@ -148,7 +158,7 @@ static void Branding_ReadName(const char[] key, const char[] value, char[] name,
 
 // The names of the commands, separated by whitespace, each lowered and
 // checked.
-static void Branding_ReadCommands(const char[] value) {
+static void ReadCommands(const char[] value) {
 	int start = 0;
 	while (value[start] != '\0') {
 		if (IsCharSpace(value[start])) {
@@ -161,12 +171,12 @@ static void Branding_ReadCommands(const char[] value) {
 		}
 		char name[BRANDING_COMMANDS_LENGTH];
 		strcopy(name, end - start + 1, value[start]);
-		Branding_AddCommand(name);
+		AddCommand(name);
 		start = end;
 	}
 }
 
-static void Branding_AddCommand(const char[] typed) {
+static void AddCommand(const char[] typed) {
 	char name[BRANDING_COMMANDS_LENGTH];
 	strcopy(name, sizeof(name), typed);
 	for (int i = 0; name[i] != '\0'; i++) {
@@ -174,7 +184,7 @@ static void Branding_AddCommand(const char[] typed) {
 	}
 	char shownName[sizeof(name) + ETF2L_ESCAPE_BYTES];
 	ETF2L_Escape(typed, shownName, sizeof(shownName));
-	if (!Branding_IsCommandName(name)) {
+	if (!IsCommandName(name)) {
 		ETF2L_LogError("%s: \"%s\" is no command name (a to z, 0 to 9 and _, at most %d of them)", BRANDING_PATH,
 		               shownName, BRANDING_NAME_MAX_LENGTH);
 		return;
@@ -194,7 +204,7 @@ static void Branding_AddCommand(const char[] typed) {
 
 // Whether the lowered name has 1 to BRANDING_NAME_MAX_LENGTH bytes, each a
 // to z, 0 to 9 or _.
-static bool Branding_IsCommandName(const char[] name) {
+static bool IsCommandName(const char[] name) {
 	int length = strlen(name);
 	if (length == 0 || length > BRANDING_NAME_MAX_LENGTH) {
 		return false;
@@ -209,17 +219,17 @@ static bool Branding_IsCommandName(const char[] name) {
 	return true;
 }
 
-static any Branding_Native_GetPrefix(Handle plugin, int numParams) {
+static any Native_GetPrefix(Handle plugin, int numParams) {
 	SetNativeString(1, s_Prefix, GetNativeCell(2));
 	return 0;
 }
 
-static any Branding_Native_ReadShortName(Handle plugin, int numParams) {
+static any Native_ReadShortName(Handle plugin, int numParams) {
 	SetNativeString(1, s_ShortName, GetNativeCell(2));
 	return 0;
 }
 
-static any Branding_Native_ReadLongName(Handle plugin, int numParams) {
+static any Native_ReadLongName(Handle plugin, int numParams) {
 	SetNativeString(1, s_LongName, GetNativeCell(2));
 	return 0;
 }

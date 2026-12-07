@@ -17,30 +17,39 @@
 
 #define STYLE_COLORS_PATH "configs/etf2l/colors.cfg"
 
-static ConVar s_LogLevel;
+static ConVar s_CvarLogLevel;
 // The colors of the roles by name, the built-in ones replaced by
 // colors.cfg.
 static StringMap s_RoleColors;
 
-stock void Style_Init() {
-	s_LogLevel = CreateConVar("sm_etf2l_log_level", "info",
-	                          "Lowest level of ETF2L log lines: debug, info, warning or error");
-	s_LogLevel.AddChangeHook(Style_OnLogLevelChanged);
+/**
+ * Creates sm_etf2l_log_level and sets the built-in role colors.
+ */
+void Style_Init() {
+	s_CvarLogLevel = CreateConVar("sm_etf2l_log_level", "info",
+	                              "Lowest level of ETF2L log lines: debug, info, warning or error");
+	s_CvarLogLevel.AddChangeHook(OnLogLevelChanged);
 	s_RoleColors = new StringMap();
-	Style_SetBuiltInColors();
+	SetBuiltInColors();
 }
 
-stock void Style_CreateNatives() {
-	CreateNative("ETF2L_LookupRoleColor", Style_Native_LookupRoleColor);
-	CreateNative("ETF2L_GetLogLevel", Style_Native_GetLogLevel);
-	CreateNative("ETF2L_GetPanelLabel", Style_Native_GetPanelLabel);
+/**
+ * Creates the natives of the role colors, the log level and the panel
+ * labels.
+ */
+void Style_CreateNatives() {
+	CreateNative("ETF2L_LookupRoleColor", Native_LookupRoleColor);
+	CreateNative("ETF2L_GetLogLevel", Native_GetLogLevel);
+	CreateNative("ETF2L_GetPanelLabel", Native_GetPanelLabel);
 }
 
-// Reads the colors again: the built-in ones, replaced by those colors.cfg
-// gives. A role the file does not know or a color that is no "RRGGBB" is
-// logged and left at its built-in color.
-stock void Style_LoadColors() {
-	Style_SetBuiltInColors();
+/**
+ * Reads the colors again: the built-in ones, replaced by those colors.cfg
+ * gives. A role the file does not know or a color that is no "RRGGBB" is
+ * logged and left at its built-in color.
+ */
+void Style_LoadColors() {
+	SetBuiltInColors();
 
 	char path[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, path, sizeof(path), STYLE_COLORS_PATH);
@@ -61,7 +70,7 @@ stock void Style_LoadColors() {
 	delete file;
 }
 
-static void Style_SetBuiltInColors() {
+static void SetBuiltInColors() {
 	s_RoleColors.Clear();
 	for (int i = 0; i < ETF2L_GetRoleCount(); i++) {
 		char role[ETF2L_ROLE_LENGTH];
@@ -97,7 +106,7 @@ static void Style_ReadColor(KeyValues file) {
 	s_RoleColors.SetString(role, hex);
 }
 
-static void Style_OnLogLevelChanged(ConVar cvar, const char[] oldValue, const char[] newValue) {
+static void OnLogLevelChanged(ConVar cvar, const char[] oldValue, const char[] newValue) {
 	ETF2LLogLevel level;
 	if (!ETF2L_ParseLogLevel(newValue, level)) {
 		char shownValue[64];
@@ -106,7 +115,7 @@ static void Style_OnLogLevelChanged(ConVar cvar, const char[] oldValue, const ch
 	}
 }
 
-static any Style_Native_LookupRoleColor(Handle plugin, int numParams) {
+static any Native_LookupRoleColor(Handle plugin, int numParams) {
 	char role[ETF2L_ROLE_LENGTH];
 	GetNativeString(1, role, sizeof(role));
 	char color[ETF2L_COLOR_LENGTH];
@@ -117,15 +126,15 @@ static any Style_Native_LookupRoleColor(Handle plugin, int numParams) {
 	return true;
 }
 
-static any Style_Native_GetLogLevel(Handle plugin, int numParams) {
+static any Native_GetLogLevel(Handle plugin, int numParams) {
 	char name[16];
-	s_LogLevel.GetString(name, sizeof(name));
+	s_CvarLogLevel.GetString(name, sizeof(name));
 	ETF2LLogLevel level = ETF2LLog_Info;
 	ETF2L_ParseLogLevel(name, level);
 	return level;
 }
 
-static any Style_Native_GetPanelLabel(Handle plugin, int numParams) {
+static any Native_GetPanelLabel(Handle plugin, int numParams) {
 	int client = GetNativeCell(1);
 	if (client < 0 || client > MaxClients) {
 		return ThrowNativeError(SP_ERROR_INDEX, "Invalid client index %d", client);

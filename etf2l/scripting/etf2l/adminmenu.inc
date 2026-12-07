@@ -23,25 +23,31 @@
 // Null while the admin menu has no item of ours.
 static TopMenu s_AdminMenu;
 
-// Adds the item to an admin menu that is there already when the plugin
-// starts; one that comes later announces itself (AdminMenu_OnReady).
-stock void AdminMenu_Init() {
+/**
+ * Adds the item to an admin menu that is there already when the plugin
+ * starts; one that comes later announces itself (AdminMenu_OnReady).
+ */
+void AdminMenu_Init() {
 	TopMenu menu;
 	if (LibraryExists("adminmenu") && (menu = GetAdminTopMenu()) != null) {
 		AdminMenu_OnReady(menu);
 	}
 }
 
-// For the plugin's OnLibraryRemoved: the item went with the admin menu.
-stock void AdminMenu_OnLibraryRemoved(const char[] name) {
+/**
+ * For the plugin's OnLibraryRemoved: the item went with the admin menu.
+ */
+void AdminMenu_OnLibraryRemoved(const char[] name) {
 	if (StrEqual(name, "adminmenu")) {
 		s_AdminMenu = null;
 	}
 }
 
-// For the plugin's OnAdminMenuReady: adds the item to the admin menu,
-// unless it has it already.
-stock void AdminMenu_OnReady(TopMenu menu) {
+/**
+ * For the plugin's OnAdminMenuReady: adds the item to the admin menu,
+ * unless it has it already.
+ */
+void AdminMenu_OnReady(TopMenu menu) {
 	if (menu == s_AdminMenu) {
 		return;
 	}
@@ -50,29 +56,33 @@ stock void AdminMenu_OnReady(TopMenu menu) {
 		ETF2L_LogError("The admin menu has no category \"%s\" for the ETF2L item", ADMINMENU_SERVERCOMMANDS);
 		return;
 	}
-	if (menu.AddItem(ADMINMENU_ITEM, AdminMenu_Item, serverCommands) == INVALID_TOPMENUOBJECT) {
+	if (menu.AddItem(ADMINMENU_ITEM, Item, serverCommands) == INVALID_TOPMENUOBJECT) {
 		ETF2L_LogError("The admin menu refused the ETF2L item \"%s\"", ADMINMENU_ITEM);
 		return;
 	}
 	s_AdminMenu = menu;
 }
 
-// Whether a client can be sent back to the admin menu.
-stock bool AdminMenu_IsAvailable() {
+/**
+ * Whether a client can be sent back to the admin menu.
+ */
+bool AdminMenu_IsAvailable() {
 	return s_AdminMenu != null;
 }
 
-// Shows the client the category of the admin menu they were in last, which
-// is "Server Commands" for one who came through our item.
-stock void AdminMenu_ShowLastCategory(int client) {
+/**
+ * Shows the client the category of the admin menu they were in last, which
+ * is "Server Commands" for one who came through our item.
+ */
+void AdminMenu_ShowLastCategory(int client) {
 	if (s_AdminMenu == null) {
 		return;
 	}
 	s_AdminMenu.Display(client, TopMenuPosition_LastCategory);
 }
 
-static void AdminMenu_Item(TopMenu menu, TopMenuAction action, TopMenuObject item, int client, char[] buffer,
-                           int maxlength) {
+static void Item(TopMenu menu, TopMenuAction action, TopMenuObject item, int client, char[] buffer,
+                 int maxlength) {
 	switch (action) {
 		case TopMenuAction_DisplayOption: {
 			Branding_GetLongName(buffer, maxlength);

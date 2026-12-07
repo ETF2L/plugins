@@ -25,6 +25,7 @@
 #define PLUGIN_VERSION ETF2L_VERSION
 
 #include <etf2l>
+#include <etf2l-common/strings>
 #include "etf2l/commands.inc"
 #include "etf2l/menu.inc"
 #include "etf2l/adminmenu.inc"

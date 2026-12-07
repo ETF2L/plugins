@@ -38,20 +38,28 @@ static bool s_CameFromAdminMenu[MAXPLAYERS + 1];
 // none does.
 static Handle s_Selecting[MAXPLAYERS + 1];
 
-stock void Menu_Init() {
+/**
+ * Creates the registry of the menu entries.
+ */
+void Menu_Init() {
 	s_Entries.Init(sizeof(MenuEntry), "menu entry", "id", "select callback", "was already added",
 	               MENU_OVERRIDE_PREFIX);
 }
 
-stock void Menu_CreateNatives() {
+/**
+ * Creates the natives of the ETF2L menu.
+ */
+void Menu_CreateNatives() {
 	CreateNative("ETF2L_AddMenuEntry", Menu_Native_Add);
 	CreateNative("ETF2L_RemoveMenuEntry", Menu_Native_Remove);
 	CreateNative("ETF2L_ShowMenu", Menu_Native_Show);
 	CreateNative("ETF2L_CameFromMenu", Menu_Native_CameFromMenu);
 }
 
-// Whether the menu has an entry the client may see.
-stock bool Menu_HasEntryFor(int client) {
+/**
+ * Whether the menu has an entry the client may see.
+ */
+bool Menu_HasEntryFor(int client) {
 	ArrayList entries = s_Entries.Snapshot();
 	bool hasEntry = false;
 	for (int i = 0; i < entries.Length && !hasEntry; i++) {
@@ -63,10 +71,12 @@ stock bool Menu_HasEntryFor(int client) {
 	return hasEntry;
 }
 
-// Shows the client the menu with the entries they may see, with a back
-// button to the admin menu for one who came from there. False when there is
-// no entry or the menu could not be displayed; nothing is shown then.
-stock bool Menu_Show(int client, bool fromAdminMenu) {
+/**
+ * Shows the client the menu with the entries they may see, with a back
+ * button to the admin menu for one who came from there. False when there is
+ * no entry or the menu could not be displayed; nothing is shown then.
+ */
+bool Menu_Show(int client, bool fromAdminMenu) {
 	// A display callback may add or remove entries, so the menu is built
 	// from the entries as they are now.
 	ArrayList entries = s_Entries.Snapshot();
@@ -103,9 +113,11 @@ stock bool Menu_Show(int client, bool fromAdminMenu) {
 	return true;
 }
 
-// Forgets where a client who leaves the server came from, so that the next
-// client in the slot gets no back button to the admin menu.
-stock void Menu_ForgetClient(int client) {
+/**
+ * Forgets where a client who leaves the server came from, so that the next
+ * client in the slot gets no back button to the admin menu.
+ */
+void Menu_ForgetClient(int client) {
 	s_CameFromAdminMenu[client] = false;
 	s_Selecting[client] = null;
 }
