@@ -17,7 +17,7 @@
 // ---------------------------------------------------------------- commits
 
 /**
- * Gets the commits asked for with RequestCommits, as their times and
+ * Gets the commits asked for with Updates_RequestCommits, as their times and
  * summaries, newest first; both are null when the history could not be
  * read. They are deleted after it returns.
  */
@@ -29,15 +29,15 @@ typedef CommitsCallback = function void (ArrayList times, ArrayList summaries, a
  * a path leaves out a commit whose path is the same as in one of its
  * parents, which a merge's is.
  */
-void RequestCommits(const char[] oldRevision, const char[] newRevision, CommitsCallback callback, any data) {
+void Updates_RequestCommits(const char[] oldRevision, const char[] newRevision, CommitsCallback callback, any data) {
 	DataPack pack = new DataPack();
 	pack.WriteFunction(callback);
 	pack.WriteCell(data);
 	pack.WriteString(oldRevision);
-	g_repo.Log(newRevision, OnNewLog, pack, REPO_DIR, MAX_LOG_COMMITS);
+	g_Repo.Log(newRevision, OnNewLog, pack, REPO_DIR, MAX_LOG_COMMITS);
 }
 
-void OnNewLog(GitStatus status, GitCommitList commits, const char[] error, DataPack pack) {
+static void OnNewLog(GitStatus status, GitCommitList commits, const char[] error, DataPack pack) {
 	pack.Reset();
 	pack.ReadFunction();
 	pack.ReadCell();
@@ -51,10 +51,10 @@ void OnNewLog(GitStatus status, GitCommitList commits, const char[] error, DataP
 		return;
 	}
 	pack.WriteCell(commits);
-	g_repo.Log(oldRevision, OnOldLog, pack, REPO_DIR, MAX_LOG_COMMITS);
+	g_Repo.Log(oldRevision, OnOldLog, pack, REPO_DIR, MAX_LOG_COMMITS);
 }
 
-void OnOldLog(GitStatus status, GitCommitList oldCommits, const char[] error, DataPack pack) {
+static void OnOldLog(GitStatus status, GitCommitList oldCommits, const char[] error, DataPack pack) {
 	pack.Reset();
 	pack.ReadFunction();
 	pack.ReadCell();
@@ -111,7 +111,7 @@ static void DeliverCommits(DataPack pack, ArrayList times, ArrayList summaries) 
 }
 
 /** Logs the commits of an update just deployed, then tells the admins online. */
-void LogUpdateCommits(ArrayList times, ArrayList summaries, any data) {
+void Updates_LogCommits(ArrayList times, ArrayList summaries, any data) {
 	for (int i = 0; times != null && i < times.Length; i++) {
 		char summary[SUMMARY_LENGTH + ETF2L_ESCAPE_BYTES];
 		summaries.GetString(i, summary, sizeof(summary));
@@ -120,7 +120,7 @@ void LogUpdateCommits(ArrayList times, ArrayList summaries, any data) {
 		FormatTime(day, sizeof(day), "%Y-%m-%d", times.Get(i));
 		ETF2L_LogInfo("  change of %s: %s", day, summary);
 	}
-	NotifyAdmins();
+	Updates_NotifyAdmins();
 }
 
 // ----------------------------------------------------------------- notice
@@ -129,7 +129,10 @@ public void OnClientPostAdminCheck(int client) {
 	NotifyAdmin(client);
 }
 
-void NotifyAdmins() {
+/**
+ * Tells every admin in game what was deployed since they were last told.
+ */
+void Updates_NotifyAdmins() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (IsClientInGame(client)) {
 			NotifyAdmin(client);
@@ -141,10 +144,10 @@ void NotifyAdmins() {
  * Tells an admin what was deployed since they were last told, and notes it.
  * An admin without a record is noted as told about everything so far. An
  * update is told with its commits, read from the repository: while it is
- * not open, the admin waits for it (OnOpened tells every admin online).
+ * not open, the admin waits for it (repository.inc tells every admin online once it opens).
  */
-void NotifyAdmin(int client) {
-	if (IsFakeClient(client) || g_announced[0] == '\0') {
+static void NotifyAdmin(int client) {
+	if (IsFakeClient(client) || g_Announced[0] == '\0') {
 		return;
 	}
 	if (!CheckCommandAccess(client, "etf2l_configs_notice", ADMFLAG_GENERIC)) {
@@ -159,7 +162,7 @@ void NotifyAdmin(int client) {
 	if (!State_NewsFor(steamId, news)) {
 		return;
 	}
-	bool isWaitingForCommits = !news.isFirstSeen && news.isUpdate && g_repo == null;
+	bool isWaitingForCommits = !news.isFirstSeen && news.isUpdate && g_Repo == null;
 	if (isWaitingForCommits) {
 		return;
 	}
@@ -169,11 +172,11 @@ void NotifyAdmin(int client) {
 	}
 
 	if (news.isUpdate) {
-		RequestCommits(news.toldRevision, g_announced, TellUpdate, GetClientUserId(client));
+		Updates_RequestCommits(news.toldRevision, g_Announced, TellUpdate, GetClientUserId(client));
 	}
 	if (news.isRepair) {
-		char repairedFiles[sizeof(g_repairedFiles) + ETF2L_ESCAPE_BYTES];
-		ETF2L_Escape(g_repairedFiles, repairedFiles, sizeof(repairedFiles));
+		char repairedFiles[sizeof(g_RepairedFiles) + ETF2L_ESCAPE_BYTES];
+		ETF2L_Escape(g_RepairedFiles, repairedFiles, sizeof(repairedFiles));
 		ETF2L_PrintToChat(client, "{admin}%t", "Repaired", repairedFiles);
 	}
 }
@@ -182,52 +185,52 @@ void NotifyAdmin(int client) {
  * The update notice to an admin, by their userid: the commits in chat, all
  * of them in the console when chat cannot hold them.
  */
-void TellUpdate(ArrayList times, ArrayList summaries, int userid) {
-	Asker admin;
-	Asker_InChat(userid, admin);
-	if (IsAskerGone(admin)) {
+static void TellUpdate(ArrayList times, ArrayList summaries, int userid) {
+	ETF2LAsker admin;
+	ETF2L_AskerInChat(userid, admin);
+	if (ETF2L_IsAskerGone(admin)) {
 		return;
 	}
-	int language = AskerLanguage(admin);
+	int language = ETF2L_GetAskerLanguage(admin);
 	char day[32];
-	Dates_Day(language, g_deployedAt, day, sizeof(day));
+	Dates_Day(language, g_DeployedAt, day, sizeof(day));
 	if (times == null || times.Length == 0) {
-		Answer(admin, "{admin}%t", "Updated without list", day);
+		ETF2L_Answer(admin, "{admin}%t", "Updated without list", day);
 		return;
 	}
-	char heading[ANSWER_LINE_LENGTH];
+	char heading[ETF2L_ASKER_LINE_LENGTH];
 	FormatEx(heading, sizeof(heading), "{admin}%T", "Updated", language, day);
-	ArrayList lines = new ArrayList(ByteCountToCells(ANSWER_LINE_LENGTH));
+	ArrayList lines = new ArrayList(ByteCountToCells(ETF2L_ASKER_LINE_LENGTH));
 	for (int i = 0; i < times.Length; i++) {
 		char summary[SUMMARY_LENGTH + ETF2L_ESCAPE_BYTES];
 		summaries.GetString(i, summary, sizeof(summary));
 		ETF2L_Escape(summary, summary, sizeof(summary));
 		Dates_Day(language, times.Get(i), day, sizeof(day));
-		char line[ANSWER_LINE_LENGTH];
+		char line[ETF2L_ASKER_LINE_LENGTH];
 		FormatEx(line, sizeof(line), "{value}%s{default}: %s", day, summary);
 		lines.PushString(line);
 	}
-	AnswerLines(admin, heading, lines);
+	ETF2L_AnswerLines(admin, heading, lines);
 	delete lines;
 }
 
 // ------------------------------------------------------------ last update
 
 /** Asks for the time of the newest change of configs/ in the deployed revision. */
-void RequestDeployedTime() {
-	if (g_repo == null || g_deployed[0] == '\0') {
+void Updates_RequestDeployedTime() {
+	if (g_Repo == null || g_Deployed[0] == '\0') {
 		return;
 	}
-	g_repo.Log(g_deployed, OnDeployedTime, _, REPO_DIR, 1);
+	g_Repo.Log(g_Deployed, OnDeployedTime, _, REPO_DIR, 1);
 }
 
-void OnDeployedTime(GitStatus status, GitCommitList commits, const char[] error, any data) {
+static void OnDeployedTime(GitStatus status, GitCommitList commits, const char[] error, any data) {
 	if (status != Git_OK) {
 		char escapedError[ESCAPED_ERROR_LENGTH];
 		ETF2L_Escape(error, escapedError, sizeof(escapedError));
 		ETF2L_LogError("Cannot read the newest change of the ETF2L configs: %s", escapedError);
 		return;
 	}
-	g_deployedTime = commits.Length > 0 ? commits.GetTime(0) : 0;
+	g_DeployedTime = commits.Length > 0 ? commits.GetTime(0) : 0;
 	delete commits;
 }

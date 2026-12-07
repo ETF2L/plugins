@@ -25,81 +25,81 @@
 // ------------------------------------------------------------------- sync
 
 /** Starts a sync unless one runs or the repository is not open. */
-bool Sync(SyncCause cause) {
-	if (g_syncing || g_repo == null) {
+bool Sync_Start(SyncCause cause) {
+	if (g_Syncing || g_Repo == null) {
 		return false;
 	}
-	g_syncing = true;
-	g_cause = cause;
-	g_repo.Fetch(OnFetched);
+	g_Syncing = true;
+	g_Cause = cause;
+	g_Repo.Fetch(OnFetched);
 	return true;
 }
 
 /** Answers the asker of sm_etf2l_configs update when the running sync is theirs; nothing for any other sync. */
-void SyncAnswer(const char[] format, any ...) {
-	if (g_cause != Sync_Command || !Asker_BeginAnswer(g_syncAsker)) {
+void Sync_Answer(const char[] format, any ...) {
+	if (g_Cause != Sync_Command || !ETF2L_BeginAnswer(g_SyncAsker)) {
 		return;
 	}
 	char text[ETF2L_MESSAGE_LENGTH];
 	VFormat(text, sizeof(text), format, 2);
-	Asker_Print(g_syncAsker, text);
+	ETF2L_PrintToAsker(g_SyncAsker, text);
 }
 
 /** Ends the sync with an error of git, which the asker of a command is told. */
-void FailSync(const char[] error) {
-	g_syncing = false;
+void Sync_Fail(const char[] error) {
+	g_Syncing = false;
 	char escapedError[ESCAPED_ERROR_LENGTH];
 	ETF2L_Escape(error, escapedError, sizeof(escapedError));
-	SyncAnswer("%t", "Update failed", escapedError);
+	Sync_Answer("%t", "Update failed", escapedError);
 }
 
 /** Ends the sync for a reason of the plugin's own, a phrase without arguments told to the asker of a command. */
-void FailSyncFor(const char[] reason) {
-	g_syncing = false;
-	SyncAnswer("%t", reason);
+void Sync_FailFor(const char[] reason) {
+	g_Syncing = false;
+	Sync_Answer("%t", reason);
 }
 
-void OnFetched(GitStatus status, bool changed, const char[] error, any data) {
+static void OnFetched(GitStatus status, bool changed, const char[] error, any data) {
 	if (status != Git_OK) {
-		if (!g_isFetchFailing) {
+		if (!g_IsFetchFailing) {
 			char escapedError[ESCAPED_ERROR_LENGTH];
 			ETF2L_Escape(error, escapedError, sizeof(escapedError));
 			ETF2L_LogError("Cannot fetch the ETF2L configs (logged once until a fetch works again): %s", escapedError);
 		}
-		g_isFetchFailing = true;
-		FailSync(error);
+		g_IsFetchFailing = true;
+		Sync_Fail(error);
 		return;
 	}
-	if (g_isFetchFailing) {
+	if (g_IsFetchFailing) {
 		ETF2L_LogInfo("Fetching the ETF2L configs works again");
 	}
-	g_isFetchFailing = false;
-	g_lastFetch = GetTime();
+	g_IsFetchFailing = false;
+	g_LastFetch = GetTime();
 
-	if (g_cvReleaseOnly.BoolValue) {
-		g_repo.ListRefs(OnRefs);
+	if (g_CvarReleaseOnly.BoolValue) {
+		g_Repo.ListRefs(OnRefs);
 	} else {
-		g_repo.Resolve("HEAD", OnHeadResolved);
+		g_Repo.Resolve("HEAD", OnHeadResolved);
 	}
 }
 
-void OnHeadResolved(GitStatus status, const char[] sha, const char[] error, any data) {
+static void OnHeadResolved(GitStatus status, const char[] sha, const char[] error, any data) {
 	if (status != Git_OK) {
 		char escapedError[ESCAPED_ERROR_LENGTH];
 		ETF2L_Escape(error, escapedError, sizeof(escapedError));
 		ETF2L_LogError("Cannot tell the default branch of the ETF2L configs: %s", escapedError);
-		FailSync(error);
+		Sync_Fail(error);
 		return;
 	}
 	OnTarget(sha);
 }
 
-void OnRefs(GitStatus status, GitRefList refs, const char[] error, any data) {
+static void OnRefs(GitStatus status, GitRefList refs, const char[] error, any data) {
 	if (status != Git_OK) {
 		char escapedError[ESCAPED_ERROR_LENGTH];
 		ETF2L_Escape(error, escapedError, sizeof(escapedError));
 		ETF2L_LogError("Cannot list the tags of the ETF2L configs: %s", escapedError);
-		FailSync(error);
+		Sync_Fail(error);
 		return;
 	}
 
@@ -122,7 +122,7 @@ void OnRefs(GitStatus status, GitRefList refs, const char[] error, any data) {
 	if (newest == -1) {
 		delete refs;
 		ETF2L_LogError("The repository of the ETF2L configs has no release tag (sm_etf2l_configs_release_only 1)");
-		FailSyncFor("Update failed no release");
+		Sync_FailFor("Update failed no release");
 		return;
 	}
 
@@ -137,7 +137,7 @@ void OnRefs(GitStatus status, GitRefList refs, const char[] error, any data) {
  * RELEASE_MAX_PARTS of them with at most RELEASE_MAX_DIGITS digits each, so
  * that CompareReleases compares them exactly.
  */
-bool IsReleaseName(const char[] name) {
+static bool IsReleaseName(const char[] name) {
 	int parts = 1;
 	int digits = 0;
 	for (int i = 0; name[i] != '\0'; i++) {
@@ -156,7 +156,7 @@ bool IsReleaseName(const char[] name) {
 }
 
 /** Compares two release names (IsReleaseName) number by number; a missing number is 0. */
-int CompareReleases(const char[] release, const char[] other) {
+static int CompareReleases(const char[] release, const char[] other) {
 	char releaseParts[RELEASE_MAX_PARTS][RELEASE_MAX_DIGITS + 1];
 	int releaseCount = ExplodeString(release, ".", releaseParts, sizeof(releaseParts), sizeof(releaseParts[]));
 	char otherParts[RELEASE_MAX_PARTS][RELEASE_MAX_DIGITS + 1];
@@ -172,22 +172,12 @@ int CompareReleases(const char[] release, const char[] other) {
 	return 0;
 }
 
-void OnTarget(const char[] sha) {
-	strcopy(g_knownTarget, sizeof(g_knownTarget), sha);
+static void OnTarget(const char[] sha) {
+	strcopy(g_KnownTarget, sizeof(g_KnownTarget), sha);
 	Deployment_Start(sha);
 }
 
 // ---------------------------------------------------------------- helpers
-
-int CountHumans() {
-	int humans = 0;
-	for (int client = 1; client <= MaxClients; client++) {
-		if (IsClientConnected(client) && !IsFakeClient(client)) {
-			humans++;
-		}
-	}
-	return humans;
-}
 
 // ---------------------------------------------------------- waiting syncs
 
@@ -203,15 +193,15 @@ public void OnClientDisconnect_Post(int client) {
 	SyncIfEmpty();
 }
 
-Action Timer_SyncIfEmpty(Handle timer) {
+static Action Timer_SyncIfEmpty(Handle timer) {
 	SyncIfEmpty();
 	return Plugin_Stop;
 }
 
 /** Deploys what waited for a match as soon as nobody is left on the server. */
-void SyncIfEmpty() {
-	if (!g_isWaiting || CountHumans() > 0 || ETF2LTournament.IsInMatch()) {
+static void SyncIfEmpty() {
+	if (!g_IsWaiting || ClientInfo_CountHumans(ClientPresence_Connected) > 0 || ETF2LTournament.IsInMatch()) {
 		return;
 	}
-	Sync(Sync_Timer);
+	Sync_Start(Sync_Timer);
 }

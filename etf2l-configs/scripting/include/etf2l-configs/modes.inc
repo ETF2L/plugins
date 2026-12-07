@@ -12,9 +12,9 @@
 #endif
 #define _etf2l_configs_modes_included
 
+#include <etf2l-common/game>
+
 #define MODE_NAME_LENGTH 16
-#define TEAM_RED         2
-#define TEAM_BLU         3
 
 /** The mode of a map, as ETF2L's configs name it. */
 enum MapMode {
@@ -31,12 +31,12 @@ enum MapMode {
 };
 
 /** The part of an ETF2L config's name after the format, per MapMode. */
-static char s_modeNames[][MODE_NAME_LENGTH] = {
+static char s_ModeNames[][MODE_NAME_LENGTH] = {
 	"", "5cp", "koth", "ctf", "stopwatch", "plr", "tow", "ultiduo", "bball", "passtime"
 };
 
 /** Whether a mode's ETF2L config has a format in its name, as etf2l_6v6_5cp has. */
-stock bool Modes_HasFormat(MapMode mode) {
+bool Modes_HasFormat(MapMode mode) {
 	return mode != MapMode_Ultiduo && mode != MapMode_BBall && mode != MapMode_Passtime;
 }
 
@@ -46,20 +46,20 @@ stock bool Modes_HasFormat(MapMode mode) {
  *
  * @return          False for MapMode_Unknown.
  */
-stock bool Modes_ConfigName(MapMode mode, const char[] format, char[] name, int maxlength) {
+bool Modes_ConfigName(MapMode mode, const char[] format, char[] name, int maxlength) {
 	if (mode == MapMode_Unknown) {
 		return false;
 	}
 	if (Modes_HasFormat(mode)) {
-		FormatEx(name, maxlength, "etf2l_%s_%s", format, s_modeNames[mode]);
+		FormatEx(name, maxlength, "etf2l_%s_%s", format, s_ModeNames[mode]);
 	} else {
-		FormatEx(name, maxlength, "etf2l_%s", s_modeNames[mode]);
+		FormatEx(name, maxlength, "etf2l_%s", s_ModeNames[mode]);
 	}
 	return true;
 }
 
 /** The mode of the map being played. Needs its entities: call it from OnConfigsExecuted on. */
-stock MapMode Modes_Detect() {
+MapMode Modes_Detect() {
 	char map[PLATFORM_MAX_PATH];
 	GetCurrentMap(map, sizeof(map));
 	GetMapDisplayName(map, map, sizeof(map));

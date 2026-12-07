@@ -230,7 +230,7 @@ public void Test_LastEtf2lConfigIsTheOutermostOfAChain() {
 	Runner.Frames(1);
 	Runner.Command("exec server_extra");
 	char last[NAME_LENGTH];
-	Runner.GetPluginString(FindPluginByFile(PLUGIN_FILE), "g_lastExec", last, sizeof(last));
+	Runner.GetPluginString(FindPluginByFile(PLUGIN_FILE), "g_LastExec", last, sizeof(last));
 	Assert.StrEqual(last, "etf2l_6v6_5cp");
 	Assert.Equal(ExecCount("etf2l"), 1, "the chain ran");
 }

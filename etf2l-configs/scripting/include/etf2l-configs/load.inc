@@ -15,34 +15,34 @@
 #define _etf2l_configs_load_included
 
 // The mode of the current map, found once per map.
-static MapMode s_mapMode;
-static bool s_isMapModeKnown;
-static char s_badAutoload[FORMAT_LENGTH * 4]; // the invalid autoload value logged last
+static MapMode s_MapMode;
+static bool s_IsMapModeKnown;
+static char s_BadAutoload[FORMAT_LENGTH * 4]; // the invalid autoload value logged last
 
 // ------------------------------------------------------------------- load
 
 /** Forgets the mode of the map that ends. */
 void Load_OnMapEnd() {
-	s_isMapModeKnown = false;
+	s_IsMapModeKnown = false;
 }
 
 /** Whether a client may sync now: the config flag, or the override of UPDATE_OVERRIDE. */
-bool MayUpdate(int client) {
+bool Load_MayUpdate(int client) {
 	return CheckCommandAccess(client, UPDATE_OVERRIDE, ADMFLAG_CONFIG);
 }
 
 /** Whether a client may load configs: the config flag, or the override of LOAD_OVERRIDE. */
-bool MayLoad(int client) {
+bool Load_MayLoad(int client) {
 	return CheckCommandAccess(client, LOAD_OVERRIDE, ADMFLAG_CONFIG);
 }
 
 /** The mode of the current map, found once per map. */
-MapMode CurrentMapMode() {
-	if (!s_isMapModeKnown) {
-		s_mapMode = Modes_Detect();
-		s_isMapModeKnown = true;
+MapMode Load_CurrentMapMode() {
+	if (!s_IsMapModeKnown) {
+		s_MapMode = Modes_Detect();
+		s_IsMapModeKnown = true;
 	}
-	return s_mapMode;
+	return s_MapMode;
 }
 
 /**
@@ -51,15 +51,15 @@ MapMode CurrentMapMode() {
  *
  * @return          False when the mode is unknown or that config is not deployed.
  */
-bool ModeConfig(const char[] format, char[] name, int maxlength) {
+bool Load_ModeConfig(const char[] format, char[] name, int maxlength) {
 	char lower[FORMAT_LENGTH];
 	strcopy(lower, sizeof(lower), format);
-	Names_LowerCase(lower);
-	return Modes_ConfigName(CurrentMapMode(), lower, name, maxlength) && IsLoadable(name);
+	Strings_ToLowerAscii(lower);
+	return Modes_ConfigName(Load_CurrentMapMode(), lower, name, maxlength) && IsLoadable(name);
 }
 
 /** Whether a config, named without ".cfg", is a deployed ETF2L config that can be loaded. */
-bool IsLoadable(const char[] name) {
+static bool IsLoadable(const char[] name) {
 	if (!Names_IsEtf2lConfig(name) || Names_IsBase(name)) {
 		return false;
 	}
@@ -78,7 +78,7 @@ static bool IsConfigMounted(const char[] name) {
 }
 
 /** The loadable configs of a group, without ".cfg", sorted; a list to delete. */
-ArrayList CollectLoadable(ConfigGroup group) {
+ArrayList Load_CollectLoadable(ConfigGroup group) {
 	ArrayList names = new ArrayList(ByteCountToCells(CONFIG_NAME_LENGTH));
 	DirectoryListing directory = OpenDirectory(DEST_DIR);
 	if (directory == null) {
@@ -107,7 +107,7 @@ ArrayList CollectLoadable(ConfigGroup group) {
  *
  * @return          False when there is no such phrase.
  */
-bool ModePhrase(const char[] name, char[] phrase, int maxlength) {
+static bool ModePhrase(const char[] name, char[] phrase, int maxlength) {
 	char rest[CONFIG_NAME_LENGTH];
 	Names_Rest(name, rest, sizeof(rest));
 	FormatEx(phrase, maxlength, "Mode %s", rest);
@@ -119,7 +119,7 @@ bool ModePhrase(const char[] name, char[] phrase, int maxlength) {
  * withFormat false leaves the format out ("5cp"). The mode's name comes from
  * the phrase "Mode <rest of the name>", else the rest of the name itself.
  */
-void ConfigLabel(int language, const char[] name, bool withFormat, char[] label, int maxlength) {
+void Load_ConfigLabel(int language, const char[] name, bool withFormat, char[] label, int maxlength) {
 	char mode[CONFIG_NAME_LENGTH];
 	if (ModePhrase(name, mode, sizeof(mode))) {
 		Format(mode, sizeof(mode), "%T", mode, language);
@@ -141,24 +141,24 @@ void ConfigLabel(int language, const char[] name, bool withFormat, char[] label,
  *
  * @return          Whether it was loaded.
  */
-bool LoadConfig(int client, Asker asker, const char[] requested) {
-	if (!MayLoad(client)) {
-		Answer(asker, "{error}%t", "No Access");
+bool Load_Config(int client, ETF2LAsker asker, const char[] requested) {
+	if (!Load_MayLoad(client)) {
+		ETF2L_Answer(asker, "{error}%t", "No Access");
 		return false;
 	}
 	if (ETF2LTournament.IsInMatch()) {
-		Answer(asker, "{warning}%t", "Load refused");
+		ETF2L_Answer(asker, "{warning}%t", "Load refused");
 		return false;
 	}
 	char name[CONFIG_NAME_LENGTH];
 	if (Names_IsFormat(requested)) {
-		if (!ModeConfig(requested, name, sizeof(name))) {
+		if (!Load_ModeConfig(requested, name, sizeof(name))) {
 			char map[PLATFORM_MAX_PATH];
 			GetCurrentMap(map, sizeof(map));
 			GetMapDisplayName(map, map, sizeof(map));
 			char escapedMap[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
 			ETF2L_Escape(map, escapedMap, sizeof(escapedMap));
-			Answer(asker, "{warning}%t", "Load no mode config", requested, escapedMap);
+			ETF2L_Answer(asker, "{warning}%t", "Load no mode config", requested, escapedMap);
 			return false;
 		}
 	} else {
@@ -166,12 +166,12 @@ bool LoadConfig(int client, Asker asker, const char[] requested) {
 		if (!IsLoadable(name)) {
 			char escapedRequest[CONFIG_NAME_LENGTH + ETF2L_ESCAPE_BYTES];
 			ETF2L_Escape(requested, escapedRequest, sizeof(escapedRequest));
-			Answer(asker, "{error}%t", "Load unknown", escapedRequest);
+			ETF2L_Answer(asker, "{error}%t", "Load unknown", escapedRequest);
 			return false;
 		}
 	}
 	if (!IsConfigMounted(name)) {
-		Answer(asker, "{error}%t", "Restart needed");
+		ETF2L_Answer(asker, "{error}%t", "Restart needed");
 		return false;
 	}
 
@@ -190,7 +190,7 @@ static void ShowLoaded(int client, const char[] name) {
 	if (!ModePhrase(name, mode, sizeof(mode))) {
 		// Without a phrase, the label is the same text in every language.
 		char label[CONFIG_NAME_LENGTH];
-		ConfigLabel(LANG_SERVER, name, true, label, sizeof(label));
+		Load_ConfigLabel(LANG_SERVER, name, true, label, sizeof(label));
 		ETF2L_ShowActivity(client, "{success}%t", "Loaded", label);
 		return;
 	}
@@ -203,25 +203,25 @@ static void ShowLoaded(int client, const char[] name) {
 }
 
 /** Loads the ETF2L config of the map's mode in the format of sm_etf2l_configs_autoload. */
-void Autoload() {
-	char format[sizeof(s_badAutoload)];
-	g_cvAutoload.GetString(format, sizeof(format));
+void Load_Autoload() {
+	char format[sizeof(s_BadAutoload)];
+	g_CvarAutoload.GetString(format, sizeof(format));
 	if (format[0] == '\0') {
 		return;
 	}
 	if (!Names_IsFormat(format)) {
-		if (!StrEqual(format, s_badAutoload)) {
+		if (!StrEqual(format, s_BadAutoload)) {
 			char escapedFormat[sizeof(format) + ETF2L_ESCAPE_BYTES];
 			ETF2L_Escape(format, escapedFormat, sizeof(escapedFormat));
 			ETF2L_LogWarning("sm_etf2l_configs_autoload is \"%s\", which is neither 6v6 nor 9v9; nothing is loaded",
 			                 escapedFormat);
-			strcopy(s_badAutoload, sizeof(s_badAutoload), format);
+			strcopy(s_BadAutoload, sizeof(s_BadAutoload), format);
 		}
 		return;
 	}
-	s_badAutoload[0] = '\0';
+	s_BadAutoload[0] = '\0';
 	char name[CONFIG_NAME_LENGTH];
-	if (!ModeConfig(format, name, sizeof(name))) {
+	if (!Load_ModeConfig(format, name, sizeof(name))) {
 		return;
 	}
 	if (!IsConfigMounted(name)) {

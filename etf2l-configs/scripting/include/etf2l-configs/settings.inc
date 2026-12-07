@@ -56,7 +56,10 @@ enum struct SettingsReading {
 	SettingsFilter mayRead;
 }
 
-stock void Settings_Begin(SettingsReading reading) {
+/**
+ * Starts a reading: creates its lists. Settings_End deletes them.
+ */
+void Settings_Begin(SettingsReading reading) {
 	reading.settings = new ArrayList(sizeof(Setting));
 	reading.indexOf = new StringMap();
 	reading.missing = new ArrayList(ByteCountToCells(CONFIG_NAME_LENGTH));
@@ -65,7 +68,10 @@ stock void Settings_Begin(SettingsReading reading) {
 	reading.reading = new StringMap();
 }
 
-stock void Settings_End(SettingsReading reading) {
+/**
+ * Deletes the lists of a reading.
+ */
+void Settings_End(SettingsReading reading) {
 	delete reading.settings;
 	delete reading.indexOf;
 	delete reading.missing;
@@ -77,7 +83,7 @@ stock void Settings_End(SettingsReading reading) {
  * The file name of a config as exec takes it: "etf2l" and "etf2l.cfg" are
  * both "etf2l.cfg".
  */
-stock void Settings_ConfigFile(const char[] config, char[] file, int maxlength) {
+void Settings_ConfigFile(const char[] config, char[] file, int maxlength) {
 	int length = strlen(config);
 	bool hasExtension = length >= 4 && StrEqual(config[length - 4], ".cfg", false);
 	FormatEx(file, maxlength, hasExtension ? "%s" : "%s.cfg", config);
@@ -89,9 +95,9 @@ stock void Settings_ConfigFile(const char[] config, char[] file, int maxlength) 
  *
  * @return  False when the game does not find the config itself.
  */
-stock bool Settings_Read(const char[] config, SettingsReading reading, SettingsFilter mayRead) {
+bool Settings_Read(const char[] config, SettingsReading reading, SettingsFilter mayRead) {
 	reading.mayRead = mayRead;
-	return Settings_ReadFile(config, reading, 0);
+	return ReadConfigFile(config, reading, 0);
 }
 
 /**
@@ -103,7 +109,7 @@ stock bool Settings_Read(const char[] config, SettingsReading reading, SettingsF
  *                     of this server, usually the cvars of a plugin it lacks.
  * @return             The number of cvars the reading sets.
  */
-stock int Settings_Compare(SettingsReading reading, ArrayList differences, ArrayList unknown) {
+int Settings_Compare(SettingsReading reading, ArrayList differences, ArrayList unknown) {
 	int cvars = 0;
 	for (int i = 0; i < reading.settings.Length; i++) {
 		Setting setting;
@@ -124,7 +130,7 @@ stock int Settings_Compare(SettingsReading reading, ArrayList differences, Array
 		}
 		strcopy(difference.name, sizeof(difference.name), setting.name);
 		strcopy(difference.expected, sizeof(difference.expected), setting.value);
-		difference.isProtected = (cvar.Flags & FCVAR_PROTECTED) != 0 || Settings_IsSecret(setting.name);
+		difference.isProtected = Secrets_IsSecretCvar(setting.name);
 		differences.PushArray(difference);
 	}
 	return cvars;
@@ -135,7 +141,7 @@ stock int Settings_Compare(SettingsReading reading, ArrayList differences, Array
  * numbers, "10.0" is 10, after the cvar's bounds clamped the set value as
  * the game does; any other value must be the same text.
  */
-stock bool Settings_IsSameValue(ConVar cvar, const char[] expected, const char[] actual) {
+bool Settings_IsSameValue(ConVar cvar, const char[] expected, const char[] actual) {
 	float expectedNumber, actualNumber;
 	if (!Settings_ParseNumber(expected, expectedNumber) || !Settings_ParseNumber(actual, actualNumber)) {
 		return StrEqual(expected, actual);
@@ -151,26 +157,15 @@ stock bool Settings_IsSameValue(ConVar cvar, const char[] expected, const char[]
 	return FloatAbs(expectedNumber - actualNumber) <= tolerance;
 }
 
-/**
- * Whether a cvar holds a secret by its name, also when it is not flagged
- * protected: a name that contains "password", "passwd", "key", "token" or
- * "secret" in any case.
- */
-stock bool Settings_IsSecret(const char[] name) {
-	return StrContains(name, "password", false) != -1 || StrContains(name, "passwd", false) != -1
-		|| StrContains(name, "key", false) != -1 || StrContains(name, "token", false) != -1
-		|| StrContains(name, "secret", false) != -1;
-}
-
 /** Whether all of a text is a number, and which. */
-stock bool Settings_ParseNumber(const char[] text, float &number) {
+bool Settings_ParseNumber(const char[] text, float &number) {
 	int length = strlen(text);
 	return length > 0 && StringToFloatEx(text, number) == length;
 }
 
 // ------------------------------------------------------------- reading
 
-static bool Settings_ReadFile(const char[] config, SettingsReading reading, int depth) {
+static bool ReadConfigFile(const char[] config, SettingsReading reading, int depth) {
 	char file[CONFIG_NAME_LENGTH];
 	Settings_ConfigFile(config, file, sizeof(file));
 	char path[PLATFORM_MAX_PATH];
@@ -182,12 +177,12 @@ static bool Settings_ReadFile(const char[] config, SettingsReading reading, int 
 
 	char key[CONFIG_NAME_LENGTH];
 	strcopy(key, sizeof(key), file);
-	Settings_LowerCase(key);
+	Strings_ToLowerAscii(key);
 	reading.reading.SetValue(key, true);
 
 	char line[SETTINGS_LINE_LENGTH];
 	while (handle.ReadLine(line, sizeof(line))) {
-		Settings_ReadLine(line, reading, depth);
+		ReadLine(line, reading, depth);
 	}
 	delete handle;
 	reading.reading.Remove(key);
@@ -195,7 +190,7 @@ static bool Settings_ReadFile(const char[] config, SettingsReading reading, int 
 }
 
 /** Reads the commands of one line: split at ";" outside quotes, up to "//" outside quotes. */
-static void Settings_ReadLine(const char[] line, SettingsReading reading, int depth) {
+static void ReadLine(const char[] line, SettingsReading reading, int depth) {
 	char command[SETTINGS_LINE_LENGTH];
 	int length = 0;
 	bool isQuoted = false;
@@ -210,7 +205,7 @@ static void Settings_ReadLine(const char[] line, SettingsReading reading, int de
 		bool isSeparator = !isQuoted && (line[i] == ';' || line[i] == '\n' || line[i] == '\r');
 		if (isSeparator) {
 			command[length] = '\0';
-			Settings_ReadCommand(command, reading, depth);
+			ReadCommand(command, reading, depth);
 			length = 0;
 			continue;
 		}
@@ -219,31 +214,31 @@ static void Settings_ReadLine(const char[] line, SettingsReading reading, int de
 		}
 	}
 	command[length] = '\0';
-	Settings_ReadCommand(command, reading, depth);
+	ReadCommand(command, reading, depth);
 }
 
-static void Settings_ReadCommand(const char[] command, SettingsReading reading, int depth) {
+static void ReadCommand(const char[] command, SettingsReading reading, int depth) {
 	char name[SETTING_NAME_LENGTH];
 	int rest = BreakString(command, name, sizeof(name));
 	if (rest == -1 || name[0] == '\0') {
 		return;
 	}
-	Settings_LowerCase(name);
+	Strings_ToLowerAscii(name);
 
 	if (StrEqual(name, "exec")) {
 		char config[CONFIG_NAME_LENGTH];
 		BreakString(command[rest], config, sizeof(config));
-		Settings_Exec(config, reading, depth);
+		Exec(config, reading, depth);
 		return;
 	}
 	if (StrEqual(name, "sm_cvar")) {
-		Settings_ReadSmCvar(command[rest], reading);
+		ReadSmCvar(command[rest], reading);
 		return;
 	}
 	Setting setting;
 	strcopy(setting.name, sizeof(setting.name), name);
-	Settings_ValueOf(command[rest], setting.value, sizeof(setting.value));
-	Settings_Set(reading, setting);
+	ValueOf(command[rest], setting.value, sizeof(setting.value));
+	Set(reading, setting);
 }
 
 /**
@@ -251,22 +246,22 @@ static void Settings_ReadCommand(const char[] command, SettingsReading reading, 
  * after the name, as SourceMod takes it. "sm_cvar protect <name>" and
  * "sm_cvar <name>" set nothing.
  */
-static void Settings_ReadSmCvar(const char[] arguments, SettingsReading reading) {
+static void ReadSmCvar(const char[] arguments, SettingsReading reading) {
 	Setting setting;
 	int value = BreakString(arguments, setting.name, sizeof(setting.name));
 	if (value == -1 || StrEqual(setting.name, "protect", false)) {
 		return;
 	}
-	Settings_LowerCase(setting.name);
+	Strings_ToLowerAscii(setting.name);
 	BreakString(arguments[value], setting.value, sizeof(setting.value));
-	Settings_Set(reading, setting);
+	Set(reading, setting);
 }
 
 /**
  * The value of a cvar command after its name: its one argument, or with
  * several all of them as written, as the game takes them.
  */
-static void Settings_ValueOf(const char[] arguments, char[] value, int maxlength) {
+static void ValueOf(const char[] arguments, char[] value, int maxlength) {
 	int next = BreakString(arguments, value, maxlength);
 	if (next == -1) {
 		return;
@@ -276,30 +271,30 @@ static void Settings_ValueOf(const char[] arguments, char[] value, int maxlength
 	StripQuotes(value);
 }
 
-static void Settings_Exec(const char[] config, SettingsReading reading, int depth) {
+static void Exec(const char[] config, SettingsReading reading, int depth) {
 	if (config[0] == '\0') {
 		return;
 	}
 	char key[CONFIG_NAME_LENGTH];
 	Settings_ConfigFile(config, key, sizeof(key));
-	Settings_LowerCase(key);
+	Strings_ToLowerAscii(key);
 	if (reading.reading.ContainsKey(key)) {
 		return;
 	}
-	if (!Settings_MayRead(reading, key)) {
-		Settings_Note(reading.skipped, key);
+	if (!MayRead(reading, key)) {
+		Note(reading.skipped, key);
 		return;
 	}
 	if (depth >= SETTINGS_MAX_DEPTH) {
 		reading.isTooDeep = true;
 		return;
 	}
-	if (!Settings_ReadFile(config, reading, depth + 1)) {
-		Settings_Note(reading.missing, key);
+	if (!ReadConfigFile(config, reading, depth + 1)) {
+		Note(reading.missing, key);
 	}
 }
 
-static bool Settings_MayRead(SettingsReading reading, const char[] file) {
+static bool MayRead(SettingsReading reading, const char[] file) {
 	Call_StartFunction(null, reading.mayRead);
 	Call_PushString(file);
 	bool mayRead;
@@ -308,13 +303,13 @@ static bool Settings_MayRead(SettingsReading reading, const char[] file) {
 }
 
 /** Adds a config to a list of configs once. */
-static void Settings_Note(ArrayList configs, const char[] file) {
+static void Note(ArrayList configs, const char[] file) {
 	if (configs.FindString(file) == -1) {
 		configs.PushString(file);
 	}
 }
 
-static void Settings_Set(SettingsReading reading, Setting setting) {
+static void Set(SettingsReading reading, Setting setting) {
 	char key[SETTING_NAME_LENGTH];
 	strcopy(key, sizeof(key), setting.name);
 	int index;
@@ -324,10 +319,4 @@ static void Settings_Set(SettingsReading reading, Setting setting) {
 	}
 	reading.indexOf.SetValue(key, reading.settings.Length);
 	reading.settings.PushArray(setting);
-}
-
-static void Settings_LowerCase(char[] text) {
-	for (int i = 0; text[i] != '\0'; i++) {
-		text[i] = CharToLower(text[i]);
-	}
 }

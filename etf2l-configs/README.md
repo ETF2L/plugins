@@ -104,8 +104,8 @@ On cp_process_f12 the plugin then executes `etf2l_6v6_5cp`, on koth_product_fina
 1. Install the git and getopt extensions and the etf2l-tournament-state plugin.
 2. Copy `addons/sourcemod/plugins/etf2l-configs.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
-3. Copy `translations/etf2l-configs.phrases.txt` to `addons/sourcemod/translations/`. It has
-   English and German.
+3. Copy `translations/etf2l-configs.phrases.txt` and `translations/etf2l-common.phrases.txt`, shared
+   with other ETF2L plugins, to `addons/sourcemod/translations/`. Both have English and German.
 4. **Create the directory `tf/custom/etf2l/`** before the server starts. The game only searches
    the `custom/` directories it found at its start. When the directory is missing, the first
    deployment creates it, but the game does not see it: the plugin logs an error, and the status

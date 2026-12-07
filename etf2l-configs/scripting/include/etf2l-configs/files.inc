@@ -22,7 +22,7 @@
  * Managed files whose names cannot be written are left out, and go into
  * unwritable with their paths in the repository when it is given.
  */
-stock void Files_Collect(GitTree tree, bool withMaps, ArrayList names, ArrayList unwritable = null) {
+void Files_Collect(GitTree tree, bool withMaps, ArrayList names, ArrayList unwritable = null) {
 	names.Clear();
 	int prefix = strlen(REPO_DIR) + 1;
 	for (int i = 0; i < tree.Length; i++) {
@@ -51,17 +51,17 @@ stock void Files_Collect(GitTree tree, bool withMaps, ArrayList names, ArrayList
  * refuses backslashes in paths on the server, and the lists of names hold
  * CONFIG_NAME_LENGTH - 1 bytes.
  */
-stock bool Files_IsWritableName(const char[] name) {
+bool Files_IsWritableName(const char[] name) {
 	return StrContains(name, "\\") == -1 && strlen(name) < CONFIG_NAME_LENGTH;
 }
 
 /** The path of a managed file in the repository, such as "configs/etf2l.cfg". */
-stock void Files_RepoPath(const char[] name, char[] path, int maxlength) {
+void Files_RepoPath(const char[] name, char[] path, int maxlength) {
 	FormatEx(path, maxlength, "%s/%s", REPO_DIR, name);
 }
 
 /** The path of a managed file on the server, below tf/, such as "custom/etf2l/cfg/etf2l.cfg". */
-stock void Files_ServerPath(const char[] name, char[] path, int maxlength) {
+void Files_ServerPath(const char[] name, char[] path, int maxlength) {
 	FormatEx(path, maxlength, "%s/%s", DEST_DIR, name);
 }
 
@@ -70,7 +70,7 @@ stock void Files_ServerPath(const char[] name, char[] path, int maxlength) {
  * "etf2l_6v6_5cp.cfg": only when tf/custom/etf2l/ existed at the server's
  * start.
  */
-stock bool Files_IsMounted(const char[] name) {
+bool Files_IsMounted(const char[] name) {
 	char path[PLATFORM_MAX_PATH];
 	FormatEx(path, sizeof(path), "cfg/%s", name);
 	return FileExists(path, true, "custom_mod");

@@ -11,7 +11,7 @@
  * opened from there.
  *
  * Part of etf2l-configs.sp, included at its end: it uses the plugin's
- * actions, Asker and access checks, names.inc's ConfigGroup and the load
+ * actions, ETF2LAsker and access checks, names.inc's ConfigGroup and the load
  * functions.
  */
 
@@ -33,22 +33,25 @@
 #define PANEL_GROUPS "groups"
 #define PANEL_LIST   "list"
 
-static bool s_backToEtf2l[MAXPLAYERS + 1];
-static ConfigGroup s_group[MAXPLAYERS + 1];
+static bool s_BackToEtf2l[MAXPLAYERS + 1];
+static ConfigGroup s_Group[MAXPLAYERS + 1];
 // The configs of the client's list panel, in the order of its items.
-static ArrayList s_listed[MAXPLAYERS + 1];
+static ArrayList s_Listed[MAXPLAYERS + 1];
 
 /** The title phrase of each group's list, per ConfigGroup. */
-static char s_listTitles[][] = {"Panel list title 6v6", "Panel list title 9v9", "Panel list title other"};
+static char s_ListTitles[][] = {"Panel list title 6v6", "Panel list title 9v9", "Panel list title other"};
 
 /** Shows the top panel; its 0 goes back to the menu of sm_etf2l when backToEtf2l, else closes it. */
-stock void Panel_Show(int client, bool backToEtf2l) {
-	s_backToEtf2l[client] = backToEtf2l;
+void Panel_Show(int client, bool backToEtf2l) {
+	s_BackToEtf2l[client] = backToEtf2l;
 	DrawTop(client);
 }
 
-stock void Panel_OnClientDisconnect(int client) {
-	delete s_listed[client];
+/**
+ * Forgets the list a client who left was shown.
+ */
+void Panel_OnClientDisconnect(int client) {
+	delete s_Listed[client];
 }
 
 // ---------------------------------------------------------------- top
@@ -58,12 +61,12 @@ static void DrawTop(int client) {
 	panel.SetTitle("%T", "Panel title", client);
 	panel.AddText(" ");
 	char value[64];
-	Dates_Ago(client, g_lastFetch, value, sizeof(value));
+	Dates_Ago(client, g_LastFetch, value, sizeof(value));
 	AddLine(panel, client, "Panel last check", value);
-	if (g_deployedTime == 0) {
+	if (g_DeployedTime == 0) {
 		FormatEx(value, sizeof(value), "%T", "Panel unknown", client);
 	} else {
-		Dates_LongDate(client, g_deployedTime, value, sizeof(value));
+		Dates_LongDate(client, g_DeployedTime, value, sizeof(value));
 	}
 	AddLine(panel, client, "Panel last update", value);
 
@@ -72,11 +75,11 @@ static void DrawTop(int client) {
 	AddKey(panel, client, PANEL_KEY_CHANGELOG, "Panel changelog");
 	AddKey(panel, client, PANEL_KEY_VERIFY, "Panel verify");
 
-	if (MayLoad(client)) {
+	if (Load_MayLoad(client)) {
 		panel.AddText(" ");
 		AddLoadSection(panel, client);
 	}
-	if (s_backToEtf2l[client]) {
+	if (s_BackToEtf2l[client]) {
 		panel.BackToMenu();
 	}
 	panel.Show(client, ETF2LPanelPlace_Root);
@@ -103,15 +106,15 @@ static void AddLoadSection(ETF2LPanel panel, int client) {
  * in 9v9; a mode without a format has its one config at 4 only.
  */
 static bool TopConfig(int key, char[] name, int maxlength) {
-	if (key == PANEL_KEY_LOAD_9V9 && !Modes_HasFormat(CurrentMapMode())) {
+	if (key == PANEL_KEY_LOAD_9V9 && !Modes_HasFormat(Load_CurrentMapMode())) {
 		return false;
 	}
-	return ModeConfig(key == PANEL_KEY_LOAD_6V6 ? "6v6" : "9v9", name, maxlength);
+	return Load_ModeConfig(key == PANEL_KEY_LOAD_6V6 ? "6v6" : "9v9", name, maxlength);
 }
 
 static void AddLoadKey(ETF2LPanel panel, int client, int key, const char[] name) {
 	char label[CONFIG_NAME_LENGTH];
-	ConfigLabel(client, name, true, label, sizeof(label));
+	Load_ConfigLabel(client, name, true, label, sizeof(label));
 	char line[PANEL_LINE_LENGTH];
 	FormatEx(line, sizeof(line), "%T", "Panel load", client, label);
 	char id[4];
@@ -120,20 +123,20 @@ static void AddLoadKey(ETF2LPanel panel, int client, int key, const char[] name)
 }
 
 static void Panel_OnTop(int client, const char[] panelId, const char[] itemId) {
-	Asker asker;
-	Asker_InChat(GetClientUserId(client), asker);
+	ETF2LAsker asker;
+	ETF2L_AskerInChat(GetClientUserId(client), asker);
 
 	int key = StringToInt(itemId);
 	switch (key) {
 		case PANEL_KEY_CHECK: {
-			if (MayUpdate(client)) {
-				Update(client, asker);
+			if (Load_MayUpdate(client)) {
+				Commands_Update(client, asker);
 			} else {
-				AskStatus(asker);
+				Answers_AskStatus(asker);
 			}
 		}
 		case PANEL_KEY_CHANGELOG: {
-			AskChangelog(asker, CHANGELOG_DEFAULT);
+			Answers_AskChangelog(asker, CHANGELOG_DEFAULT);
 		}
 		case PANEL_KEY_VERIFY: {
 			Verify(asker);
@@ -141,7 +144,7 @@ static void Panel_OnTop(int client, const char[] panelId, const char[] itemId) {
 		case PANEL_KEY_LOAD_6V6, PANEL_KEY_LOAD_9V9: {
 			char name[CONFIG_NAME_LENGTH];
 			if (TopConfig(key, name, sizeof(name))) {
-				LoadConfig(client, asker, name);
+				Load_Config(client, asker, name);
 			}
 		}
 		case PANEL_KEY_CUSTOM: {
@@ -170,16 +173,16 @@ static void Panel_OnGroupsBack(int client, const char[] panelId) {
 }
 
 static void Panel_OnGroups(int client, const char[] panelId, const char[] itemId) {
-	s_group[client] = view_as<ConfigGroup>(StringToInt(itemId));
+	s_Group[client] = view_as<ConfigGroup>(StringToInt(itemId));
 	DrawList(client);
 }
 
 // --------------------------------------------------------------- list
 
 static void DrawList(int client) {
-	ArrayList names = CollectLoadable(s_group[client]);
+	ArrayList names = Load_CollectLoadable(s_Group[client]);
 	ETF2LPanel panel = new ETF2LPanel(PANEL_LIST, Panel_OnList);
-	panel.SetTitle("%T", s_listTitles[s_group[client]], client);
+	panel.SetTitle("%T", s_ListTitles[s_Group[client]], client);
 	panel.AddText(" ");
 	if (names.Length == 0) {
 		panel.AddText("%T", "Panel list empty", client);
@@ -188,13 +191,13 @@ static void DrawList(int client) {
 		char name[CONFIG_NAME_LENGTH];
 		names.GetString(i, name, sizeof(name));
 		char label[CONFIG_NAME_LENGTH];
-		ConfigLabel(client, name, false, label, sizeof(label));
+		Load_ConfigLabel(client, name, false, label, sizeof(label));
 		char id[8];
 		IntToString(i, id, sizeof(id));
 		panel.AddItem(id, label);
 	}
-	delete s_listed[client];
-	s_listed[client] = names;
+	delete s_Listed[client];
+	s_Listed[client] = names;
 	panel.OnBack(Panel_OnListBack);
 	panel.Show(client, ETF2LPanelPlace_Root);
 }
@@ -205,11 +208,11 @@ static void Panel_OnListBack(int client, const char[] panelId) {
 
 static void Panel_OnList(int client, const char[] panelId, const char[] itemId) {
 	char name[CONFIG_NAME_LENGTH];
-	s_listed[client].GetString(StringToInt(itemId), name, sizeof(name));
+	s_Listed[client].GetString(StringToInt(itemId), name, sizeof(name));
 
-	Asker asker;
-	Asker_InChat(GetClientUserId(client), asker);
-	LoadConfig(client, asker, name);
+	ETF2LAsker asker;
+	ETF2L_AskerInChat(GetClientUserId(client), asker);
+	Load_Config(client, asker, name);
 	DrawTop(client);
 }
 

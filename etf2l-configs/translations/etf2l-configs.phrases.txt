@@ -1,12 +1,5 @@
 "Phrases"
 {
-	"Day"
-	{
-		// 1: day of the month, 2: English month abbreviation, 3: month number
-		"#format"	"{1:d},{2:s},{3:d}"
-		"en"		"{1} {2}"
-		"de"		"{1}.{3}."
-	}
 	"Updated"
 	{
 		"#format"	"{1:s}"
@@ -18,12 +11,6 @@
 		"#format"	"{1:s}"
 		"en"		"The ETF2L configs were updated on {1}."
 		"de"		"Die ETF2L-Configs wurden am {1} aktualisiert."
-	}
-	"More in console"
-	{
-		"#format"	"{1:d}"
-		"en"		"... and {1} more, see your console."
-		"de"		"... und {1} weitere, siehe Konsole."
 	}
 	"Repaired"
 	{
@@ -69,23 +56,6 @@
 		"en"		"The repository of the ETF2L configs is not available yet."
 		"de"		"Das Repository der ETF2L-Configs ist noch nicht verfügbar."
 	}
-	"Never"
-	{
-		"en"		"never"
-		"de"		"noch nie"
-	}
-	"Minutes ago"
-	{
-		"#format"	"{1:d}"
-		"en"		"{1} min ago"
-		"de"		"vor {1} Min."
-	}
-	"Hours ago"
-	{
-		"#format"	"{1:d}"
-		"en"		"{1} hours ago"
-		"de"		"vor {1} Stunden"
-	}
 	"Update started"
 	{
 		"en"		"Fetching the ETF2L configs..."
@@ -117,13 +87,6 @@
 		"en"		"The ETF2L configs were updated: {1} files written, {2} deleted."
 		"de"		"Die ETF2L-Configs wurden aktualisiert: {1} Dateien geschrieben, {2} gelöscht."
 	}
-	"Url locked"
-	{
-		// 1: the URL it keeps
-		"#format"	"{1:s}"
-		"en"		"sm_etf2l_configs_url is locked to \"{1}\" until the plugin is reloaded or the server restarts"
-		"de"		"sm_etf2l_configs_url bleibt bis zum Neuladen des Plugins oder zum Neustart des Servers auf \"{1}\""
-	}
 	"Update failed"
 	{
 		"#format"	"{1:s}"
@@ -139,13 +102,6 @@
 	{
 		"en"		"The ETF2L configs could not be updated: the repository has no ETF2L config at the revision it follows."
 		"de"		"Die ETF2L-Configs konnten nicht aktualisiert werden: Das Repository hat in der Revision, der das Plugin folgt, keine ETF2L-Config."
-	}
-	"Date"
-	{
-		// 1: day of the month, 2: English month abbreviation, 3: month number, 4: year
-		"#format"	"{1:d},{2:s},{3:d},{4:d}"
-		"en"		"{1} {2} {4}"
-		"de"		"{1}.{3}.{4}"
 	}
 	"Changelog header"
 	{
@@ -341,73 +297,6 @@
 		"#format"	"{1:s},{2:s}"
 		"en"		"{1} - {2}"
 		"de"		"{1} - {2}"
-	}
-	"Long date"
-	{
-		// 1: day of the month, 2: name of the month, 3: year
-		"#format"	"{1:d},{2:s},{3:d}"
-		"en"		"{1} {2} {3}"
-		"de"		"{1}. {2} {3}"
-	}
-	"Month 1"
-	{
-		"en"		"January"
-		"de"		"Januar"
-	}
-	"Month 2"
-	{
-		"en"		"February"
-		"de"		"Februar"
-	}
-	"Month 3"
-	{
-		"en"		"March"
-		"de"		"März"
-	}
-	"Month 4"
-	{
-		"en"		"April"
-		"de"		"April"
-	}
-	"Month 5"
-	{
-		"en"		"May"
-		"de"		"Mai"
-	}
-	"Month 6"
-	{
-		"en"		"June"
-		"de"		"Juni"
-	}
-	"Month 7"
-	{
-		"en"		"July"
-		"de"		"Juli"
-	}
-	"Month 8"
-	{
-		"en"		"August"
-		"de"		"August"
-	}
-	"Month 9"
-	{
-		"en"		"September"
-		"de"		"September"
-	}
-	"Month 10"
-	{
-		"en"		"October"
-		"de"		"Oktober"
-	}
-	"Month 11"
-	{
-		"en"		"November"
-		"de"		"November"
-	}
-	"Month 12"
-	{
-		"en"		"December"
-		"de"		"Dezember"
 	}
 	"Mode 5cp"
 	{

@@ -29,7 +29,7 @@ enum ConfigGroup {
 };
 
 /** Whether a name is ETF2L's own: "etf2l", "etf2l.cfg" in any case, or "etf2l_...". */
-stock bool Names_IsEtf2l(const char[] name) {
+bool Names_IsEtf2l(const char[] name) {
 	int length = sizeof(ETF2L_PREFIX) - 1;
 	if (strncmp(name, ETF2L_PREFIX, length) != 0) {
 		return false;
@@ -38,7 +38,7 @@ stock bool Names_IsEtf2l(const char[] name) {
 }
 
 /** Whether a file is etf2l_custom.cfg, the server owner's, in any case: never managed, read or loaded. */
-stock bool Names_IsCustom(const char[] file) {
+bool Names_IsCustom(const char[] file) {
 	return StrEqual(file, CUSTOM_CONFIG, false);
 }
 
@@ -46,7 +46,7 @@ stock bool Names_IsCustom(const char[] file) {
  * Whether an argument of exec names an ETF2L config, and nothing else: no
  * custom config and no path. Also the filter of the settings check.
  */
-stock bool Names_IsEtf2lConfig(const char[] config) {
+bool Names_IsEtf2lConfig(const char[] config) {
 	char file[CONFIG_NAME_LENGTH];
 	Settings_ConfigFile(config, file, sizeof(file));
 	if (!Names_IsEtf2l(config) || Names_IsCustom(file)) {
@@ -65,7 +65,7 @@ stock bool Names_IsEtf2lConfig(const char[] config) {
  * Whether a file of the repository's configs/ directory is kept current:
  * ETF2L's own files, and with withMaps the map configs.
  */
-stock bool Names_IsManaged(const char[] name, bool withMaps) {
+bool Names_IsManaged(const char[] name, bool withMaps) {
 	if (Names_IsCustom(name)) {
 		return false;
 	}
@@ -82,7 +82,7 @@ stock bool Names_IsManaged(const char[] name, bool withMaps) {
  * in for the server's server.cfg or autoexec.cfg: the ones without a "_"
  * by that rule, the others by name.
  */
-stock bool Names_IsMapConfig(const char[] file) {
+bool Names_IsMapConfig(const char[] file) {
 	int length = strlen(file);
 	if (length <= 4 || !StrEqual(file[length - 4], ".cfg", false) || FindCharInString(file, '_') == -1) {
 		return false;
@@ -98,13 +98,13 @@ stock bool Names_IsMapConfig(const char[] file) {
 }
 
 /** The configs that only other configs execute; they are not offered for loading. */
-stock bool Names_IsBase(const char[] name) {
+bool Names_IsBase(const char[] name) {
 	return StrEqual(name, "etf2l") || StrEqual(name, "etf2l_6v6") || StrEqual(name, "etf2l_9v9")
 		|| StrEqual(name, "etf2l_pt_base");
 }
 
 /** Whether a format is one of autoload and "load <format>": 6v6 or 9v9. */
-stock bool Names_IsFormat(const char[] format) {
+bool Names_IsFormat(const char[] format) {
 	return StrEqual(format, "6v6", false) || StrEqual(format, "9v9", false);
 }
 
@@ -112,17 +112,17 @@ stock bool Names_IsFormat(const char[] format) {
  * A config as a player names it, ready to look up: without ".cfg" in any
  * case and in lower case, such as "etf2l_6v6_5cp".
  */
-stock void Names_FromRequest(const char[] requested, char[] name, int maxlength) {
+void Names_FromRequest(const char[] requested, char[] name, int maxlength) {
 	strcopy(name, maxlength, requested);
 	int length = strlen(name);
 	if (length > 4 && StrEqual(name[length - 4], ".cfg", false)) {
 		name[length - 4] = '\0';
 	}
-	Names_LowerCase(name);
+	Strings_ToLowerAscii(name);
 }
 
 /** The list of the configs panel a loadable config, named without ".cfg", is in. */
-stock ConfigGroup Names_Group(const char[] name) {
+ConfigGroup Names_Group(const char[] name) {
 	if (strncmp(name, "etf2l_6v6_", NAMES_MODE_REST_AT) == 0) {
 		return ConfigGroup_6v6;
 	}
@@ -136,7 +136,7 @@ stock ConfigGroup Names_Group(const char[] name) {
  * The rest of an ETF2L config's name after its format, or after "etf2l_"
  * when it has none: "5cp" of "etf2l_6v6_5cp", "ultiduo" of "etf2l_ultiduo".
  */
-stock void Names_Rest(const char[] name, char[] rest, int maxlength) {
+void Names_Rest(const char[] name, char[] rest, int maxlength) {
 	int restAt = Names_Group(name) == ConfigGroup_Other ? NAMES_REST_AT : NAMES_MODE_REST_AT;
 	strcopy(rest, maxlength, name[restAt]);
 }
@@ -146,7 +146,7 @@ stock void Names_Rest(const char[] name, char[] rest, int maxlength) {
  *
  * @return          False when the name has no format (ConfigGroup_Other).
  */
-stock bool Names_Format(const char[] name, char[] format, int maxlength) {
+bool Names_Format(const char[] name, char[] format, int maxlength) {
 	if (Names_Group(name) == ConfigGroup_Other) {
 		return false;
 	}
@@ -158,7 +158,7 @@ stock bool Names_Format(const char[] name, char[] format, int maxlength) {
 }
 
 /** Joins the first names of a list with ", ", with "..." when there are more. */
-stock void Names_Join(ArrayList names, int most, char[] buffer, int maxlength) {
+void Names_Join(ArrayList names, int most, char[] buffer, int maxlength) {
 	buffer[0] = '\0';
 	int count = names.Length < most ? names.Length : most;
 	for (int i = 0; i < count; i++) {
@@ -175,15 +175,9 @@ stock void Names_Join(ArrayList names, int most, char[] buffer, int maxlength) {
 }
 
 /** Removes a name from a list of names, when it is there. */
-stock void Names_Remove(ArrayList names, const char[] name) {
+void Names_Remove(ArrayList names, const char[] name) {
 	int index = names.FindString(name);
 	if (index != -1) {
 		names.Erase(index);
-	}
-}
-
-stock void Names_LowerCase(char[] text) {
-	for (int i = 0; text[i] != '\0'; i++) {
-		text[i] = CharToLower(text[i]);
 	}
 }

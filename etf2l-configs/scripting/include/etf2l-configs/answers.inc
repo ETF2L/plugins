@@ -17,10 +17,26 @@
 // A list of names in an answer, and room for its escape.
 #define ANSWERS_NAMES_LENGTH 256
 
+/**
+ * Who waits for the status check: an ETF2LAsker's fields (an enum struct
+ * cannot hold another) and whether the settings check of the last ETF2L
+ * config follows the status (verify).
+ */
+enum struct StatusWaiter {
+	int userid;
+	ReplySource source;
+	bool thenCheck;
+
+	void GetAsker(ETF2LAsker asker) {
+		asker.userid = this.userid;
+		asker.source = this.source;
+	}
+}
+
 /** The running status check. */
 enum struct StatusCheck {
 	bool isRunning;
-	ArrayList askers;    /**< Asker: who waits for it */
+	ArrayList waiters;   /**< StatusWaiter: who waits for it */
 	ArrayList differing; /**< the files that differ from the repository */
 	int files;
 	int left;                  /**< files still being compared */
@@ -29,13 +45,16 @@ enum struct StatusCheck {
 	bool withMaps;
 }
 
-static StatusCheck s_status;
+static StatusCheck s_Status;
 
 // ----------------------------------------------------------------- status
 
-void Status_Init() {
-	s_status.askers = new ArrayList(sizeof(Asker));
-	s_status.differing = new ArrayList(ByteCountToCells(CONFIG_NAME_LENGTH));
+/**
+ * Creates the lists of the status check.
+ */
+void Answers_Init() {
+	s_Status.waiters = new ArrayList(sizeof(StatusWaiter));
+	s_Status.differing = new ArrayList(ByteCountToCells(CONFIG_NAME_LENGTH));
 }
 
 /**
@@ -44,54 +63,58 @@ void Status_Init() {
  * revision is read once, when the check starts, so that a deployment that
  * finishes meanwhile does not mix two revisions into one answer.
  */
-void AskStatus(Asker asker) {
-	if (g_repo == null) {
-		Answer(asker, "{error}%t", "Repository unavailable");
-		FinishStatus(asker);
+void Answers_AskStatus(ETF2LAsker asker, bool thenCheck = false) {
+	if (g_Repo == null) {
+		ETF2L_Answer(asker, "{error}%t", "Repository unavailable");
+		FinishStatus(asker, thenCheck);
 		return;
 	}
-	if (g_deployed[0] == '\0') {
-		Answer(asker, "{warning}%t", "Status not deployed");
-		FinishStatus(asker);
+	if (g_Deployed[0] == '\0') {
+		ETF2L_Answer(asker, "{warning}%t", "Status not deployed");
+		FinishStatus(asker, thenCheck);
 		return;
 	}
-	s_status.askers.PushArray(asker);
-	if (s_status.isRunning) {
+	StatusWaiter waiter;
+	waiter.userid = asker.userid;
+	waiter.source = asker.source;
+	waiter.thenCheck = thenCheck;
+	s_Status.waiters.PushArray(waiter);
+	if (s_Status.isRunning) {
 		return;
 	}
-	s_status.isRunning = true;
-	strcopy(s_status.revision, sizeof(s_status.revision), g_deployed);
-	s_status.withMaps = g_mapsDeployed;
-	g_repo.Log(s_status.revision, OnStatusLog, _, REPO_DIR, 1);
+	s_Status.isRunning = true;
+	strcopy(s_Status.revision, sizeof(s_Status.revision), g_Deployed);
+	s_Status.withMaps = g_MapsDeployed;
+	g_Repo.Log(s_Status.revision, OnStatusLog, _, REPO_DIR, 1);
 }
 
-void OnStatusLog(GitStatus status, GitCommitList commits, const char[] error, any data) {
+static void OnStatusLog(GitStatus status, GitCommitList commits, const char[] error, any data) {
 	if (status != Git_OK) {
 		FailStatus(error);
 		return;
 	}
-	s_status.time = commits.Length > 0 ? commits.GetTime(0) : 0;
+	s_Status.time = commits.Length > 0 ? commits.GetTime(0) : 0;
 	// A deployment that finished meanwhile asked for its own time.
-	if (StrEqual(s_status.revision, g_deployed)) {
-		g_deployedTime = s_status.time;
+	if (StrEqual(s_Status.revision, g_Deployed)) {
+		g_DeployedTime = s_Status.time;
 	}
 	delete commits;
-	g_repo.ListTree(s_status.revision, OnStatusTree, _, REPO_DIR, false);
+	g_Repo.ListTree(s_Status.revision, OnStatusTree, _, REPO_DIR, false);
 }
 
-void OnStatusTree(GitStatus status, GitTree tree, const char[] error, any data) {
+static void OnStatusTree(GitStatus status, GitTree tree, const char[] error, any data) {
 	if (status != Git_OK) {
 		FailStatus(error);
 		return;
 	}
 	ArrayList names = new ArrayList(ByteCountToCells(CONFIG_NAME_LENGTH));
-	Files_Collect(tree, s_status.withMaps, names);
+	Files_Collect(tree, s_Status.withMaps, names);
 	delete tree;
 
-	s_status.differing.Clear();
-	s_status.files = names.Length;
-	s_status.left = names.Length;
-	if (s_status.left == 0) {
+	s_Status.differing.Clear();
+	s_Status.files = names.Length;
+	s_Status.left = names.Length;
+	if (s_Status.left == 0) {
 		delete names;
 		FailStatus("no files");
 		return;
@@ -105,119 +128,122 @@ void OnStatusTree(GitStatus status, GitTree tree, const char[] error, any data) 
 		Files_ServerPath(name, dest, sizeof(dest));
 		DataPack pack = new DataPack();
 		pack.WriteString(name);
-		g_repo.CompareFile(s_status.revision, source, dest, OnStatusCompared, pack);
+		g_Repo.CompareFile(s_Status.revision, source, dest, OnStatusCompared, pack);
 	}
 	delete names;
 }
 
-void OnStatusCompared(GitStatus status, GitFileState state, const char[] error, DataPack pack) {
+static void OnStatusCompared(GitStatus status, GitFileState state, const char[] error, DataPack pack) {
 	pack.Reset();
 	char name[CONFIG_NAME_LENGTH];
 	pack.ReadString(name, sizeof(name));
 	delete pack;
 	if (status != Git_OK || state != GitFile_Same) {
-		s_status.differing.PushString(name);
+		s_Status.differing.PushString(name);
 	}
 
-	if (--s_status.left == 0) {
+	if (--s_Status.left == 0) {
 		TellStatus();
 	}
 }
 
-void FailStatus(const char[] error) {
+static void FailStatus(const char[] error) {
 	char escapedError[ESCAPED_ERROR_LENGTH];
 	ETF2L_Escape(error, escapedError, sizeof(escapedError));
 	ETF2L_LogError("Cannot compare the ETF2L configs with the repository: %s", escapedError);
-	ArrayList askers = EndCheck();
-	Asker asker;
-	for (int i = 0; i < askers.Length; i++) {
-		askers.GetArray(i, asker);
-		Answer(asker, "{error}%t", "Status failed");
-		FinishStatus(asker);
+	ArrayList waiters = EndCheck();
+	for (int i = 0; i < waiters.Length; i++) {
+		StatusWaiter waiter;
+		waiters.GetArray(i, waiter);
+		ETF2LAsker asker;
+		waiter.GetAsker(asker);
+		ETF2L_Answer(asker, "{error}%t", "Status failed");
+		FinishStatus(asker, waiter.thenCheck);
 	}
-	delete askers;
+	delete waiters;
 }
 
-/** Ends the running status check before anyone is told; its askers, a list to delete. */
-ArrayList EndCheck() {
-	ArrayList askers = s_status.askers.Clone();
-	s_status.askers.Clear();
-	s_status.isRunning = false;
-	return askers;
+/** Ends the running status check before anyone is told; its waiters, a list to delete. */
+static ArrayList EndCheck() {
+	ArrayList waiters = s_Status.waiters.Clone();
+	s_Status.waiters.Clear();
+	s_Status.isRunning = false;
+	return waiters;
 }
 
-void TellStatus() {
-	s_status.differing.Sort(Sort_Ascending, Sort_String);
+static void TellStatus() {
+	s_Status.differing.Sort(Sort_Ascending, Sort_String);
 	char names[ANSWERS_NAMES_LENGTH + ETF2L_ESCAPE_BYTES];
-	Names_Join(s_status.differing, MAX_LISTED_FILES, names, ANSWERS_NAMES_LENGTH);
+	Names_Join(s_Status.differing, MAX_LISTED_FILES, names, ANSWERS_NAMES_LENGTH);
 	ETF2L_Escape(names, names, sizeof(names));
-	bool isUpdateWaiting = g_isWaiting && !StrEqual(g_knownTarget, s_status.revision);
-	int differing = s_status.differing.Length;
+	bool isUpdateWaiting = g_IsWaiting && !StrEqual(g_KnownTarget, s_Status.revision);
+	int differing = s_Status.differing.Length;
 
-	ArrayList askers = EndCheck();
-	Asker asker;
-	for (int i = 0; i < askers.Length; i++) {
-		askers.GetArray(i, asker);
-		if (IsAskerGone(asker)) {
+	ArrayList waiters = EndCheck();
+	for (int i = 0; i < waiters.Length; i++) {
+		StatusWaiter waiter;
+		waiters.GetArray(i, waiter);
+		ETF2LAsker asker;
+		waiter.GetAsker(asker);
+		if (ETF2L_IsAskerGone(asker)) {
 			continue;
 		}
-		int target = AskerLanguage(asker);
+		int target = ETF2L_GetAskerLanguage(asker);
 
 		if (differing > 0) {
-			Answer(asker, "{warning}%t", "Status differs", differing, s_status.files, names);
+			ETF2L_Answer(asker, "{warning}%t", "Status differs", differing, s_Status.files, names);
 		} else {
 			char day[32];
-			Dates_Day(target, s_status.time, day, sizeof(day));
+			Dates_Day(target, s_Status.time, day, sizeof(day));
 			char fetched[64];
-			Dates_Ago(target, g_lastFetch, fetched, sizeof(fetched));
-			Answer(asker, "{success}%t", "Status current", day, s_status.files, fetched);
+			Dates_Ago(target, g_LastFetch, fetched, sizeof(fetched));
+			ETF2L_Answer(asker, "{success}%t", "Status current", day, s_Status.files, fetched);
 		}
 		if (isUpdateWaiting) {
-			Answer(asker, "{muted}%t", "Status waiting");
+			ETF2L_Answer(asker, "{muted}%t", "Status waiting");
 		}
-		if (g_isUnmounted) {
-			Answer(asker, "{warning}%t", "Restart needed");
+		if (g_IsUnmounted) {
+			ETF2L_Answer(asker, "{warning}%t", "Restart needed");
 		}
-		FinishStatus(asker);
+		FinishStatus(asker, waiter.thenCheck);
 	}
-	delete askers;
+	delete waiters;
 }
 
 /** Verify: the status, then the settings check of the last ETF2L config when one ran. */
-void Verify(Asker asker) {
-	asker.thenCheck = true;
-	AskStatus(asker);
+void Verify(ETF2LAsker asker) {
+	Answers_AskStatus(asker, true);
 }
 
-/** What follows the status for its asker. */
-void FinishStatus(Asker asker) {
-	if (asker.thenCheck && g_lastExec[0] != '\0') {
-		CheckSettings(asker, "");
+/** What follows the status for its asker: with thenCheck the settings check. */
+static void FinishStatus(ETF2LAsker asker, bool thenCheck) {
+	if (thenCheck && g_LastExec[0] != '\0') {
+		Answers_CheckSettings(asker, "");
 	}
 }
 
 // -------------------------------------------------------------- changelog
 
 /** Lists the newest changes of configs/ in the deployed revision, newest first. */
-void AskChangelog(Asker asker, int count) {
-	if (g_repo == null) {
-		Answer(asker, "{error}%t", "Repository unavailable");
+void Answers_AskChangelog(ETF2LAsker asker, int count) {
+	if (g_Repo == null) {
+		ETF2L_Answer(asker, "{error}%t", "Repository unavailable");
 		return;
 	}
-	if (g_deployed[0] == '\0') {
-		Answer(asker, "{warning}%t", "Status not deployed");
+	if (g_Deployed[0] == '\0') {
+		ETF2L_Answer(asker, "{warning}%t", "Status not deployed");
 		return;
 	}
 	DataPack pack = new DataPack();
-	Asker_Write(asker, pack);
-	pack.WriteString(g_deployed);
-	g_repo.Log(g_deployed, OnChangelog, pack, REPO_DIR, count);
+	ETF2L_WriteAsker(asker, pack);
+	pack.WriteString(g_Deployed);
+	g_Repo.Log(g_Deployed, OnChangelog, pack, REPO_DIR, count);
 }
 
-void OnChangelog(GitStatus status, GitCommitList commits, const char[] error, DataPack pack) {
+static void OnChangelog(GitStatus status, GitCommitList commits, const char[] error, DataPack pack) {
 	pack.Reset();
-	Asker asker;
-	Asker_Read(pack, asker);
+	ETF2LAsker asker;
+	ETF2L_ReadAsker(pack, asker);
 	char revision[SHA_LENGTH];
 	pack.ReadString(revision, sizeof(revision));
 	delete pack;
@@ -225,35 +251,35 @@ void OnChangelog(GitStatus status, GitCommitList commits, const char[] error, Da
 		char escapedError[ESCAPED_ERROR_LENGTH];
 		ETF2L_Escape(error, escapedError, sizeof(escapedError));
 		ETF2L_LogError("Cannot read the history of the ETF2L configs: %s", escapedError);
-		Answer(asker, "{error}%t", "Changelog failed");
+		ETF2L_Answer(asker, "{error}%t", "Changelog failed");
 		return;
 	}
 	if (commits.Length == 0) {
 		delete commits;
-		Answer(asker, "{muted}%t", "Changelog empty");
+		ETF2L_Answer(asker, "{muted}%t", "Changelog empty");
 		return;
 	}
 
-	int language = AskerLanguage(asker);
-	ArrayList lines = new ArrayList(ByteCountToCells(ANSWER_LINE_LENGTH));
+	int language = ETF2L_GetAskerLanguage(asker);
+	ArrayList lines = new ArrayList(ByteCountToCells(ETF2L_ASKER_LINE_LENGTH));
 	for (int i = 0; i < commits.Length; i++) {
 		char summary[SUMMARY_LENGTH + ETF2L_ESCAPE_BYTES];
 		commits.GetSummary(i, summary, sizeof(summary) - ETF2L_ESCAPE_BYTES);
 		ETF2L_Escape(summary, summary, sizeof(summary));
 		char date[32];
 		Dates_Date(language, commits.GetTime(i), date, sizeof(date));
-		char line[ANSWER_LINE_LENGTH];
+		char line[ETF2L_ASKER_LINE_LENGTH];
 		FormatEx(line, sizeof(line), "%s: %s", date, summary);
 		lines.PushString(line);
 	}
 	delete commits;
 
-	char heading[ANSWER_LINE_LENGTH];
+	char heading[ETF2L_ASKER_LINE_LENGTH];
 	FormatEx(heading, sizeof(heading), "%T", "Changelog header", language);
-	AnswerLines(asker, heading, lines);
+	ETF2L_AnswerLines(asker, heading, lines);
 	delete lines;
-	if (g_isWaiting && !StrEqual(g_knownTarget, revision)) {
-		Answer(asker, "{muted}%t", "Status waiting");
+	if (g_IsWaiting && !StrEqual(g_KnownTarget, revision)) {
+		ETF2L_Answer(asker, "{muted}%t", "Status waiting");
 	}
 }
 
@@ -266,21 +292,21 @@ void OnChangelog(GitStatus status, GitCommitList commits, const char[] error, Da
  * load takes it. Only ETF2L configs can be compared, so that nobody reads
  * the values of the server's other configs.
  */
-void CheckSettings(Asker asker, const char[] requested) {
+void Answers_CheckSettings(ETF2LAsker asker, const char[] requested) {
 	char config[CONFIG_NAME_LENGTH];
 	if (requested[0] != '\0') {
 		Names_FromRequest(requested, config, sizeof(config));
 	} else {
-		strcopy(config, sizeof(config), g_lastExec);
+		strcopy(config, sizeof(config), g_LastExec);
 	}
 	if (config[0] == '\0') {
-		Answer(asker, "{warning}%t", "Check no config");
+		ETF2L_Answer(asker, "{warning}%t", "Check no config");
 		return;
 	}
 	if (!Names_IsEtf2lConfig(config)) {
 		char escapedConfig[CONFIG_NAME_LENGTH + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(requested, escapedConfig, sizeof(escapedConfig));
-		Answer(asker, "{warning}%t", "Check not etf2l", escapedConfig);
+		ETF2L_Answer(asker, "{warning}%t", "Check not etf2l", escapedConfig);
 		return;
 	}
 	char file[CONFIG_NAME_LENGTH];
@@ -290,7 +316,7 @@ void CheckSettings(Asker asker, const char[] requested) {
 	Settings_Begin(reading);
 	if (!Settings_Read(config, reading, Names_IsEtf2lConfig)) {
 		Settings_End(reading);
-		Answer(asker, "{error}%t", "Check not found", file);
+		ETF2L_Answer(asker, "{error}%t", "Check not found", file);
 		return;
 	}
 	ArrayList differences = new ArrayList(sizeof(SettingDifference));
@@ -302,16 +328,17 @@ void CheckSettings(Asker asker, const char[] requested) {
 	delete unknown;
 }
 
-void TellCheck(Asker asker, const char[] file, int cvars, ArrayList differences, ArrayList unknown,
-               SettingsReading reading) {
+static void TellCheck(ETF2LAsker asker, const char[] file, int cvars, ArrayList differences, ArrayList unknown,
+                      SettingsReading reading) {
 	if (differences.Length == 0) {
-		Answer(asker, "{success}%t", "Check matches", file, cvars);
+		ETF2L_Answer(asker, "{success}%t", "Check matches", file, cvars);
 	} else {
-		char heading[ANSWER_LINE_LENGTH];
-		FormatEx(heading, sizeof(heading), "%T", "Check differs", AskerLanguage(asker), file, differences.Length,
+		char heading[ETF2L_ASKER_LINE_LENGTH];
+		FormatEx(heading, sizeof(heading), "%T", "Check differs", ETF2L_GetAskerLanguage(asker), file,
+		         differences.Length,
 		         cvars);
 		ArrayList lines = DescribeDifferences(asker, differences);
-		AnswerLines(asker, heading, lines);
+		ETF2L_AnswerLines(asker, heading, lines);
 		delete lines;
 	}
 
@@ -319,7 +346,7 @@ void TellCheck(Asker asker, const char[] file, int cvars, ArrayList differences,
 	if (unknown.Length > 0) {
 		Names_Join(unknown, MAX_LISTED_FILES, names, ANSWERS_NAMES_LENGTH);
 		ETF2L_Escape(names, names, sizeof(names));
-		Answer(asker, "{warning}%t", "Check unknown", unknown.Length, names);
+		ETF2L_Answer(asker, "{warning}%t", "Check unknown", unknown.Length, names);
 	}
 	// etf2l_custom.cfg is the owner's to have or not, and never compared.
 	Names_Remove(reading.missing, CUSTOM_CONFIG);
@@ -327,23 +354,23 @@ void TellCheck(Asker asker, const char[] file, int cvars, ArrayList differences,
 	if (reading.missing.Length > 0) {
 		Names_Join(reading.missing, MAX_LISTED_FILES, names, ANSWERS_NAMES_LENGTH);
 		ETF2L_Escape(names, names, sizeof(names));
-		Answer(asker, "{warning}%t", "Check missing", names);
+		ETF2L_Answer(asker, "{warning}%t", "Check missing", names);
 	}
 	if (reading.skipped.Length > 0) {
 		Names_Join(reading.skipped, MAX_LISTED_FILES, names, ANSWERS_NAMES_LENGTH);
 		ETF2L_Escape(names, names, sizeof(names));
-		Answer(asker, "{muted}%t", "Check skipped", names);
+		ETF2L_Answer(asker, "{muted}%t", "Check skipped", names);
 	}
 	if (reading.isTooDeep) {
-		Answer(asker, "{warning}%t", "Check too deep", SETTINGS_MAX_DEPTH);
+		ETF2L_Answer(asker, "{warning}%t", "Check too deep", SETTINGS_MAX_DEPTH);
 	}
 }
 
 /** One line per difference, in the asker's language; a list to delete. */
-ArrayList DescribeDifferences(Asker asker, ArrayList differences) {
-	int language = AskerLanguage(asker);
-	ArrayList lines = new ArrayList(ByteCountToCells(ANSWER_LINE_LENGTH));
-	char line[ANSWER_LINE_LENGTH];
+static ArrayList DescribeDifferences(ETF2LAsker asker, ArrayList differences) {
+	int language = ETF2L_GetAskerLanguage(asker);
+	ArrayList lines = new ArrayList(ByteCountToCells(ETF2L_ASKER_LINE_LENGTH));
+	char line[ETF2L_ASKER_LINE_LENGTH];
 	for (int i = 0; i < differences.Length; i++) {
 		SettingDifference difference;
 		differences.GetArray(i, difference);
