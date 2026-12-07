@@ -22,17 +22,21 @@ static ConVar s_CvarAdminsOnly;
 // The user id of the connection last announced from each slot.
 static int s_AnnouncedUserId[MAXPLAYERS + 1];
 
-// announce: the cvar that turns the announcement on. adminsOnly: the cvar
-// that shows it to admins only.
-stock void Announce_Init(ConVar announce, ConVar adminsOnly) {
+/**
+ * announce: the cvar that turns the announcement on. adminsOnly: the cvar
+ * that shows it to admins only.
+ */
+void Announce_Init(ConVar announce, ConVar adminsOnly) {
 	s_CvarAnnounce = announce;
 	s_CvarAdminsOnly = adminsOnly;
 }
 
-// Announces client when their announcement is due: they are in game, their
-// lookup settled as registered or unregistered and their connection has not
-// been announced yet. Call it whenever one of those may have become true.
-stock void Announce_IfDue(int client) {
+/**
+ * Announces client when their announcement is due: they are in game, their
+ * lookup settled as registered or unregistered and their connection has not
+ * been announced yet. Call it whenever one of those may have become true.
+ */
+void Announce_IfDue(int client) {
 	if (!IsClientInGame(client)) {
 		return;
 	}
@@ -48,17 +52,19 @@ stock void Announce_IfDue(int client) {
 	if (!s_CvarAnnounce.BoolValue) {
 		return;
 	}
-	Announce_Broadcast(client);
+	Broadcast(client);
 }
 
-// Counts client's connection as announced without announcing it.
-stock void Announce_Skip(int client) {
+/**
+ * Counts client's connection as announced without announcing it.
+ */
+void Announce_Skip(int client) {
 	s_AnnouncedUserId[client] = GetClientUserId(client);
 }
 
 // Prints client's line in chat to every recipient of ETF2L chat (human
 // players, SourceTV and Replay), or only to admins.
-static void Announce_Broadcast(int client) {
+static void Broadcast(int client) {
 	bool adminsOnly = s_CvarAdminsOnly.BoolValue;
 	for (int recipient = 1; recipient <= MaxClients; recipient++) {
 		if (!ETF2L_IsChatRecipient(recipient)) {

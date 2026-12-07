@@ -90,10 +90,12 @@ enum struct PlayerRecord {
 	}
 }
 
-// Copies the answered player into record. The record is cleared first.
-// Fails only when the player carries no player id; everything else is
-// optional and missing fields leave their defaults.
-stock bool Player_Read(ETF2LPlayer player, PlayerRecord record) {
+/**
+ * Copies the answered player into record. The record is cleared first.
+ * Fails only when the player carries no player id; everything else is
+ * optional and missing fields leave their defaults.
+ */
+bool Player_Read(ETF2LPlayer player, PlayerRecord record) {
 	record.Clear();
 	if (player.Id == 0) {
 		return false;
@@ -107,22 +109,22 @@ stock bool Player_Read(ETF2LPlayer player, PlayerRecord record) {
 	int count = player.TeamCount;
 	for (int i = 0; i < count; i++) {
 		TeamRecord team;
-		Player_ReadTeam(player.GetTeam(i), team);
+		ReadTeam(player.GetTeam(i), team);
 		record.teams.PushArray(team);
 	}
 	return true;
 }
 
-static void Player_ReadTeam(ETF2LTeam answered, TeamRecord team) {
+static void ReadTeam(ETF2LTeam answered, TeamRecord team) {
 	answered.GetTeamType(team.type, sizeof(team.type));
 	answered.GetName(team.name, sizeof(team.name));
-	Player_ReadPlacement(answered.GetNewestCompetition(false), team.latest);
-	Player_ReadPlacement(answered.GetNewestCompetition(true), team.season);
+	ReadPlacement(answered.GetNewestCompetition(false), team.latest);
+	ReadPlacement(answered.GetNewestCompetition(true), team.season);
 }
 
 // The placement a competition gives, or the one of a team that never played
 // (competition is null).
-static void Player_ReadPlacement(ETF2LTeamCompetition competition, Placement placement) {
+static void ReadPlacement(ETF2LTeamCompetition competition, Placement placement) {
 	placement.competitionId = NO_COMPETITION;
 	placement.event[0] = '\0';
 	placement.division[0] = '\0';
@@ -134,7 +136,7 @@ static void Player_ReadPlacement(ETF2LTeamCompetition competition, Placement pla
 	placement.competitionId = competition.Id;
 	competition.GetName(placement.event, sizeof(placement.event));
 	if (competition.IsSeason) {
-		Player_ShortenSeasonName(placement.event, sizeof(placement.event));
+		ShortenSeasonName(placement.event, sizeof(placement.event));
 	}
 	// Never null: without divisions the name stays empty and the tier is -1.
 	ETF2LDivision division = competition.Division;
@@ -144,7 +146,7 @@ static void Player_ReadPlacement(ETF2LTeamCompetition competition, Placement pla
 
 // "Season 46 powered by someone: Mid Tier" becomes "Season 46". Names
 // without a season number stay as they are.
-static void Player_ShortenSeasonName(char[] event, int maxlength) {
+static void ShortenSeasonName(char[] event, int maxlength) {
 	static Regex s_SeasonNumber = null;
 	if (s_SeasonNumber == null) {
 		s_SeasonNumber = new Regex("Season (\\d+)");
@@ -154,5 +156,5 @@ static void Player_ShortenSeasonName(char[] event, int maxlength) {
 	}
 	char number[8];
 	s_SeasonNumber.GetSubString(1, number, sizeof(number));
-	Format(event, maxlength, "Season %s", number);
+	FormatEx(event, maxlength, "Season %s", number);
 }

@@ -16,6 +16,7 @@
 #define _etf2l_division_lookup_included
 
 #include <etf2l-api>
+#include <etf2l-common/clientinfo>
 #include <etf2l-division/player>
 
 #define STEAMID64_LENGTH ETF2L_STEAMID_LENGTH
@@ -45,76 +46,89 @@ static PlayerRecord s_Record[MAXPLAYERS + 1];
 static int s_Batch[MAXPLAYERS + 1];
 static int s_LastBatch;
 
-// maxAgeDays: the cvar with the days a stored answer settles a lookup.
-// onSettled: called with the client when a lookup settles as unregistered or
-// registered, on a later frame than the lookup started on.
-stock void Lookup_Init(ConVar maxAgeDays, LookupSettledCallback onSettled) {
+/**
+ * maxAgeDays: the cvar with the days a stored answer settles a lookup.
+ * onSettled: called with the client when a lookup settles as unregistered or
+ * registered, on a later frame than the lookup started on.
+ */
+void Lookup_Init(ConVar maxAgeDays, LookupSettledCallback onSettled) {
 	s_CvarMaxAge = maxAgeDays;
 	s_OnSettled = onSettled;
 }
 
-stock PlayerState Lookup_State(int client) {
+/**
+ * Where the client's lookup stands.
+ */
+PlayerState Lookup_State(int client) {
 	return s_State[client];
 }
 
-// Copies the client's player record, empty unless they are registered. The
-// copy shares its teams list with the lookup, so it must not be cleared.
-stock void Lookup_Record(int client, PlayerRecord record) {
+/**
+ * Copies the client's player record, empty unless they are registered. The
+ * copy shares its teams list with the lookup, so it must not be cleared.
+ */
+void Lookup_Record(int client, PlayerRecord record) {
 	record = s_Record[client];
 }
 
-// Starts the lookup of a client whose Steam ID has just become known, asked
-// for alone. A client without a usable Steam ID is unknown at once.
-stock void Lookup_Start(int client) {
-	if (!Lookup_Begin(client)) {
+/**
+ * Starts the lookup of a client whose Steam ID has just become known, asked
+ * for alone. A client without a usable Steam ID is unknown at once.
+ */
+void Lookup_Start(int client) {
+	if (!Begin(client)) {
 		return;
 	}
-	Lookup_AskAlone(client);
+	AskAlone(client);
 }
 
-// Starts in one go the lookup of every authorized human client whose lookup
-// has not started, in game or still connecting, and returns them in clients.
-// Clients not yet authorized are started with Lookup_Start when they are.
-stock int Lookup_StartPresent(int[] clients) {
+/**
+ * Starts in one go the lookup of every authorized human client whose lookup
+ * has not started, in game or still connecting, and returns them in clients.
+ * Clients not yet authorized are started with Lookup_Start when they are.
+ */
+int Lookup_StartPresent(int[] clients) {
 	int batch = ++s_LastBatch;
 	ArrayList steamIds = new ArrayList(ByteCountToCells(STEAMID64_LENGTH));
 	int count = 0;
 	for (int client = 1; client <= MaxClients; client++) {
-		if (!IsClientConnected(client) || IsFakeClient(client) || !IsClientAuthorized(client)) {
+		if (!ClientInfo_IsHuman(client, ClientPresence_Connected) || !IsClientAuthorized(client)) {
 			continue;
 		}
 		if (s_SteamId[client][0] != '\0') {
 			continue;
 		}
 		clients[count++] = client;
-		if (!Lookup_Begin(client)) {
+		if (!Begin(client)) {
 			continue;
 		}
 		s_Batch[client] = batch;
 		steamIds.PushString(s_SteamId[client]);
 	}
 	if (steamIds.Length > 0) {
-		ETF2LPlayerList.Fetch(steamIds, Lookup_OnPlayersAnswered, batch, Lookup_MaxAgeSeconds());
+		ETF2LPlayerList.Fetch(steamIds, OnPlayersAnswered, batch, MaxAgeSeconds());
 	}
 	delete steamIds;
 	return count;
 }
 
-// Forgets the client's lookup; an answer still on its way is dropped.
-stock void Lookup_Forget(int client) {
+/**
+ * Forgets the client's lookup; an answer still on its way is dropped.
+ */
+void Lookup_Forget(int client) {
 	s_SteamId[client][0] = '\0';
 	s_State[client] = Player_Pending;
 	s_Batch[client] = LOOKUP_NO_BATCH;
 	s_Record[client].Clear();
 }
 
-static int Lookup_MaxAgeSeconds() {
+static int MaxAgeSeconds() {
 	return s_CvarMaxAge.IntValue * LOOKUP_SECONDS_PER_DAY;
 }
 
 // Records the client's Steam ID and marks the lookup as running. Fails for
 // clients without a usable Steam ID, who end up unknown.
-static bool Lookup_Begin(int client) {
+static bool Begin(int client) {
 	Lookup_Forget(client);
 	if (!GetClientAuthId(client, AuthId_SteamID64, s_SteamId[client], STEAMID64_LENGTH)) {
 		s_SteamId[client][0] = '\0';
@@ -124,22 +138,22 @@ static bool Lookup_Begin(int client) {
 	return true;
 }
 
-static void Lookup_AskAlone(int client) {
-	ETF2LPlayer.Fetch(s_SteamId[client], Lookup_OnPlayerAnswered, GetClientUserId(client), Lookup_MaxAgeSeconds());
+static void AskAlone(int client) {
+	ETF2LPlayer.Fetch(s_SteamId[client], OnPlayerAnswered, GetClientUserId(client), MaxAgeSeconds());
 }
 
-static void Lookup_SettleRegistered(int client, ETF2LPlayer player) {
+static void SettleRegistered(int client, ETF2LPlayer player) {
 	if (!Player_Read(player, s_Record[client])) {
 		char name[ETF2L_ESCAPED_NAME_LENGTH];
 		ETF2L_GetEscapedName(client, name, sizeof(name));
 		ETF2L_LogError("Player data for %s (%s) carries no player id", name, s_SteamId[client]);
-		Lookup_Settle(client, Player_Unknown);
+		Settle(client, Player_Unknown);
 		return;
 	}
-	Lookup_Settle(client, Player_Registered);
+	Settle(client, Player_Registered);
 }
 
-static void Lookup_Settle(int client, PlayerState state) {
+static void Settle(int client, PlayerState state) {
 	s_State[client] = state;
 	s_Batch[client] = LOOKUP_NO_BATCH;
 	if (state == Player_Unknown) {
@@ -159,43 +173,43 @@ static void Lookup_Settle(int client, PlayerState state) {
 // request failed, so the list cannot tell a missing player's state.
 
 // Without any answer the player is unknown until they reconnect.
-static void Lookup_OnPlayerAnswered(ETF2LStatus status, ETF2LPlayer player, int userId) {
+static void OnPlayerAnswered(ETF2LStatus status, ETF2LPlayer player, int userId) {
 	int client = GetClientOfUserId(userId);
 	if (client == 0 || s_State[client] != Player_Pending) {
 		return;
 	}
 	switch (status) {
 		case ETF2LStatus_OK, ETF2LStatus_Stale: {
-			Lookup_SettleRegistered(client, player);
+			SettleRegistered(client, player);
 		}
 		case ETF2LStatus_NotFound: {
-			Lookup_Settle(client, Player_Unregistered);
+			Settle(client, Player_Unregistered);
 		}
 		default: {
-			Lookup_Settle(client, Player_Unknown);
+			Settle(client, Player_Unknown);
 		}
 	}
 }
 
 // The list holds the registered players, stale ones too. Whoever is missing
 // from it is unregistered with ETF2LStatus_OK. Otherwise they are asked for
-// alone and Lookup_OnPlayerAnswered decides, as at a connect: a young stored
+// alone and OnPlayerAnswered decides, as at a connect: a young stored
 // answer costs no request.
-static void Lookup_OnPlayersAnswered(ETF2LStatus status, ETF2LPlayerList players, int batch) {
+static void OnPlayersAnswered(ETF2LStatus status, ETF2LPlayerList players, int batch) {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (s_Batch[client] != batch) {
 			continue;
 		}
 		ETF2LPlayer player = players.Find(s_SteamId[client]);
 		if (player != null) {
-			Lookup_SettleRegistered(client, player);
+			SettleRegistered(client, player);
 			continue;
 		}
 		if (status == ETF2LStatus_OK) {
-			Lookup_Settle(client, Player_Unregistered);
+			Settle(client, Player_Unregistered);
 			continue;
 		}
 		s_Batch[client] = LOOKUP_NO_BATCH;
-		Lookup_AskAlone(client);
+		AskAlone(client);
 	}
 }

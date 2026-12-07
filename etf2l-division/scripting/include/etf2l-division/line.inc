@@ -38,33 +38,37 @@
 static ConVar s_CvarTeamType;
 static ConVar s_CvarSeasonsOnly;
 
-// teamType: the cvar with the configured team type. seasonsOnly: the cvar
-// that judges a team by its newest season only.
-stock void Line_Init(ConVar teamType, ConVar seasonsOnly) {
+/**
+ * teamType: the cvar with the configured team type. seasonsOnly: the cvar
+ * that judges a team by its newest season only.
+ */
+void Line_Init(ConVar teamType, ConVar seasonsOnly) {
 	s_CvarTeamType = teamType;
 	s_CvarSeasonsOnly = seasonsOnly;
 }
 
-// Call it after every execution of the configs. The first one checks the
-// configured team type, since a value the config sets again after a reload
-// is no change, and from then on every change is checked. Changes the first
-// configs make are left to that one check, so a bad value is logged once.
-stock void Line_OnConfigsExecuted() {
+/**
+ * Call it after every execution of the configs. The first one checks the
+ * configured team type, since a value the config sets again after a reload
+ * is no change, and from then on every change is checked. Changes the first
+ * configs make are left to that one check, so a bad value is logged once.
+ */
+void Line_OnConfigsExecuted() {
 	static bool s_IsWatchingTeamType;
 	if (s_IsWatchingTeamType) {
 		return;
 	}
 	s_IsWatchingTeamType = true;
-	Line_CheckTeamType();
-	s_CvarTeamType.AddChangeHook(Line_OnTeamTypeChanged);
+	CheckTeamType();
+	s_CvarTeamType.AddChangeHook(OnTeamTypeChanged);
 }
 
 // Logs the configured team type when it does not start with one the API
 // knows.
-static void Line_CheckTeamType() {
+static void CheckTeamType() {
 	char teamType[TEAM_TYPE_LENGTH];
 	s_CvarTeamType.GetString(teamType, sizeof(teamType));
-	if (Line_IsKnownTeamType(teamType)) {
+	if (IsKnownTeamType(teamType)) {
 		return;
 	}
 	char escapedTeamType[TEAM_TYPE_LENGTH + ETF2L_ESCAPE_BYTES];
@@ -74,13 +78,13 @@ static void Line_CheckTeamType() {
 	               escapedTeamType);
 }
 
-static void Line_OnTeamTypeChanged(ConVar convar, const char[] oldValue, const char[] newValue) {
-	Line_CheckTeamType();
+static void OnTeamTypeChanged(ConVar convar, const char[] oldValue, const char[] newValue) {
+	CheckTeamType();
 }
 
 // Whether type starts with one of the team types the API knows, in any case,
 // so that the fun team types ("6v6 Fun Team") count too.
-static bool Line_IsKnownTeamType(const char[] type) {
+static bool IsKnownTeamType(const char[] type) {
 	static const char teamTypes[][] = {"6v6", "Highlander", "2v2", "1v1"};
 	for (int i = 0; i < sizeof(teamTypes); i++) {
 		if (StrContains(type, teamTypes[i], false) == 0) {
@@ -90,21 +94,23 @@ static bool Line_IsKnownTeamType(const char[] type) {
 	return false;
 }
 
-// Builds client's line, translated for language (a client index or
-// LANG_SERVER), with color roles; {team} is client's team color, so it is
-// printed with client as the subject. withTitle appends the player's ETF2L
-// title when they have one. The names from ETF2L and the game in it are
-// escaped, so their codes and emotes stay text: print it through "%s" with
-// the etf2l stocks, never as a format.
-stock void Line_Format(int client, bool withTitle, int language, char[] line, int maxlength) {
+/**
+ * Builds client's line, translated for language (a client index or
+ * LANG_SERVER), with color roles; {team} is client's team color, so it is
+ * printed with client as the subject. withTitle appends the player's ETF2L
+ * title when they have one. The names from ETF2L and the game in it are
+ * escaped, so their codes and emotes stay text: print it through "%s" with
+ * the etf2l stocks, never as a format.
+ */
+void Line_Format(int client, bool withTitle, int language, char[] line, int maxlength) {
 	char name[ETF2L_ESCAPED_NAME_LENGTH];
 	ETF2L_GetEscapedName(client, name, sizeof(name));
-	Format(line, maxlength, "{team}%s{default}", name);
+	FormatEx(line, maxlength, "{team}%s{default}", name);
 
 	PlayerState state = Lookup_State(client);
 	if (state != Player_Registered) {
 		char phrase[16];
-		Line_StatePhrase(state, phrase, sizeof(phrase));
+		StatePhrase(state, phrase, sizeof(phrase));
 		Format(line, maxlength, "%s, %T", line, phrase, language);
 		return;
 	}
@@ -116,7 +122,7 @@ stock void Line_Format(int client, bool withTitle, int language, char[] line, in
 	Format(line, maxlength, "%s (%s)", line, playerName);
 
 	char teamType[TEAM_TYPE_LENGTH];
-	Line_GetTeamType(teamType, sizeof(teamType));
+	GetTeamType(teamType, sizeof(teamType));
 	TeamRecord team;
 	if (!player.GetTeam(teamType, team)) {
 		Format(line, maxlength, "%s, %T", line, "No team", language);
@@ -124,7 +130,7 @@ stock void Line_Format(int client, bool withTitle, int language, char[] line, in
 		char teamName[TEAM_NAME_LENGTH + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(team.name, teamName, sizeof(teamName));
 		Format(line, maxlength, "%s, {highlight}%s{default}", line, teamName);
-		Line_AppendPlacement(team, language, line, maxlength);
+		AppendPlacement(team, language, line, maxlength);
 	}
 
 	if (withTitle && player.title[0] != '\0') {
@@ -136,7 +142,7 @@ stock void Line_Format(int client, bool withTitle, int language, char[] line, in
 
 // The team type to show: the home team's when etf2l-team runs and knows it
 // as 6v6 or Highlander, else sm_etf2l_division_teamtype.
-static void Line_GetTeamType(char[] teamType, int maxlength) {
+static void GetTeamType(char[] teamType, int maxlength) {
 	bool hasHomeTeam = GetFeatureStatus(FeatureType_Native, "ETF2LHomeTeam.GetType") == FeatureStatus_Available;
 	switch (hasHomeTeam ? ETF2LHomeTeam.GetType() : ETF2LTeamType_Unknown) {
 		case ETF2LTeamType_6v6: {
@@ -151,7 +157,7 @@ static void Line_GetTeamType(char[] teamType, int maxlength) {
 	}
 }
 
-static void Line_AppendPlacement(TeamRecord team, int language, char[] line, int maxlength) {
+static void AppendPlacement(TeamRecord team, int language, char[] line, int maxlength) {
 	Placement placement;
 	team.GetPlacement(s_CvarSeasonsOnly.BoolValue, placement);
 	if (placement.competitionId == NO_COMPETITION) {
@@ -172,7 +178,7 @@ static void Line_AppendPlacement(TeamRecord team, int language, char[] line, int
 	}
 }
 
-static void Line_StatePhrase(PlayerState state, char[] phrase, int maxlength) {
+static void StatePhrase(PlayerState state, char[] phrase, int maxlength) {
 	switch (state) {
 		case Player_Pending: {
 			strcopy(phrase, maxlength, "Pending");
