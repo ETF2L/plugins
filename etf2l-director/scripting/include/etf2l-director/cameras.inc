@@ -14,9 +14,11 @@
 #include <sdktools>
 #include <tf2director>
 
-// Reads every enabled observer point on the current map into the director,
-// which gives a field of view of 0 or less the default. Returns the count.
-stock int Cameras_Load() {
+/**
+ * Reads every enabled observer point on the current map into the director,
+ * which gives a field of view of 0 or less the default. Returns the count.
+ */
+int Cameras_Load() {
 	int count = 0;
 	int entity = -1;
 	while ((entity = FindEntityByClassname(entity, "info_observer_point")) != -1) {

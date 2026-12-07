@@ -38,12 +38,17 @@ static ArrayList s_Queue = null;
 // The broadcast tick the running tail ends at, 0 without one.
 static int s_TailEndTick = 0;
 
-stock void Broadcasts_Init() {
+/**
+ * Creates the queue of the broadcasts.
+ */
+void Broadcasts_Init() {
 	s_Queue = new ArrayList(sizeof(QueuedBroadcast));
 }
 
-// A new map: nothing queued, no tail.
-stock void Broadcasts_Reset() {
+/**
+ * A new map: nothing queued, no tail.
+ */
+void Broadcasts_Reset() {
 	s_Queue.Clear();
 	s_TailEndTick = 0;
 }
@@ -57,7 +62,7 @@ stock void Broadcasts_Reset() {
  * @return           False if the shot cannot be broadcast: its rig has no
  *                   entities.
  */
-stock bool Broadcasts_Schedule(const Shot shot, bool afterFixedShot, int tick, float holdSeconds) {
+bool Broadcasts_Schedule(const Shot shot, bool afterFixedShot, int tick, float holdSeconds) {
 	Broadcast broadcasts[MAX_SHOT_BROADCASTS];
 	int count = ShotBroadcasts(shot, afterFixedShot, afterFixedShot ? ModeResetTarget() : -1, broadcasts);
 	if (count == 0) {
@@ -79,7 +84,7 @@ stock bool Broadcasts_Schedule(const Shot shot, bool afterFixedShot, int tick, f
  * Sends the queued broadcasts the broadcast has reached, and ends the tail
  * once the broadcast has passed it.
  */
-stock void Broadcasts_SendDue(int broadcastTick) {
+void Broadcasts_SendDue(int broadcastTick) {
 	while (s_Queue.Length > 0) {
 		QueuedBroadcast queued;
 		s_Queue.GetArray(0, queued);
@@ -96,8 +101,10 @@ stock void Broadcasts_SendDue(int broadcastTick) {
 	}
 }
 
-// demoadddata's OnDemoRecordingStarted: the shot on air is the opening.
-stock void Broadcasts_OnRecordingStarted() {
+/**
+ * demoadddata's OnDemoRecordingStarted: the shot on air is the opening.
+ */
+void Broadcasts_OnRecordingStarted() {
 	Cinema_OnRecordingStarted();
 	Shot shot;
 	ShotOnAir onAir;
@@ -110,27 +117,39 @@ stock void Broadcasts_OnRecordingStarted() {
 	Cinema_SetOpening(broadcasts, count);
 }
 
-// demoadddata's OnDemoRecordingStopped, after the tail was decided: the
-// opening goes in unless a later shot took its place.
-stock void Broadcasts_OnRecordingStopped() {
+/**
+ * demoadddata's OnDemoRecordingStopped, after the tail was decided: the
+ * opening goes in unless a later shot took its place.
+ */
+void Broadcasts_OnRecordingStopped() {
 	Cinema_OnRecordingStopped();
 }
 
-// The recording's tail is queued and runs until the broadcast tick endTick.
-stock void Broadcasts_HoldTail(int endTick) {
+/**
+ * The recording's tail is queued and runs until the broadcast tick endTick.
+ */
+void Broadcasts_HoldTail(int endTick) {
 	s_TailEndTick = endTick;
 }
 
-// True while a recording's tail is on air, after Broadcasts_SendDue.
-stock bool Broadcasts_IsTailOnAir() {
+/**
+ * True while a recording's tail is on air, after Broadcasts_SendDue.
+ */
+bool Broadcasts_IsTailOnAir() {
 	return s_TailEndTick > 0;
 }
 
-stock int Broadcasts_TailEndTick() {
+/**
+ * The broadcast tick the recording's tail ends at, 0 without one on air.
+ */
+int Broadcasts_TailEndTick() {
 	return s_TailEndTick;
 }
 
-stock int Broadcasts_QueuedCount() {
+/**
+ * The number of broadcasts waiting in the queue.
+ */
+int Broadcasts_QueuedCount() {
 	return s_Queue.Length;
 }
 

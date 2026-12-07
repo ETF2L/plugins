@@ -19,6 +19,7 @@
 
 #include <sdktools>
 #include <tf2director>
+#include <etf2l-common/game>
 
 enum struct ControlPointState {
 	float position[3];
@@ -30,13 +31,17 @@ enum struct ControlPointState {
 
 static int s_ObjectiveResource = INVALID_ENT_REFERENCE;
 
-// On a new map the old objective resource is gone.
-stock void Objective_Forget() {
+/**
+ * On a new map the old objective resource is gone.
+ */
+void Objective_Forget() {
 	s_ObjectiveResource = INVALID_ENT_REFERENCE;
 }
 
-// The live objective state for tick.
-stock void Objective_Read(int tick, ObjectiveSample sample) {
+/**
+ * The live objective state for tick.
+ */
+void Objective_Read(int tick, ObjectiveSample sample) {
 	sample.tick = tick;
 	sample.contestedPoint = Objective_ContestedPoint();
 	sample.frontlinePoint = Objective_FrontlinePoint();
@@ -51,10 +56,12 @@ stock void Objective_Read(int tick, ObjectiveSample sample) {
 	}
 }
 
-// Gives the director the map's control points when the objective resource
-// has another number of them than the director knows: it may set them up
-// only after the map's start.
-stock void Objective_SyncPoints() {
+/**
+ * Gives the director the map's control points when the objective resource
+ * has another number of them than the director knows: it may set them up
+ * only after the map's start.
+ */
+void Objective_SyncPoints() {
 	int count = Objective_PointCount();
 	if (count > MAX_CONTROL_POINTS) {
 		count = MAX_CONTROL_POINTS;
@@ -72,9 +79,11 @@ stock void Objective_SyncPoints() {
 	ETF2L_LogDebug("The objective resource has %d control points", count);
 }
 
-// Number of control points on the map, 0 when the map has none.
-stock int Objective_PointCount() {
-	int resource = FindObjectiveResource();
+/**
+ * Number of control points on the map, 0 when the map has none.
+ */
+int Objective_PointCount() {
+	int resource = CachedObjectiveResource();
 	if (resource == -1) {
 		return 0;
 	}
@@ -82,8 +91,12 @@ stock int Objective_PointCount() {
 	return GetEntProp(resource, Prop_Send, "m_iNumControlPoints");
 }
 
-stock bool Objective_GetPoint(int index, ControlPointState point) {
-	int resource = FindObjectiveResource();
+/**
+ * The state of the control point of the index; false for no such point or
+ * without the objective resource.
+ */
+bool Objective_GetPoint(int index, ControlPointState point) {
+	int resource = CachedObjectiveResource();
 	if (resource == -1 || index < 0 || index >= GetEntProp(resource, Prop_Send, "m_iNumControlPoints")) {
 		return false;
 	}
@@ -96,9 +109,11 @@ stock bool Objective_GetPoint(int index, ControlPointState point) {
 	return true;
 }
 
-// The point spectators should care about right now: one being captured, else
-// one with a team standing in its zone, else the frontline. NO_POINT without points.
-stock int Objective_ContestedPoint() {
+/**
+ * The point spectators should care about right now: one being captured, else
+ * one with a team standing in its zone, else the frontline. NO_POINT without points.
+ */
+int Objective_ContestedPoint() {
 	int count = Objective_PointCount();
 	int pointInZone = NO_POINT;
 
@@ -122,9 +137,11 @@ stock int Objective_ContestedPoint() {
 	return Objective_FrontlinePoint();
 }
 
-// The unlocked point at the boundary between the two owners, where the next
-// fight will be. On a single point map that is the point itself.
-stock int Objective_FrontlinePoint() {
+/**
+ * The unlocked point at the boundary between the two owners, where the next
+ * fight will be. On a single point map that is the point itself.
+ */
+int Objective_FrontlinePoint() {
 	int count = Objective_PointCount();
 	if (count == 0) {
 		return NO_POINT;
@@ -151,17 +168,20 @@ stock int Objective_FrontlinePoint() {
 	return count - 1;
 }
 
-stock bool Objective_IsRoundActive() {
+/**
+ * Whether a round is running.
+ */
+bool Objective_IsRoundActive() {
 	return GameRules_GetRoundState() == RoundState_RoundRunning;
 }
 
-static int FindObjectiveResource() {
+static int CachedObjectiveResource() {
 	int resource = EntRefToEntIndex(s_ObjectiveResource);
 	if (resource != INVALID_ENT_REFERENCE && IsValidEntity(resource)) {
 		return resource;
 	}
 
-	resource = FindEntityByClassname(-1, "tf_objective_resource");
+	resource = Game_FindObjectiveResource();
 	if (resource == -1) {
 		s_ObjectiveResource = INVALID_ENT_REFERENCE;
 		return -1;

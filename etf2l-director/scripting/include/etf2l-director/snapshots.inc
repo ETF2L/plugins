@@ -17,9 +17,11 @@
 #include <tf2_stocks>
 #include <tf2director>
 
-// Samples every player in the game into the director. Returns how many were
-// sampled.
-stock int Snapshots_Take(int tick) {
+/**
+ * Samples every player in the game into the director. Returns how many were
+ * sampled.
+ */
+int Snapshots_Take(int tick) {
 	int count = 0;
 
 	for (int client = 1; client <= MaxClients; client++) {

@@ -51,30 +51,40 @@ static int s_OpeningCount = 0;
 // A refused event is told once per recording.
 static bool s_ReportedRefusal = false;
 
-stock bool Cinema_IsRecording() {
+/**
+ * Whether a demo is being recorded with demoadddata, which takes the
+ * director's events.
+ */
+bool Cinema_IsRecording() {
 	return s_IsRecording;
 }
 
-// demoadddata's OnDemoRecordingStarted.
-stock void Cinema_OnRecordingStarted() {
-	s_IsRecording = GetFeatureStatus(FeatureType_Native, "DemoAddEvent") == FeatureStatus_Available;
+/**
+ * demoadddata's OnDemoRecordingStarted.
+ */
+void Cinema_OnRecordingStarted() {
+	s_IsRecording = ETF2L_IsPluginNativeAvailable("DemoAddEvent");
 	s_DemoTickOffset = SourceTV_GetRecordingTick() - GetGameTickCount();
 	s_OpeningCount = 0;
 	s_ReportedRefusal = false;
 }
 
-// The shot that was on air when the recording started, for demo tick 0
-// unless a later shot frames a tick before the start.
-stock void Cinema_SetOpening(const Broadcast[] broadcasts, int count) {
+/**
+ * The shot that was on air when the recording started, for demo tick 0
+ * unless a later shot frames a tick before the start.
+ */
+void Cinema_SetOpening(const Broadcast[] broadcasts, int count) {
 	for (int index = 0; index < count; index++) {
 		s_Opening[index] = broadcasts[index];
 	}
 	s_OpeningCount = count;
 }
 
-// After the last events of the recording, inside demoadddata's
-// OnDemoRecordingStopped.
-stock void Cinema_OnRecordingStopped() {
+/**
+ * After the last events of the recording, inside demoadddata's
+ * OnDemoRecordingStopped.
+ */
+void Cinema_OnRecordingStopped() {
 	if (s_OpeningCount > 0) {
 		AddBroadcasts(s_Opening, s_OpeningCount, 0);
 	}
@@ -105,7 +115,7 @@ static bool SendBroadcast(const Broadcast broadcast, float holdSeconds) {
  * at that tick's demo tick. Their live side goes out through
  * Cinema_BroadcastLive once the broadcast reaches the tick.
  */
-stock CinemaSide Cinema_BroadcastToDemo(int broadcastTick, const Broadcast[] broadcasts, int count) {
+CinemaSide Cinema_BroadcastToDemo(int broadcastTick, const Broadcast[] broadcasts, int count) {
 	if (!s_IsRecording || count == 0) {
 		return Cinema_None;
 	}
@@ -124,7 +134,7 @@ stock CinemaSide Cinema_BroadcastToDemo(int broadcastTick, const Broadcast[] bro
 }
 
 /** Sends one broadcast to the spectators. */
-stock CinemaSide Cinema_BroadcastLive(const Broadcast broadcast, float holdSeconds) {
+CinemaSide Cinema_BroadcastLive(const Broadcast broadcast, float holdSeconds) {
 	return SendBroadcast(broadcast, holdSeconds) ? Cinema_Live : Cinema_None;
 }
 
@@ -184,9 +194,9 @@ static Event CreateBroadcastEvent(const Broadcast broadcast) {
  * @error            Invalid entity, or SourceTV's frames do not match
  *                   stvcameras's gamedata.
  */
-stock CinemaSide Cinema_SetOrigin(int entity, int serverTick, const float origin[3]) {
+CinemaSide Cinema_SetOrigin(int entity, int serverTick, const float origin[3]) {
 	CinemaSide sides = Cinema_None;
-	if (IsNativeThere("StvCameras_SetOrigin") && StvCameras_SetOrigin(entity, serverTick, origin)) {
+	if (ETF2L_IsPluginNativeAvailable("StvCameras_SetOrigin") && StvCameras_SetOrigin(entity, serverTick, origin)) {
 		sides |= Cinema_Live;
 	}
 	if (TakesDemoPoses("DemoSetEntityOrigin") &&
@@ -200,9 +210,5 @@ stock CinemaSide Cinema_SetOrigin(int entity, int serverTick, const float origin
 // counts as there only when the plugin calls it, so each stock asks for its
 // own.
 static bool TakesDemoPoses(const char[] nativeName) {
-	return s_IsRecording && IsNativeThere(nativeName);
-}
-
-static bool IsNativeThere(const char[] name) {
-	return GetFeatureStatus(FeatureType_Native, name) == FeatureStatus_Available;
+	return s_IsRecording && ETF2L_IsPluginNativeAvailable(nativeName);
 }

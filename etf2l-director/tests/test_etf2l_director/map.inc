@@ -26,8 +26,10 @@ public void Test_EveryDirectorEventIsHooked() {
 public void Test_MissingGamedataFunctionsAreLoggedAsErrors() {
 	Assert.True(SharedLogContains("[ERROR] [ETF2L|Director] CBaseEntity::SetAbsOrigin not found"),
 	            "the missing SetAbsOrigin");
-	Assert.True(SharedLogContains("[ERROR] [ETF2L|Director] CTFGameRules::RoundCleanupShouldIgnore not detoured"),
-	            "the missing detour");
+	Assert.True(
+		SharedLogContains(
+			"[ERROR] [ETF2L|Director] Cannot find etf2l-director::CTFGameRules::RoundCleanupShouldIgnore"),
+		"the missing detour");
 }
 
 // ------------------------------------------------------------ map, settings

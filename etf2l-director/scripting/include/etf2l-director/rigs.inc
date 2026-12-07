@@ -37,6 +37,8 @@
 #endif
 #define _etf2l_director_rigs_included
 
+#include <etf2l-common/detours>
+
 #include <sdktools>
 #include <sdkhooks>
 #include <dhooks>
@@ -60,7 +62,11 @@ static int s_RigReferenceAt[2048];
 
 #define RIG_GAMEDATA "etf2l-director.games"
 
-stock void Rigs_Init() {
+/**
+ * Prepares SetAbsOrigin and the detour that keeps the rigs through round
+ * restarts; what is missing is logged.
+ */
+void Rigs_Init() {
 	GameData gamedata = new GameData(RIG_GAMEDATA);
 	s_SetAbsOrigin = PrepareSetAbsOrigin(gamedata);
 	if (s_SetAbsOrigin == null) {
@@ -68,12 +74,7 @@ stock void Rigs_Init() {
 			"CBaseEntity::SetAbsOrigin not found in gamedata/%s.txt (Linux servers only), camera rigs stutter",
 			RIG_GAMEDATA);
 	}
-	if (!KeepRigsThroughRoundRestarts(gamedata)) {
-		ETF2L_LogError(
-			"CTFGameRules::RoundCleanupShouldIgnore not detoured with gamedata/%s.txt (Linux servers only): " ...
-			"a round restart removes the camera rigs' entities",
-			RIG_GAMEDATA);
-	}
+	KeepRigsThroughRoundRestarts(gamedata);
 	delete gamedata;
 	for (int entity = 0; entity < sizeof(s_RigReferenceAt); entity++) {
 		s_RigReferenceAt[entity] = INVALID_ENT_REFERENCE;
@@ -84,20 +85,16 @@ stock void Rigs_Init() {
 // A round restart removes every entity the game does not keep, the rigs' too:
 // the planned rigs' would then be missing from the frames SourceTV still holds
 // of the round's start. The detour keeps them; it stays enabled for the
-// plugin's life.
-static bool KeepRigsThroughRoundRestarts(GameData gamedata) {
+// plugin's life. Without it, or without the gamedata, that is logged.
+static void KeepRigsThroughRoundRestarts(GameData gamedata) {
 	if (gamedata == null) {
-		return false;
+		ETF2L_LogError("CTFGameRules::RoundCleanupShouldIgnore not detoured without gamedata/%s.txt: " ...
+		               "a round restart removes the camera rigs' entities",
+		               RIG_GAMEDATA);
+		return;
 	}
-	DynamicDetour detour = DynamicDetour.FromConf(gamedata, "etf2l-director::CTFGameRules::RoundCleanupShouldIgnore");
-	if (detour == null) {
-		return false;
-	}
-	if (!detour.Enable(Hook_Pre, Detour_RoundCleanupShouldIgnore)) {
-		delete detour;
-		return false;
-	}
-	return true;
+	Detours_Try(gamedata, "etf2l-director::CTFGameRules::RoundCleanupShouldIgnore", Detour_RoundCleanupShouldIgnore,
+	            INVALID_FUNCTION, "a round restart removes the camera rigs' entities");
 }
 
 public MRESReturn Detour_RoundCleanupShouldIgnore(Address gameRules, DHookReturn result, DHookParam params) {
@@ -113,8 +110,10 @@ static bool IsRigEntity(int entity) {
 		s_RigReferenceAt[entity] == EntIndexToEntRef(entity);
 }
 
-// On a new map the old entities are gone.
-stock void Rigs_ForgetEntities() {
+/**
+ * On a new map the old entities are gone.
+ */
+void Rigs_ForgetEntities() {
 	for (int rig = 0; rig < RIG_COUNT; rig++) {
 		s_CameraEntity[rig] = INVALID_ENT_REFERENCE;
 		s_LookEntity[rig] = INVALID_ENT_REFERENCE;
@@ -128,10 +127,12 @@ stock void Rigs_ForgetEntities() {
 	}
 }
 
-// Removes every rig entity, when the plugin ends: nothing would hide them from
-// the players or keep them through a round restart any more, and a reloaded
-// plugin spawns its own.
-stock void Rigs_RemoveEntities() {
+/**
+ * Removes every rig entity, when the plugin ends: nothing would hide them from
+ * the players or keep them through a round restart any more, and a reloaded
+ * plugin spawns its own.
+ */
+void Rigs_RemoveEntities() {
 	for (int rig = 0; rig < RIG_COUNT; rig++) {
 		RemoveRigEntity(s_CameraEntity[rig]);
 		RemoveRigEntity(s_LookEntity[rig]);
@@ -151,10 +152,12 @@ static void RemoveRigEntity(int reference) {
 	}
 }
 
-// Spawns every planned rig entity that is not there: at the map's start, and
-// again after a round restart removed them. Returns true when it spawned one;
-// one that cannot be spawned is tried again at the next call.
-stock bool Rigs_SpawnPlanned() {
+/**
+ * Spawns every planned rig entity that is not there: at the map's start, and
+ * again after a round restart removed them. Returns true when it spawned one;
+ * one that cannot be spawned is tried again at the next call.
+ */
+bool Rigs_SpawnPlanned() {
 	float origin[3];
 	bool spawned = false;
 	for (int type = 0; type < PLANNED_RIG_TYPES; type++) {
@@ -172,9 +175,11 @@ stock bool Rigs_SpawnPlanned() {
 	return spawned;
 }
 
-// The camera and look entity of a planned rig's pair; false when they are
-// not there.
-stock bool Rigs_PlannedEntities(int rig, int pair, int &camera, int &look) {
+/**
+ * The camera and look entity of a planned rig's pair; false when they are
+ * not there.
+ */
+bool Rigs_PlannedEntities(int rig, int pair, int &camera, int &look) {
 	int type = rig - PLANNED_RIG_FIRST;
 	if (type < 0 || type >= PLANNED_RIG_TYPES || pair < 0 || pair >= PLANNED_RIG_PAIRS) {
 		return false;
@@ -187,16 +192,21 @@ stock bool Rigs_PlannedEntities(int rig, int pair, int &camera, int &look) {
 	return true;
 }
 
-stock void Rigs_Precache() {
+/**
+ * Precaches the rigs' model for the map.
+ */
+void Rigs_Precache() {
 	PrecacheModel(RIG_MODEL, true);
 }
 
 // --------------------------------------------------------------- stepping
 
-// Steps every rig to tick, dt seconds after the previous step: the follow
-// rigs from the players' eyes, and the rig entities moved (and spawned when
-// a rig starts).
-stock void Rigs_Step(int tick, float dt) {
+/**
+ * Steps every rig to tick, dt seconds after the previous step: the follow
+ * rigs from the players' eyes, and the rig entities moved (and spawned when
+ * a rig starts).
+ */
+void Rigs_Step(int tick, float dt) {
 	for (int client = 1; client <= MaxClients; client++) {
 		SetLiveSubject(client);
 	}
@@ -225,11 +235,13 @@ static void SetLiveSubject(int client) {
 
 // ---------------------------------------------------------------- entities
 
-// The camera entity of a rig for a chase shot, -1 if it has none. Rig
-// entities are spawned when a rig starts running, never for a shot: viewers
-// watch tv_delay behind the server, so an entity spawned for a shot would
-// reach them only that much later.
-stock int Rigs_CameraEntity(int rig) {
+/**
+ * The camera entity of a rig for a chase shot, -1 if it has none. Rig
+ * entities are spawned when a rig starts running, never for a shot: viewers
+ * watch tv_delay behind the server, so an entity spawned for a shot would
+ * reach them only that much later.
+ */
+int Rigs_CameraEntity(int rig) {
 	if (rig < 0 || rig >= RIG_COUNT || !IsValidRigEntity(s_CameraEntity[rig])) {
 		return -1;
 	}
@@ -237,7 +249,10 @@ stock int Rigs_CameraEntity(int rig) {
 	return EntRefToEntIndex(s_CameraEntity[rig]);
 }
 
-stock int Rigs_LookEntity(int rig) {
+/**
+ * The look-at entity of a rig, -1 if it has none.
+ */
+int Rigs_LookEntity(int rig) {
 	if (rig < 0 || rig >= RIG_COUNT || !IsValidRigEntity(s_LookEntity[rig])) {
 		return -1;
 	}

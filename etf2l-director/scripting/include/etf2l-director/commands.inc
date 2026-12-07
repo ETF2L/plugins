@@ -7,7 +7,7 @@
  * rigdebug and replay the root flag or sm_etf2l_director_root.
  *
  * Part of the main file, which includes it after its cvars: the status shows
- * their values and the pre-roll of the main file's PrerollTicks.
+ * their values and the pre-roll of director.inc's Director_PrerollTicks.
  */
 
 #if defined _etf2l_director_commands_included
@@ -35,6 +35,9 @@
 static GetoptSpec s_Spec;
 static GetoptSpec s_SubSpec;
 
+/**
+ * Declares and registers sm_etf2l_director.
+ */
 void Commands_Init() {
 	s_Spec = DeclareCommands(new GetoptSpec(COMMAND_NAME));
 	s_SubSpec = DeclareCommands(ETF2L_CreateCommandSpec(SUBCOMMAND_NAME));
@@ -158,10 +161,10 @@ static void ReplayTimeline(int client, const char[] path) {
 	// planned rigs follow sm_etf2l_director_planned_rigs, not the live rig
 	// mode. The replay runs at once, so the live director gets its own back
 	// before its next step.
-	SetDirectorSettings(g_CvarPlannedRigs.BoolValue);
+	Settings_SetDirector(g_CvarPlannedRigs.BoolValue);
 	DirectorReplay run;
 	DirectorReplayResult result = TF2Director_Replay(path, output, GetGameTickCount(), run);
-	ApplySettings();
+	Settings_Apply();
 	// The paths are the admin's argument and the maps come from the log
 	// and the server: their codes and emotes stay text.
 	char escapedPath[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
@@ -253,7 +256,7 @@ static void ReplyRigs(int client) {
 	char mode[32];
 	Planned_ModeName(Planned_Mode(), mode, sizeof(mode));
 	ConVar snapshotRate = FindConVar("tv_snapshotrate");
-	ETF2L_Reply(client, "%t", "Status rigs", mode, float(PrerollTicks()) * GetTickInterval(),
+	ETF2L_Reply(client, "%t", "Status rigs", mode, float(Director_PrerollTicks()) * GetTickInterval(),
 	            g_CvarRigMaxFlight.FloatValue, snapshotRate != null ? snapshotRate.IntValue : 0);
 
 	ReplyPlannedEntities(client);

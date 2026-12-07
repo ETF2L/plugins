@@ -64,8 +64,10 @@ static int s_LastDemoPoses = 0;
 // The server tick the planned rig entities were last spawned at.
 static int s_SpawnTick = 0;
 
-// A new map: stvcameras gets another chance.
-stock void Planned_OnMapStart() {
+/**
+ * A new map: stvcameras gets another chance.
+ */
+void Planned_OnMapStart() {
 	s_StvCamerasFailed = false;
 	s_Writing = false;
 	s_ToldFailure = false;
@@ -74,16 +76,24 @@ stock void Planned_OnMapStart() {
 	s_SpawnTick = 0;
 }
 
-stock PlannedMode Planned_Mode() {
+/**
+ * The mode of the planned rigs.
+ */
+PlannedMode Planned_Mode() {
 	return s_Mode;
 }
 
-stock bool Planned_IsOn() {
+/**
+ * Whether the planned rigs run.
+ */
+bool Planned_IsOn() {
 	return s_Mode == PlannedMode_On;
 }
 
-// The mode as status shows it.
-stock void Planned_ModeName(PlannedMode mode, char[] name, int length) {
+/**
+ * The mode as status shows it.
+ */
+void Planned_ModeName(PlannedMode mode, char[] name, int length) {
 	switch (mode) {
 		case PlannedMode_Off: {
 			strcopy(name, length, "off");
@@ -106,7 +116,10 @@ stock void Planned_ModeName(PlannedMode mode, char[] name, int length) {
 	}
 }
 
-stock void Planned_LastPoses(int &live, int &demo) {
+/**
+ * How many poses the last step wrote live and into the demo.
+ */
+void Planned_LastPoses(int &live, int &demo) {
 	live = s_LastLivePoses;
 	demo = s_LastDemoPoses;
 }
@@ -117,7 +130,7 @@ stock void Planned_LastPoses(int &live, int &demo) {
  * gives the director the settings anew and forgets the shot on air, so the
  * next step cuts on the rigs of the new mode.
  */
-stock bool Planned_UpdateMode(bool wanted, int broadcastTick) {
+bool Planned_UpdateMode(bool wanted, int broadcastTick) {
 	if (s_Writing) {
 		s_Writing = false;
 		s_StvCamerasFailed = true;
@@ -132,7 +145,7 @@ stock bool Planned_UpdateMode(bool wanted, int broadcastTick) {
 	PlannedMode mode = PlannedMode_On;
 	if (!wanted) {
 		mode = PlannedMode_CvarOff;
-	} else if (GetFeatureStatus(FeatureType_Native, "StvCameras_SetOrigin") != FeatureStatus_Available) {
+	} else if (!ETF2L_IsPluginNativeAvailable("StvCameras_SetOrigin")) {
 		mode = PlannedMode_NoStvCameras;
 	} else if (s_StvCamerasFailed) {
 		mode = PlannedMode_StvCamerasFailed;
@@ -156,14 +169,18 @@ stock bool Planned_UpdateMode(bool wanted, int broadcastTick) {
 	return true;
 }
 
-// The director stopped: no rigs run until its next step works the mode out.
-stock void Planned_Stop() {
+/**
+ * The director stopped: no rigs run until its next step works the mode out.
+ */
+void Planned_Stop() {
 	s_Mode = PlannedMode_Off;
 	ApplySnapshotRate();
 }
 
-// Gives tv_snapshotrate back, when the plugin ends.
-stock void Planned_RestoreSnapshotRate() {
+/**
+ * Gives tv_snapshotrate back, when the plugin ends.
+ */
+void Planned_RestoreSnapshotRate() {
 	if (s_SavedSnapshotRate < 0) {
 		return;
 	}
@@ -192,7 +209,7 @@ static void ApplySnapshotRate() {
  * took, and the broadcast tick that scene began at. False without a planned
  * shot on air, or when the pair's entities are gone.
  */
-stock bool Planned_EntitiesOnAir(int &camera, int &look, int &sceneStartTick) {
+bool Planned_EntitiesOnAir(int &camera, int &look, int &sceneStartTick) {
 	int rig;
 	int pair;
 	return TF2Director_GetPlannedShot(rig, pair, sceneStartTick) && Rigs_PlannedEntities(rig, pair, camera, look);
@@ -204,7 +221,7 @@ stock bool Planned_EntitiesOnAir(int &camera, int &look, int &sceneStartTick) {
  * decidedTick (from broadcastTick for a scene that went on air at this step)
  * to PLANNED_POSE_AHEAD_SECONDS after it.
  */
-stock void Planned_WritePoses(int broadcastTick, int decidedTick) {
+void Planned_WritePoses(int broadcastTick, int decidedTick) {
 	s_LastLivePoses = 0;
 	s_LastDemoPoses = 0;
 	if (s_Mode != PlannedMode_On) {

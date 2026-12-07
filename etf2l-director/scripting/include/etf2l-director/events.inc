@@ -16,7 +16,10 @@
 #include <tf2_stocks>
 #include <tf2director>
 
-stock void Events_Hook() {
+/**
+ * Hooks the game's events the director takes facts from.
+ */
+void Events_Hook() {
 	HookEvent("player_death", Event_PlayerDeath);
 	HookEvent("player_hurt", Event_PlayerHurt);
 	HookEvent("player_chargedeployed", Event_ChargeDeployed);
