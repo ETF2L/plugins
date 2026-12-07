@@ -40,7 +40,7 @@ static int s_CallerTick = -1;
  */
 void Status_Init() {
 	GameData gamedata = new GameData(GAMEDATA);
-	s_Detour = Detours_Try(gamedata, STATUS_FUNCTION, Hook_Post, OnStatusPost, "status shows no SDR lines");
+	s_Detour = Detours_Try(gamedata, STATUS_FUNCTION, INVALID_FUNCTION, OnStatusPost, "status shows no SDR lines");
 	delete gamedata;
 	if (s_Detour == null) {
 		return;
