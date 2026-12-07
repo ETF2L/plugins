@@ -30,16 +30,20 @@ static const char VAC_COLORS[VacState][] = {"{muted}", "{success}", "{warning}"}
 // or where there is none to give.
 static const char FAKE_ADDRESS_PROBLEMS[FakeAddressState][] = {"", "Address Pending", "Address Unavailable", "", ""};
 
-// The connect command as Address_FormatConnect gives it, or the phrase that
-// says it is too long, for the client's language.
+/**
+ * The connect command as Address_FormatConnect gives it, or the phrase that
+ * says it is too long, for the client's language.
+ */
 void Tell_FormatConnect(int client, ConnectTarget target, const char[] address, char[] buffer, int maxlength) {
 	if (!Address_FormatConnect(target, address, buffer, maxlength)) {
 		FormatEx(buffer, maxlength, "%T", "Command Too Long", client);
 	}
 }
 
-// The phrase that tells why a fake address in this state cannot be given:
-// pending or unavailable. False, with an empty phrase, for any other state.
+/**
+ * The phrase that tells why a fake address in this state cannot be given:
+ * pending or unavailable. False, with an empty phrase, for any other state.
+ */
 bool Tell_GetFakeAddressProblem(FakeAddressState state, char[] phrase, int maxlength) {
 	strcopy(phrase, maxlength, FAKE_ADDRESS_PROBLEMS[state]);
 	return phrase[0] != '\0';
@@ -54,9 +58,11 @@ static void TellFakeAddressProblem(int client, FakeAddressState state) {
 	}
 }
 
-// The connect commands, direct (where sm_etf2l_connect_direct_show lets the
-// client read it) and, on an SDR server, through SDR, then whether the server
-// is VAC secured and the steam links in the console.
+/**
+ * The connect commands, direct (where sm_etf2l_connect_direct_show lets the
+ * client read it) and, on an SDR server, through SDR, then whether the server
+ * is VAC secured and the steam links in the console.
+ */
 void Tell_Address(int client) {
 	char direct[ADDRESS_LENGTH];
 	bool hasDirect = Visibility_ShowsDirectTo(client) && Address_GetDirect(ConnectTarget_Game, direct, sizeof(direct));
@@ -107,8 +113,10 @@ static void TellSteamLink(int client, const char[] address) {
 	Output_CopyableLine(client, link);
 }
 
-// The SourceTV connect commands: through SDR on an SDR server, direct
-// whenever the direct address is known and the client may read it.
+/**
+ * The SourceTV connect commands: through SDR on an SDR server, direct
+ * whenever the direct address is known and the client may read it.
+ */
 void Tell_SourceTv(int client) {
 	char address[ADDRESS_LENGTH];
 	FakeAddressState fakeState = Address_GetFake(ConnectTarget_SourceTv, address, sizeof(address));
@@ -132,7 +140,9 @@ void Tell_SourceTv(int client) {
 	Output_CopyHint(client);
 }
 
-// The plugin's state and the SDR clients, in the console.
+/**
+ * The plugin's state and the SDR clients, in the console.
+ */
 void Tell_Info(int client) {
 	if (GetCmdReplySource() == SM_REPLY_TO_CHAT && client != 0) {
 		ETF2L_PrintToChat(client, "{muted}%t", "See Console");

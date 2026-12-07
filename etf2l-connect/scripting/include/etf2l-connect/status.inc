@@ -15,6 +15,9 @@
 #endif
 #define _etf2l_connect_status_included
 
+#include <etf2l-common/detours>
+#include <etf2l-common/duration>
+
 #define STATUS_FUNCTION "etf2l-connect::status"
 #define STATUS_LINE_LENGTH 256
 
@@ -31,23 +34,23 @@ static DynamicDetour s_Detour;
 static int s_Caller;
 static int s_CallerTick = -1;
 
+/**
+ * Detours the engine's status command, which then prints the SDR lines;
+ * without the detour status shows none.
+ */
 void Status_Init() {
 	GameData gamedata = new GameData(GAMEDATA);
-	s_Detour = DynamicDetour.FromConf(gamedata, STATUS_FUNCTION);
+	s_Detour = Detours_Try(gamedata, STATUS_FUNCTION, Hook_Post, OnStatusPost, "status shows no SDR lines");
 	delete gamedata;
 	if (s_Detour == null) {
-		ETF2L_LogError("Cannot find %s in the engine binary (Linux servers only): status shows no SDR lines",
-		               STATUS_FUNCTION);
-		return;
-	}
-	if (!s_Detour.Enable(Hook_Post, OnStatusPost)) {
-		ETF2L_LogError("Cannot detour %s: status shows no SDR lines", STATUS_FUNCTION);
-		delete s_Detour;
 		return;
 	}
 	AddCommandListener(OnStatusCommand, "status");
 }
 
+/**
+ * Whether status prints the SDR lines.
+ */
 bool Status_IsDetoured() {
 	return s_Detour != null;
 }
@@ -80,8 +83,10 @@ static bool AudienceIncludes(int caller) {
 	return audience == StatusAudience_Server && caller == 0;
 }
 
-// The summary and the client lines, to the server console (0) or a
-// client's console.
+/**
+ * The summary and the client lines, to the server console (0) or a
+ * client's console.
+ */
 void Status_PrintSdrClients(int target, bool showAddress) {
 	char line[STATUS_LINE_LENGTH];
 	FormatSummary(target, line, sizeof(line));
@@ -140,7 +145,7 @@ static void FormatClientLine(int client, bool showAddress, char[] buffer, int ma
 		strcopy(steamId, sizeof(steamId), "STEAM_ID_PENDING");
 	}
 	char connected[16];
-	FormatDuration(RoundToFloor(GetClientTime(client)), connected, sizeof(connected));
+	Duration_Format(RoundToFloor(GetClientTime(client)), connected, sizeof(connected));
 	int roundTrip = RoundToNearest(GetClientLatency(client, NetFlow_Both) * 1000.0);
 	int averageRoundTrip = RoundToNearest(GetClientAvgLatency(client, NetFlow_Both) * 1000.0);
 	float loss = GetClientAvgLoss(client, NetFlow_Both) * 100.0;
@@ -153,15 +158,4 @@ static void FormatClientLine(int client, bool showAddress, char[] buffer, int ma
 	char ip[ADDRESS_LENGTH];
 	GetClientIP(client, ip, sizeof(ip), false);
 	Format(buffer, maxlength, "%s %s", buffer, ip);
-}
-
-// mm:ss, or h:mm:ss from an hour on, like status.
-static void FormatDuration(int seconds, char[] buffer, int maxlength) {
-	int hours = seconds / 3600;
-	int minutes = (seconds / 60) % 60;
-	if (hours > 0) {
-		FormatEx(buffer, maxlength, "%d:%02d:%02d", hours, minutes, seconds % 60);
-		return;
-	}
-	FormatEx(buffer, maxlength, "%02d:%02d", minutes, seconds % 60);
 }

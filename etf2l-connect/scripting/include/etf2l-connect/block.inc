@@ -34,6 +34,10 @@ static bool s_JudgedAtConnect[MAXPLAYERS + 1];
 // connect in the slot has a new user ID.
 static int s_StayingUserId[MAXPLAYERS + 1];
 
+/**
+ * Reads the immunity flags and notes the players already in game, who stay
+ * on a late load.
+ */
 void Block_Init() {
 	g_CvarBlockImmunity.AddChangeHook(OnImmunityChanged);
 	ParseImmunity();
@@ -61,8 +65,10 @@ static void ParseImmunity() {
 	}
 }
 
-// Whether the connecting client may stay; when not, message holds why.
-// Without immunity flags the decision cannot wait for the admin check.
+/**
+ * Whether the connecting client may stay; when not, message holds why.
+ * Without immunity flags the decision cannot wait for the admin check.
+ */
 bool Block_AllowsConnect(int client, char[] message, int maxlength) {
 	s_JudgedAtConnect[client] = false;
 	if (IsStaying(client) || !g_CvarBlock.BoolValue || s_ImmunityFlags != 0 || !Clients_ComesThroughSdr(client)) {
@@ -72,10 +78,12 @@ bool Block_AllowsConnect(int client, char[] message, int maxlength) {
 	return !RefusesAfterAsking(client, message, maxlength);
 }
 
-// Whether the SDR client may stay once its admin rights are known; one who
-// may not is kicked here. Decided by the immunity flags of now, also when
-// they or blocking changed while the client was loading. One that may stay
-// is on the server from now on.
+/**
+ * Whether the SDR client may stay once its admin rights are known; one who
+ * may not is kicked here. Decided by the immunity flags of now, also when
+ * they or blocking changed while the client was loading. One that may stay
+ * is on the server from now on.
+ */
 bool Block_AllowsAfterAdminCheck(int client) {
 	if (IsStaying(client)) {
 		return true;

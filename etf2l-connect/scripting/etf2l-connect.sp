@@ -49,6 +49,8 @@ public Plugin myinfo = {
 #define STEAMID_LENGTH 32
 #define PASSWORD_LENGTH 256
 #define ETF2L_LIBRARY "etf2l"
+#define MENU_ENTRY_ID "connect"
+#define MENU_ENTRY_ORDER 60
 
 ConVar g_CvarAddress;
 ConVar g_CvarDirectAddress;
@@ -141,9 +143,21 @@ public void OnPluginStart() {
 // loaded when this plugin starts as well, so it covers loads in either order.
 public void OnLibraryAdded(const char[] name) {
 	if (StrEqual(name, ETF2L_LIBRARY)) {
-		Commands_RegisterWithEtf2l();
-		Menu_AddEtf2lEntry();
+		RegisterWithEtf2l();
 	}
+}
+
+static void RegisterWithEtf2l() {
+	ETF2L_RegisterCommand(SUBCOMMAND_NAME, Commands_OnConnectSubcommand, COMMAND_DESCRIPTION);
+	ETF2L_AddMenuEntry(MENU_ENTRY_ID, "Connect", Menu_OnSelect, MENU_ENTRY_ORDER, 0, Menu_OnDisplay);
+}
+
+static void Menu_OnDisplay(int client, const char[] id, char[] label, int maxlength) {
+	FormatEx(label, maxlength, "%T", "Menu Entry", client);
+}
+
+static void Menu_OnSelect(int client, const char[] id) {
+	Menu_ShowConnect(client);
 }
 
 public void OnConfigsExecuted() {
@@ -155,8 +169,8 @@ public void OnMapEnd() {
 	Address_OnMapEnd();
 }
 
-public bool OnClientConnect(int client, char[] rejectmsg, int maxlen) {
-	return Block_AllowsConnect(client, rejectmsg, maxlen);
+public bool OnClientConnect(int client, char[] rejectmsg, int maxlength) {
+	return Block_AllowsConnect(client, rejectmsg, maxlength);
 }
 
 // Only for connects every plugin accepted; a refused client never

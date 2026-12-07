@@ -15,8 +15,10 @@
 
 #define PLUGIN_MESSAGES_CVAR "cl_showpluginmessages"
 
-// The offer for the caller of a command or menu, past its checks, which
-// leave only the fake address, pending or unavailable, to stop it.
+/**
+ * The offer for the caller of a command or menu, past its checks, which
+ * leave only the fake address, pending or unavailable, to stop it.
+ */
 void Offer_ToCaller(int client) {
 	FakeAddressState state = Offer_Show(client, g_CvarOfferTime.FloatValue);
 	char phrase[PHRASE_LENGTH];
@@ -25,12 +27,14 @@ void Offer_ToCaller(int client) {
 	}
 }
 
-// The connect dialog plus the command in chat and console, when the fake
-// address is allocated; the client is told when its setting hides the
-// dialog. A password longer than 254 characters (PasswordShare_TooLong) is
-// left out of the dialog; the command is told as too long whenever it does
-// not fit. Returns the state of the fake address: FakeAddress_Allocated when
-// the offer was shown.
+/**
+ * The connect dialog plus the command in chat and console, when the fake
+ * address is allocated; the client is told when its setting hides the
+ * dialog. A password longer than 254 characters (PasswordShare_TooLong) is
+ * left out of the dialog; the command is told as too long whenever it does
+ * not fit. Returns the state of the fake address: FakeAddress_Allocated when
+ * the offer was shown.
+ */
 FakeAddressState Offer_Show(int client, float time) {
 	char address[ADDRESS_LENGTH];
 	FakeAddressState state = Address_GetFake(ConnectTarget_Game, address, sizeof(address));

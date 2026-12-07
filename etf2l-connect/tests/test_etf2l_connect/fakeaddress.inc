@@ -57,7 +57,7 @@ public void Test_SdrAddressCvarIsReadOnly() {
 
 public void Test_WithoutGamedataPluginRunsWithoutFakeAddress() {
 	Assert.ConsoleContains("Cannot find etf2l-connect::g_nFakeIP or etf2l-connect::g_arFakePorts");
-	Assert.ConsoleContains("Cannot find etf2l-connect::status in the engine binary");
+	Assert.ConsoleContains("Cannot find etf2l-connect::status in the server's binaries");
 	Assert.True(ETF2LConnect_IsServerSdr(), "still an SDR server");
 	char address[64];
 	Assert.False(ETF2LConnect_GetFakeAddress(address, sizeof(address)), "no fake address");

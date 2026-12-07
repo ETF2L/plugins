@@ -13,6 +13,9 @@ static GlobalForward s_FakeAddressAllocated;
 static GlobalForward s_BlockConnection;
 static GlobalForward s_ClientSdr;
 
+/**
+ * Creates the natives and forwards of etf2l-connect.inc.
+ */
 void Api_Init() {
 	CreateNative("ETF2LConnect_IsServerSdr", Native_IsServerSdr);
 	CreateNative("ETF2LConnect_GetFakeAddress", Native_GetFakeAddress);
@@ -27,6 +30,10 @@ void Api_Init() {
 	RegPluginLibrary("etf2l-connect");
 }
 
+/**
+ * Calls ETF2LConnect_OnFakeAddressAllocated with the fake addresses of the
+ * server and of SourceTV.
+ */
 void Api_FireFakeAddressAllocated(const char[] address, const char[] sourceTvAddress) {
 	Call_StartForward(s_FakeAddressAllocated);
 	Call_PushString(address);
@@ -34,8 +41,10 @@ void Api_FireFakeAddressAllocated(const char[] address, const char[] sourceTvAdd
 	Call_Finish();
 }
 
-// Whether another plugin lets the client in; message is replaced only on
-// Plugin_Changed.
+/**
+ * Whether another plugin lets the client in; message is replaced only on
+ * Plugin_Changed.
+ */
 bool Api_FireBlockConnection(int client, char[] message, int maxlength) {
 	char[] changed = new char[maxlength];
 	strcopy(changed, maxlength, message);
@@ -54,6 +63,10 @@ bool Api_FireBlockConnection(int client, char[] message, int maxlength) {
 	return false;
 }
 
+/**
+ * Calls ETF2LConnect_OnClientSdr for a client that came through SDR and
+ * stays.
+ */
 void Api_FireClientSdr(int client) {
 	Call_StartForward(s_ClientSdr);
 	Call_PushCell(client);

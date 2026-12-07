@@ -21,9 +21,11 @@
 #define CONSOLE_LINE_LENGTH 512
 #define HIGHLIGHT_LENGTH 24
 
-// A phrase in chat and in the console, in the color of a role (empty for
-// none). A connect command it holds is highlighted in chat, and the console
-// gets the line as it is, to copy; a line without one gets the prefix there.
+/**
+ * A phrase in chat and in the console, in the color of a role (empty for
+ * none). A connect command it holds is highlighted in chat, and the console
+ * gets the line as it is, to copy; a line without one gets the prefix there.
+ */
 void Output_Tell(int client, const char[] color, const char[] phrase, const char[] command = "") {
 	if (command[0] != '\0') {
 		char text[CONSOLE_LINE_LENGTH];
@@ -40,14 +42,18 @@ void Output_Tell(int client, const char[] color, const char[] phrase, const char
 	ETF2L_PrintToChat(client, "%s%t", color, phrase, highlighted);
 }
 
-// A phrase as a warning reply, in chat or in the console where the command
-// came from.
+/**
+ * A phrase as a warning reply, in chat or in the console where the command
+ * came from.
+ */
 void Output_Reply(int client, const char[] phrase) {
 	ETF2L_Reply(client, "{warning}%t", phrase);
 }
 
-// The hint in chat that the lines to copy are in the console; none for the
-// server console, which has only the console.
+/**
+ * The hint in chat that the lines to copy are in the console; none for the
+ * server console, which has only the console.
+ */
 void Output_CopyHint(int client) {
 	if (client == 0) {
 		return;
@@ -55,17 +61,21 @@ void Output_CopyHint(int client) {
 	ETF2L_PrintToChat(client, "{muted}%t", "Copy From Console");
 }
 
-// The text in the highlight color, for an argument of a chat phrase. The
-// text is escaped, as a command holds a password and an address of the
-// server's settings, whose codes and emotes stay text.
+/**
+ * The text in the highlight color, for an argument of a chat phrase. The
+ * text is escaped, as a command holds a password and an address of the
+ * server's settings, whose codes and emotes stay text.
+ */
 void Output_Highlight(const char[] text, char[] colored, int maxlength) {
 	char escaped[CONNECT_COMMAND_LENGTH + ETF2L_ESCAPE_BYTES];
 	ETF2L_Escape(text, escaped, sizeof(escaped));
 	FormatEx(colored, maxlength, "{highlight}%s{default}", escaped);
 }
 
-// A line in the console as it is, without prefix or colors: to copy, or a
-// row of a table such as status's.
+/**
+ * A line in the console as it is, without prefix or colors: to copy, or a
+ * row of a table such as status's.
+ */
 void Output_CopyableLine(int client, const char[] text) {
 	// no critic (ProhibitRawOutput) - a prefix would break the copy
 	if (client == 0) {

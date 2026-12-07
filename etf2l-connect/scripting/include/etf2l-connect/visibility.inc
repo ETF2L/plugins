@@ -24,10 +24,17 @@ enum DirectShow {
 
 static bool s_WarnedNothingPublic;
 
+/**
+ * Watches sm_etf2l_connect_direct_show.
+ */
 void Visibility_Init() {
 	g_CvarDirectShow.AddChangeHook(OnDirectShowChanged);
 }
 
+/**
+ * Warns once when players get no connect command: no direct address shown on
+ * a server without -enablefakeip.
+ */
 void Visibility_OnConfigsExecuted() {
 	WarnIfNothingPublic();
 }
@@ -49,8 +56,10 @@ static DirectShow GetDirectShow() {
 	return view_as<DirectShow>(g_CvarDirectShow.IntValue);
 }
 
-// Whether players without access to sm_etf2l_connect_admin read the direct
-// address now.
+/**
+ * Whether players without access to sm_etf2l_connect_admin read the direct
+ * address now.
+ */
 bool Visibility_IsDirectPublic() {
 	switch (GetDirectShow()) {
 		case DirectShow_Never: {
@@ -63,13 +72,17 @@ bool Visibility_IsDirectPublic() {
 	return true;
 }
 
-// Whether sm_etf2l_connect_direct_show is "only without SDR".
+/**
+ * Whether sm_etf2l_connect_direct_show is "only without SDR".
+ */
 bool Visibility_DependsOnSdr() {
 	return GetDirectShow() == DirectShow_WithoutSdr;
 }
 
-// Whether the client (0 for the server console) reads the direct address in
-// !connect, !stv, the status summary and the refusal message.
+/**
+ * Whether the client (0 for the server console) reads the direct address in
+ * !connect, !stv, the status summary and the refusal message.
+ */
 bool Visibility_ShowsDirectTo(int client) {
 	return client == 0 || Visibility_IsDirectPublic() ||
 		CheckCommandAccess(client, ADMIN_OVERRIDE, ADMFLAG_GENERIC, true);

@@ -11,13 +11,13 @@
 #endif
 #define _etf2l_connect_clients_included
 
-#if !defined FAKE_IP_PREFIX
-#define FAKE_IP_PREFIX "169.254."
-#endif
+#include <etf2l-common/clientinfo>
 
 static bool s_IsSdr[MAXPLAYERS + 1];
 
-// For a late load, when OnClientConnected has passed for those connected.
+/**
+ * For a late load, when OnClientConnected has passed for those connected.
+ */
 void Clients_Init() {
 	for (int client = 1; client <= MaxClients; client++) {
 		if (IsClientConnected(client)) {
@@ -26,23 +26,37 @@ void Clients_Init() {
 	}
 }
 
+/**
+ * Notes whether a client whose connect was accepted came through SDR.
+ */
 void Clients_OnConnected(int client) {
 	s_IsSdr[client] = Clients_ComesThroughSdr(client);
 }
 
-// From the client's address, for a client still connecting.
+/**
+ * From the client's address, for a client still connecting.
+ */
 bool Clients_ComesThroughSdr(int client) {
-	return !IsFakeClient(client) && Clients_IsSdrAddress(client);
+	return !IsFakeClient(client) && ClientInfo_IsSdr(client);
 }
 
+/**
+ * Forgets a client that left.
+ */
 void Clients_OnDisconnect(int client) {
 	s_IsSdr[client] = false;
 }
 
+/**
+ * Whether a connected client came through SDR.
+ */
 bool Clients_IsSdr(int client) {
 	return s_IsSdr[client];
 }
 
+/**
+ * The number of clients that came through SDR.
+ */
 int Clients_CountSdr() {
 	int count = 0;
 	for (int client = 1; client <= MaxClients; client++) {
@@ -51,13 +65,4 @@ int Clients_CountSdr() {
 		}
 	}
 	return count;
-}
-
-bool Clients_IsSdrIp(const char[] ip) {
-	return StrContains(ip, FAKE_IP_PREFIX) == 0;
-}
-
-static bool Clients_IsSdrAddress(int client) {
-	char ip[ADDRESS_LENGTH];
-	return GetClientIP(client, ip, sizeof(ip)) && Clients_IsSdrIp(ip);
 }

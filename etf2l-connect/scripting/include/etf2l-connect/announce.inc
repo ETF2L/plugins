@@ -19,6 +19,8 @@
 #endif
 #define _etf2l_connect_announce_included
 
+#include <etf2l-common/clientinfo>
+
 #define NOTICE_OVERRIDE "sm_etf2l_connect_notice"
 #define LOG_TAG " (sdr \"1\")"
 #define LOG_CONNECTED ">\" connected, address \""
@@ -43,6 +45,10 @@ static bool s_ConnectingSdr[MAXPLAYERS + 1];
 static AnnounceAudience s_PendingAudience[MAXPLAYERS + 1];
 static char s_PendingName[MAXPLAYERS + 1][MAX_NAME_LENGTH];
 
+/**
+ * Hooks the connect events, the game log and the TextMsg user message the
+ * announcements change.
+ */
 void Announce_Init() {
 	HookEvent("player_connect", OnPlayerConnect, EventHookMode_Pre);
 	HookEvent("player_connect_client", OnPlayerConnectClient, EventHookMode_Pre);
@@ -137,7 +143,7 @@ static Action OnPlayerConnect(Event event, const char[] name, bool dontBroadcast
 	}
 	char address[ADDRESS_LENGTH];
 	event.GetString("address", address, sizeof(address));
-	s_ConnectingSdr[client] = !event.GetBool("bot") && Clients_IsSdrIp(address);
+	s_ConnectingSdr[client] = !event.GetBool("bot") && ClientInfo_IsSdrAddress(address);
 	s_PendingAudience[client] = AnnounceAudience_None;
 	return Plugin_Continue;
 }
@@ -156,8 +162,10 @@ static Action OnPlayerConnectClient(Event event, const char[] name, bool dontBro
 	return Plugin_Continue;
 }
 
-// The chat line of an accepted SDR client's connect, right after the
-// suppressed stock one would have been shown.
+/**
+ * The chat line of an accepted SDR client's connect, right after the
+ * suppressed stock one would have been shown.
+ */
 void Announce_OnClientConnected(int client) {
 	AnnounceAudience audience = s_PendingAudience[client];
 	s_PendingAudience[client] = AnnounceAudience_None;
@@ -217,7 +225,7 @@ static bool IsSdrConnectedLine(const char[] line) {
 	if (quote != strlen(line[address]) - 1) {
 		return false;
 	}
-	return Clients_IsSdrIp(line[address]);
+	return ClientInfo_IsSdrAddress(line[address]);
 }
 
 // "Name<userid><steamid><team>" entered the game, at the end of the line.

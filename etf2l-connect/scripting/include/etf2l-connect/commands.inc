@@ -22,6 +22,10 @@
 static GetoptSpec s_Spec;
 static GetoptSpec s_SubSpec;
 
+/**
+ * Registers the commands and declares the getopt specs of sm_etf2l_connect
+ * and its subcommand.
+ */
 void Commands_Init() {
 	RegConsoleCmd("sm_connect", Command_Connect, "Shows the server's connect commands, direct and through SDR");
 	RegConsoleCmd("sm_sdr", Command_Connect,
@@ -34,10 +38,11 @@ void Commands_Init() {
 	              "sm_etf2l_connect [info|address|sdr|stv] - " ... COMMAND_DESCRIPTION);
 }
 
-// The subcommand "connect" of sm_etf2l; the etf2l plugin forgets it when it
-// is reloaded.
-void Commands_RegisterWithEtf2l() {
-	ETF2L_RegisterCommand(SUBCOMMAND_NAME, Subcommand_Connect, COMMAND_DESCRIPTION);
+/**
+ * The subcommand "connect" of sm_etf2l.
+ */
+void Commands_OnConnectSubcommand(int client, int args) {
+	RunCommand(client, ETF2L_ParseCommand(s_SubSpec, client));
 }
 
 static GetoptSpec DeclareCommands(GetoptSpec spec) {
@@ -66,10 +71,6 @@ static Action Command_SdrMe(int client, int args) {
 static Action Command_Etf2lConnect(int client, int args) {
 	RunCommand(client, Getopt_ParseCommand(s_Spec, client));
 	return Plugin_Handled;
-}
-
-static void Subcommand_Connect(int client, int args) {
-	RunCommand(client, ETF2L_ParseCommand(s_SubSpec, client));
 }
 
 // Runs what a parsed command line asks for; null when getopt has answered

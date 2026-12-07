@@ -65,6 +65,11 @@ static char s_FakeAddress[ADDRESS_LENGTH];
 static char s_SourceTvAddress[ADDRESS_LENGTH];
 static Handle s_PollTimer;
 
+/**
+ * Finds the engine's fake address in the gamedata, notes whether the
+ * server was launched with -enablefakeip and keeps
+ * sm_etf2l_connect_sdr_address read only.
+ */
 void Address_Init() {
 	g_CvarAddress.AddChangeHook(OnAddressCvarChanged);
 	s_ServerIsSdr = LaunchedWithFakeIp();
@@ -73,8 +78,9 @@ void Address_Init() {
 	s_FakePortsGlobal = gamedata.GetAddress(FAKE_PORTS_SYMBOL);
 	delete gamedata;
 	if (s_FakeIpGlobal == Address_Null || s_FakePortsGlobal == Address_Null) {
-		ETF2L_LogError("Cannot find %s or %s in the engine binary (Linux servers only): the fake address stays unknown",
-		               FAKE_IP_SYMBOL, FAKE_PORTS_SYMBOL);
+		ETF2L_LogError(
+			"Cannot find %s or %s in the server's binaries (Linux servers only): the fake address stays unknown",
+			FAKE_IP_SYMBOL, FAKE_PORTS_SYMBOL);
 	}
 }
 
@@ -86,6 +92,10 @@ static void OnAddressCvarChanged(ConVar cvar, const char[] oldValue, const char[
 	}
 }
 
+/**
+ * Whether the server was launched with -enablefakeip and so takes connects
+ * through SDR.
+ */
 bool Address_ServerIsSdr() {
 	return s_ServerIsSdr;
 }
@@ -98,7 +108,9 @@ static bool HasFakeAddress() {
 	return s_FakeAddress[0] != '\0';
 }
 
-// The target's fake address in buffer, empty unless it is allocated.
+/**
+ * The target's fake address in buffer, empty unless it is allocated.
+ */
 FakeAddressState Address_GetFake(ConnectTarget target, char[] buffer, int maxlength) {
 	buffer[0] = '\0';
 	if (!s_ServerIsSdr) {
@@ -114,8 +126,10 @@ FakeAddressState Address_GetFake(ConnectTarget target, char[] buffer, int maxlen
 	return FakeAddress_Allocated;
 }
 
-// The public IP Steam sees, asked anew each time; false while the server is
-// not logged on to Steam or Steam has not told it yet.
+/**
+ * The public IP Steam sees, asked anew each time; false while the server is
+ * not logged on to Steam or Steam has not told it yet.
+ */
 bool Address_GetSteamPublicIp(char[] buffer, int maxlength) {
 	int octets[4];
 	if (!SteamWorks_GetPublicIP(octets) || octets[0] == 0) {
@@ -126,9 +140,11 @@ bool Address_GetSteamPublicIp(char[] buffer, int maxlength) {
 	return true;
 }
 
-// The target's direct address; false when it is unknown. SourceTV's is the
-// game's host with tv_port, which is never left out: SourceTV has no default
-// port clients would assume.
+/**
+ * The target's direct address; false when it is unknown. SourceTV's is the
+ * game's host with tv_port, which is never left out: SourceTV has no default
+ * port clients would assume.
+ */
 bool Address_GetDirect(ConnectTarget target, char[] buffer, int maxlength) {
 	if (!GetDirectGameAddress(buffer, maxlength)) {
 		return false;
@@ -175,26 +191,31 @@ static void StripDefaultPort(char[] address) {
 	}
 }
 
-// Re-reads the engine's globals once per map, in case Steam allocated a new
-// fake address, and polls until there is one.
+/**
+ * Re-reads the engine's globals once per map, in case Steam allocated a new
+ * fake address, and polls until there is one.
+ */
 void Address_OnConfigsExecuted() {
 	if (!s_ServerIsSdr || !IsFakeAddressReadable()) {
 		return;
 	}
-	Address_Update();
+	Update();
 	if (HasFakeAddress() || s_PollTimer != null) {
 		return;
 	}
 	s_PollTimer = CreateTimer(POLL_INTERVAL, Timer_PollFakeAddress, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 }
 
+/**
+ * Forgets the poll timer, which the map change kills.
+ */
 void Address_OnMapEnd() {
 	// TIMER_FLAG_NO_MAPCHANGE kills the timer itself.
 	s_PollTimer = null;
 }
 
 static Action Timer_PollFakeAddress(Handle timer) {
-	Address_Update();
+	Update();
 	if (!HasFakeAddress()) {
 		return Plugin_Continue;
 	}
@@ -205,7 +226,7 @@ static Action Timer_PollFakeAddress(Handle timer) {
 // Reads the globals; a new value is stored, published in
 // sm_etf2l_connect_sdr_address, logged and forwarded. Without a SourceTV port the
 // SourceTV address stays empty.
-static void Address_Update() {
+static void Update() {
 	int fakeIp = LoadFromAddress(s_FakeIpGlobal, NumberType_Int32);
 	if (fakeIp == 0) {
 		return;
@@ -271,10 +292,12 @@ static bool LaunchedWithFakeIp() {
 	return StrContains(commandLine, " " ... LAUNCH_OPTION ... " ", false) != -1;
 }
 
-// The connect command for an address of the target, with the target's
-// password (sv_password or tv_password) when it is shared; false, with a
-// warning in the log, when the password or the whole command does not fit,
-// as a cut command would not work.
+/**
+ * The connect command for an address of the target, with the target's
+ * password (sv_password or tv_password) when it is shared; false, with a
+ * warning in the log, when the password or the whole command does not fit,
+ * as a cut command would not work.
+ */
 bool Address_FormatConnect(ConnectTarget target, const char[] address, char[] buffer, int maxlength) {
 	char password[PASSWORD_LENGTH];
 	PasswordShare share = Address_GetSharedPassword(target, password, sizeof(password));
@@ -296,10 +319,12 @@ bool Address_FormatConnect(ConnectTarget target, const char[] address, char[] bu
 	return false;
 }
 
-// The target's password, when sm_etf2l_connect_password allows sharing it
-// and it is set. One with a quote cannot be given in a console command and
-// is left out, with a warning in the log; one that fills the buffer may be
-// cut and is too long, with a warning as well.
+/**
+ * The target's password, when sm_etf2l_connect_password allows sharing it
+ * and it is set. One with a quote cannot be given in a console command and
+ * is left out, with a warning in the log; one that fills the buffer may be
+ * cut and is too long, with a warning as well.
+ */
 PasswordShare Address_GetSharedPassword(ConnectTarget target, char[] buffer, int maxlength) {
 	buffer[0] = '\0';
 	if (!g_CvarPassword.BoolValue) {
@@ -323,10 +348,12 @@ PasswordShare Address_GetSharedPassword(ConnectTarget target, char[] buffer, int
 	return PasswordShare_Shared;
 }
 
-// steam://connect/host[:port][/password] for a game address, with the
-// password shared under the same rule as in the connect commands and
-// percent-encoded, as it is a path segment of the link; false, with a
-// warning in the log, when the password or the whole link does not fit.
+/**
+ * steam://connect/host[:port][/password] for a game address, with the
+ * password shared under the same rule as in the connect commands and
+ * percent-encoded, as it is a path segment of the link; false, with a
+ * warning in the log, when the password or the whole link does not fit.
+ */
 bool Address_FormatSteamLink(const char[] address, char[] buffer, int maxlength) {
 	char password[PASSWORD_LENGTH];
 	PasswordShare share = Address_GetSharedPassword(ConnectTarget_Game, password, sizeof(password));

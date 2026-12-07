@@ -16,28 +16,16 @@
 #endif
 #define _etf2l_connect_menu_included
 
-#define MENU_ENTRY_ID "connect"
-#define MENU_ENTRY_ORDER 60
 #define MENU_LABEL_LENGTH 64
 #define MENU_PHRASE_LENGTH 32
 #define PANEL_ID "connect"
 
-// The panel is an ETF2L panel: 0 goes back to the ETF2L menu when it was
-// opened from there, and is Exit otherwise.
+/**
+ * The panel is an ETF2L panel: 0 goes back to the ETF2L menu when it was
+ * opened from there, and is Exit otherwise.
+ */
 void Menu_ShowConnect(int client) {
 	BuildConnectPanel(client).Show(client);
-}
-
-void Menu_AddEtf2lEntry() {
-	ETF2L_AddMenuEntry(MENU_ENTRY_ID, "Connect", OnEtf2lEntrySelect, MENU_ENTRY_ORDER, 0, OnEtf2lEntryDisplay);
-}
-
-static void OnEtf2lEntryDisplay(int client, const char[] id, char[] label, int maxlength) {
-	FormatEx(label, maxlength, "%T", "Menu Entry", client);
-}
-
-static void OnEtf2lEntrySelect(int client, const char[] id) {
-	Menu_ShowConnect(client);
 }
 
 static ETF2LPanel BuildConnectPanel(int client) {

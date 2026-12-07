@@ -60,7 +60,9 @@ static const char REFUSAL_PHRASES[ActionRefusal][] = {
 // lines rather than replied to the command.
 static const bool REFUSAL_IS_TOLD[ActionRefusal] = {false, false, false, false, false, false, true, false};
 
-// Adds the actions as commands of a getopt spec.
+/**
+ * Adds the actions as commands of a getopt spec.
+ */
 void Actions_DeclareCommands(GetoptSpec spec) {
 	for (int i = 0; i < sizeof(HELP_ORDER); i++) {
 		ConnectAction action = HELP_ORDER[i];
@@ -68,11 +70,16 @@ void Actions_DeclareCommands(GetoptSpec spec) {
 	}
 }
 
+/**
+ * The number of actions.
+ */
 int Actions_Count() {
 	return sizeof(ACTION_NAMES);
 }
 
-// The action of a command or menu item name; false for none.
+/**
+ * The action of a command or menu item name; false for none.
+ */
 bool Actions_FromName(const char[] name, ConnectAction &action) {
 	for (int i = 0; i < sizeof(ACTION_NAMES); i++) {
 		if (StrEqual(name, ACTION_NAMES[i])) {
@@ -83,20 +90,31 @@ bool Actions_FromName(const char[] name, ConnectAction &action) {
 	return false;
 }
 
+/**
+ * The name of an action, as its command and menu item take it.
+ */
 void Actions_GetName(ConnectAction action, char[] buffer, int maxlength) {
 	strcopy(buffer, maxlength, ACTION_NAMES[action]);
 }
 
+/**
+ * The phrase of an action's item in the Connect menu.
+ */
 void Actions_GetMenuPhrase(ConnectAction action, char[] buffer, int maxlength) {
 	strcopy(buffer, maxlength, ACTION_MENU_PHRASES[action]);
 }
 
+/**
+ * Whether the Connect menu shows again after the action's item.
+ */
 bool Actions_ReshowsMenu(ConnectAction action) {
 	return ACTION_RESHOWS_MENU[action];
 }
 
-// Why the client (0 for the server console) may not use the action now, or
-// ActionRefusal_None.
+/**
+ * Why the client (0 for the server console) may not use the action now, or
+ * ActionRefusal_None.
+ */
 ActionRefusal Actions_Check(int client, ConnectAction action) {
 	switch (action) {
 		case ConnectAction_Sdr: {
@@ -112,8 +130,10 @@ ActionRefusal Actions_Check(int client, ConnectAction action) {
 	return ActionRefusal_None;
 }
 
-// Runs an action for its caller (0 for the server console), or tells the
-// caller why it may not use it now.
+/**
+ * Runs an action for its caller (0 for the server console), or tells the
+ * caller why it may not use it now.
+ */
 void Actions_Perform(int client, ConnectAction action) {
 	ActionRefusal refusal = Actions_Check(client, action);
 	if (refusal == ActionRefusal_None) {
