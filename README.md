@@ -1,5 +1,12 @@
 # ETF2L SourceMod plugins
 
+**PRE-RELEASE**: The plugins are in beta and not yet ready for official match use.
+
+They are only publically available for testing and feedback.
+Expect errors, broken features and missing or outdated documentation.
+
+Please report any bugs you find, and suggest improvements.
+
 SourceMod plugins for Team Fortress 2 servers that play in [ETF2L](https://etf2l.org), the European
 TF2 league. They record and upload match demos, keep the league's configs current, make pauses fair,
 show players' divisions, give a team's members admin rights by their ETF2L role, and more.
@@ -253,6 +260,10 @@ other plugins have no gamedata.
 
 Install [etf2l-feedback](etf2l-feedback/), run `sm_etf2l_feedback` in the server console and
 paste the report into the [bug report form](https://github.com/ETF2L/plugins/issues/new/choose).
+
+## AI disclosure
+
+AI helped build this project. If that bothers you, no hard feelings - this project is just not for you.
 
 ## Contributing
 
