@@ -88,7 +88,7 @@ env:
   SMRUNNER_VERSION: 0.1.0
   # The Perl modules of etf2l-demo-additions/tools/ and of the end-to-end tests.
   PERL_MODULES: >-
-    Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.39
+    Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.83
     Feature::Compat::Try@0.05 Readonly@2.05 Test2::V0@1.302226 Capture::Tiny@0.50 Syntax::Keyword::Defer@0.11
 
 jobs:
