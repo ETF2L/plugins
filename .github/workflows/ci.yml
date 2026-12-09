@@ -25,6 +25,11 @@
 # tools:    runs the unit tests of etf2l-demo-additions/tools/, the Perl
 #           distribution Games::TF2::DemoAdditions, and packs it with make dist
 #           as Games-TF2-DemoAdditions-<version>.tar.gz.
+# seed:     checks etf2l-configs' seed-configs.sh and its tests with
+#           shellcheck (the runner image's), runs the tests
+#           (etf2l-configs/tests/test_seed_configs.sh, against a repository
+#           the test makes with git) and uploads the script (artifact
+#           seed-configs).
 # e2e:      runs the end-to-end tests (<project>/t/*.t, Perl) of each project
 #           that has them, one matrix entry per project, each against its own
 #           tf2-mini-server (32-bit) with that project's command line, cfg
@@ -40,9 +45,9 @@
 #             tf2director, demoadddata, stvcameras and SourceTV Manager, and a
 #             bot match.
 #           Nothing is skipped in CI.
-# release:  for a pushed v* tag, publishes the archive, sha256sums.txt and the
-#           distribution's tarball as a GitHub release; it needs all other
-#           jobs. Every other job reads the repository only.
+# release:  for a pushed v* tag, publishes the archive, sha256sums.txt, the
+#           distribution's tarball and seed-configs.sh as a GitHub release;
+#           it needs all other jobs. Every other job reads the repository only.
 #
 # Pinned, so that a tag rebuilds from the same sources: the SourceMod build of
 # spcomp, the extensions' releases (by SHA-256), smrunner, every action (to a
@@ -50,9 +55,9 @@
 # its own version), and the Perl modules the tests and tools/ use (their
 # dependencies are not; Games::TF2::Demo is at least 0.02, which brought its
 # RCON client, and otherwise the latest).
-# Not pinned: what the runner image and apt bring (cpanminus), the server image
-# tf2-mini-server's action starts and the demo tools it installs (their
-# latest; the tests use only its tables demo).
+# Not pinned: what the runner image and apt bring (cpanminus, shellcheck),
+# the server image tf2-mini-server's action starts and the demo tools it
+# installs (their latest; the tests use only its tables demo).
 
 name: CI
 
@@ -522,6 +527,31 @@ jobs:
           path: etf2l-demo-additions/tools/Games-TF2-DemoAdditions-*.tar.gz
           if-no-files-found: error
 
+  seed:
+    name: Seed script (etf2l-configs)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check with shellcheck
+        run: shellcheck -x etf2l-configs/seed/seed-configs.sh etf2l-configs/tests/test_seed_configs.sh
+
+      - name: Test
+        run: bash etf2l-configs/tests/test_seed_configs.sh
+
+      - name: Upload the script
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: seed-configs
+          path: etf2l-configs/seed/seed-configs.sh
+          if-no-files-found: error
+
   e2e:
     name: End-to-end tests (${{ matrix.project }})
     needs: build
@@ -709,7 +739,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [lint, build, smrunner, tools, e2e]
+    needs: [lint, build, smrunner, tools, seed, e2e]
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -727,6 +757,12 @@ jobs:
         with:
           path: release
           name: etf2l-demo-additions-tools
+
+      - name: Download the seed script
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release
+          name: seed-configs
 
       - name: Publish the release
         env:

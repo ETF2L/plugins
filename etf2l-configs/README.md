@@ -11,6 +11,7 @@ the admins what ETF2L changed. It never touches a file while a match runs.
 - [Examples](#examples)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Seeding a fresh server](#seeding-a-fresh-server)
 - [What it does, in short](#what-it-does-in-short)
 - [Loading configs](#loading-configs)
   - [The map's mode](#the-maps-mode)
@@ -117,6 +118,19 @@ On cp_process_f12 the plugin then executes `etf2l_6v6_5cp`, on koth_product_fina
 
 The game searches `tf/custom/` before `tf/cfg/`, so the plugin's files win over old copies in
 `tf/cfg/`. Nothing in `tf/cfg/` is ever touched.
+
+## Seeding a fresh server
+
+Servers that start from scratch every time, such as Docker containers or CI test servers, can be
+seeded before they start with `seed-configs.sh` of the release, which needs only bash and git:
+
+```
+bash seed-configs.sh /srv/tf2/tf
+```
+
+It writes what the plugin's first sync would: the configs to `tf/custom/etf2l/cfg/`, the state file
+and the git extension's clone. The game then finds the configs on the first map, and the plugin's
+first sync only fetches. See [docs/seeding.md](docs/seeding.md).
 
 ## What it does, in short
 
@@ -484,3 +498,4 @@ dropped since are not deleted then. A file that exists but cannot be read stops 
 
 - [How syncing works](docs/syncing.md): deployments, matches, repairs, notices, logging and limits.
 - [The settings check](docs/settings-check.md): how configs are read and compared.
+- [Seeding](docs/seeding.md): `seed-configs.sh`, the configs written before the server starts.
