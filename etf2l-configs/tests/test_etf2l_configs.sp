@@ -67,6 +67,7 @@
 #undef REQUIRE_EXTENSIONS
 #include <git>
 #define REQUIRE_EXTENSIONS
+#include <etf2l-configs>
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -172,6 +173,11 @@ bool g_Unmounted; // the game does not find the deployed files in its custom sea
 int g_NotInGame;  // the client IsClientInGame denies to the plugins, as during its reconnect at a map change
 char g_ReloadedMap[PLATFORM_MAX_PATH];
 
+// What ETF2LConfigs_OnSyncDone told: how often, and the last result and revision.
+int g_SyncDoneCount;
+ETF2LConfigsSync g_SyncDoneResult;
+char g_SyncDoneRevision[SHA_LENGTH];
+
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlength) {
 	RegPluginLibrary("etf2l-tournament-state");
 	CreateNative("ETF2LTournament.IsInMatch", Native_IsInMatch);
@@ -235,6 +241,12 @@ public void OnPluginStart() {
 }
 
 // ------------------------------------------------------------ observation
+
+public void ETF2LConfigs_OnSyncDone(ETF2LConfigsSync result, const char[] revision) {
+	g_SyncDoneCount++;
+	g_SyncDoneResult = result;
+	strcopy(g_SyncDoneRevision, sizeof(g_SyncDoneRevision), revision);
+}
 
 Action OnExec(int client, const char[] command, int argc) {
 	char config[NAME_LENGTH];

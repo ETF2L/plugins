@@ -16,6 +16,29 @@ public void Test_FirstRunDeploysTheNewestRelease() {
 	Assert.True(LogHas("First deployment of the ETF2L configs"), "the first deployment is logged");
 }
 
+public void Test_SyncDoneIsToldWithTheDeployedRevision() {
+	Settle();
+	char sha[SHA_LENGTH];
+	GetSha(1, sha, sizeof(sha));
+	Assert.Equal(g_SyncDoneCount, 1, "one sync ended");
+	Assert.Equal(view_as<int>(g_SyncDoneResult), view_as<int>(ETF2LConfigsSync_Synced), "it synced");
+	Assert.StrEqual(g_SyncDoneRevision, sha, "with the release it deployed");
+}
+
+public void Test_SyncDoneIsToldWaitingInAMatchAtTheStart() {
+	Settle();
+	char sha[SHA_LENGTH];
+	GetSha(1, sha, sizeof(sha));
+	Assert.Equal(view_as<int>(g_SyncDoneResult), view_as<int>(ETF2LConfigsSync_Waiting), "it waits for the match");
+	Assert.StrEqual(g_SyncDoneRevision, sha, "with the release it is to deploy");
+}
+
+public void Test_SyncDoneIsToldFailedAfterAFailedFetch() {
+	Settle();
+	Assert.Equal(view_as<int>(g_SyncDoneResult), view_as<int>(ETF2LConfigsSync_Failed), "it failed");
+	Assert.StrEqual(g_SyncDoneRevision, "", "before it picked a revision");
+}
+
 public void Test_FirstRunWritesOnlyEtf2lsOwnFiles() {
 	Settle();
 	DirectoryListing listing = OpenDirectory(DEST_DIR);

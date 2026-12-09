@@ -62,6 +62,7 @@
 #include <etf2l>
 #define REQUIRE_PLUGIN
 
+#include <etf2l-configs>
 #include <etf2l-configs/settings>
 #include <etf2l-configs/modes>
 #include <etf2l-configs/names>
@@ -149,6 +150,8 @@ bool g_IsFetchFailing;
 bool g_IsUnmounted; // the game does not see the destination directory
 int g_LastFetch;
 char g_KnownTarget[SHA_LENGTH];
+char g_SyncTarget[SHA_LENGTH]; // the target of the running sync; empty until it is picked
+GlobalForward g_OnSyncDone;
 int g_DeployedTime; // the newest change of configs/ in the deployed revision; 0 while unknown
 
 // The ETF2L config executed last on this map: the first one of the last
@@ -185,6 +188,7 @@ public void OnPluginStart() {
 	                              "6v6 or 9v9: at every map start, load the ETF2L config of the map's mode in that "
 	                              ... "format; empty: none");
 	AutoExecConfig(true, "etf2l-configs");
+	g_OnSyncDone = new GlobalForward("ETF2LConfigs_OnSyncDone", ET_Ignore, Param_Cell, Param_String);
 
 	Repository_Init();
 	CvarLock_Guard(g_CvarUrl);

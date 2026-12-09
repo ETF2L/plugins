@@ -111,6 +111,7 @@ static bool WaitIfInMatch() {
 	g_IsWaiting = true;
 	g_Syncing = false;
 	Sync_Answer("%t", "Update interrupted");
+	Sync_TellDone(ETF2LConfigsSync_Waiting);
 	return true;
 }
 
@@ -379,6 +380,7 @@ static void FinishDeployment() {
 	} else {
 		Sync_Answer("%t", "Update no changes");
 	}
+	Sync_TellDone(ETF2LConfigsSync_Synced);
 }
 
 static void LogDeployment(DeploymentOutcome outcome, const char[] oldRevision) {

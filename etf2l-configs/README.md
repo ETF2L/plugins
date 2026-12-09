@@ -26,6 +26,7 @@ the admins what ETF2L changed. It never touches a file while a match runs.
 - [Console variables](#console-variables)
   - [The locked repository URL](#the-locked-repository-url)
 - [Admin overrides](#admin-overrides)
+- [For other plugins](#for-other-plugins)
 - [Files](#files)
 - [More documentation](#more-documentation)
 
@@ -449,6 +450,21 @@ are open to everyone by default. To hide the menu entry from players without the
 ```
 
 See [Access control with admin overrides](../etf2l/README.md#access-control-with-admin-overrides).
+
+## For other plugins
+
+`etf2l-configs.inc` declares one forward, called when a sync ends, whatever started it:
+
+```sourcepawn
+#include <etf2l-configs>
+
+public void ETF2LConfigs_OnSyncDone(ETF2LConfigsSync result, const char[] revision) {
+	// result: ETF2LConfigsSync_Synced, _Waiting (a match runs) or _Failed
+	// revision: the commit it deployed or was to deploy; empty when it failed before picking one
+}
+```
+
+With `ETF2LConfigsSync_Synced`, the state file already names the revision as deployed.
 
 ## Files
 

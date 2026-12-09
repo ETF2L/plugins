@@ -31,6 +31,7 @@ bool Sync_Start(SyncCause cause) {
 	}
 	g_Syncing = true;
 	g_Cause = cause;
+	g_SyncTarget[0] = '\0';
 	g_Repo.Fetch(OnFetched);
 	return true;
 }
@@ -51,12 +52,22 @@ void Sync_Fail(const char[] error) {
 	char escapedError[ESCAPED_ERROR_LENGTH];
 	ETF2L_Escape(error, escapedError, sizeof(escapedError));
 	Sync_Answer("%t", "Update failed", escapedError);
+	Sync_TellDone(ETF2LConfigsSync_Failed);
 }
 
 /** Ends the sync for a reason of the plugin's own, a phrase without arguments told to the asker of a command. */
 void Sync_FailFor(const char[] reason) {
 	g_Syncing = false;
 	Sync_Answer("%t", reason);
+	Sync_TellDone(ETF2LConfigsSync_Failed);
+}
+
+/** Tells other plugins how the sync that just ended ended (ETF2LConfigs_OnSyncDone). */
+void Sync_TellDone(ETF2LConfigsSync result) {
+	Call_StartForward(g_OnSyncDone);
+	Call_PushCell(result);
+	Call_PushString(g_SyncTarget);
+	Call_Finish();
 }
 
 static void OnFetched(GitStatus status, bool changed, const char[] error, any data) {
@@ -174,6 +185,7 @@ static int CompareReleases(const char[] release, const char[] other) {
 
 static void OnTarget(const char[] sha) {
 	strcopy(g_KnownTarget, sizeof(g_KnownTarget), sha);
+	strcopy(g_SyncTarget, sizeof(g_SyncTarget), sha);
 	Deployment_Start(sha);
 }
 
