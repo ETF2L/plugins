@@ -73,8 +73,8 @@ permissions:
 
 env:
   # The SourceMod build whose spcomp compiles every plugin and test plugin.
-  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7264-linux.tar.gz
-  SOURCEMOD_SHA256: 9dcc70fe9aabed71ec75821d40ebab4bb1b81f1dc8df49e82d1e5f53c051e5a7
+  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7265-linux.tar.gz
+  SOURCEMOD_SHA256: 10e91e2baf0417eb8ee1d2a378f2fc7e4375741fb823773f89f80ce85b277e49
   # The extensions' releases, one per line: name, repository, tag, asset and
   # its SHA-256. Their includes are on every compile's include path; the
   # end-to-end tests' server gets all of them.
@@ -90,7 +90,7 @@ env:
     stvcameras ETF2L/sm-stv-cameras v1.0.0 sm-stv-cameras-v1.0.0-linux.tar.gz 0c43add59b13324af37138e9ac10f20229f1e0fa6d8e50a37fa44443da330494
     tf2director etf2l/sm-tf2-director v1.0.0 sm-tf2-director-v1.0.0-linux.tar.gz 9cb8c639d16c82fe3a994b2a3b78fa0ac01e8d6fa757cd888fcb5812dc08cc22
   # The smrunner release of the smrunner tests.
-  SMRUNNER_VERSION: 0.1.0
+  SMRUNNER_VERSION: 0.2.0
   # The Perl modules of etf2l-demo-additions/tools/ and of the end-to-end tests.
   PERL_MODULES: >-
     Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.83
@@ -355,7 +355,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install smrunner
-        uses: davenonymous/sm-runner/setup@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        uses: davenonymous/sm-runner/setup@b39208a02d7ebe343e65f4b2660ce180609e9d5c # v0.2.0
         with:
           version: ${{ env.SMRUNNER_VERSION }}
 
@@ -457,7 +457,7 @@ jobs:
           bzip2 -k -9 "$maps/small.bsp" "$maps/large.bsp"
 
       - name: Run the tests
-        uses: davenonymous/sm-runner/test@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        uses: davenonymous/sm-runner/test@b39208a02d7ebe343e65f4b2660ce180609e9d5c # v0.2.0
         with:
           version: ${{ env.SMRUNNER_VERSION }}
           runner: smrunner
@@ -474,7 +474,7 @@ jobs:
 
       - name: Run the tests again
         if: matrix.rerun != ''
-        uses: davenonymous/sm-runner/test@61de46d2c17dbfb6d1cbe95548d3fc0d26c58c13 # v0.1.0
+        uses: davenonymous/sm-runner/test@b39208a02d7ebe343e65f4b2660ce180609e9d5c # v0.2.0
         with:
           version: ${{ env.SMRUNNER_VERSION }}
           runner: smrunner
