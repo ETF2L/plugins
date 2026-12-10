@@ -241,6 +241,7 @@ Plugins with an API for other plugins:
 | etf2l-team | [the home team](etf2l-team/docs/api.md) |
 | etf2l-sourcetv | [recording and demos](etf2l-sourcetv/docs/api.md) |
 | etf2l-tournament-state | [the tournament match](etf2l-tournament-state/docs/api.md) |
+| etf2l-configs | [the last sync and the settings comparison](etf2l-configs/README.md#for-other-plugins) |
 | etf2l-connect | [addresses and SDR clients](etf2l-connect/docs/api.md) |
 
 ## Platform

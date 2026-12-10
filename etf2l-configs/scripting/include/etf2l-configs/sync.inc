@@ -62,8 +62,12 @@ void Sync_FailFor(const char[] reason) {
 	Sync_TellDone(ETF2LConfigsSync_Failed);
 }
 
-/** Tells other plugins how the sync that just ended ended (ETF2LConfigs_OnSyncDone). */
+/**
+ * Tells other plugins how the sync that just ended ended
+ * (ETF2LConfigs_OnSyncDone) and keeps it for ETF2LConfigs_GetLastSync.
+ */
 void Sync_TellDone(ETF2LConfigsSync result) {
+	Api_RecordSync(result, g_SyncTarget);
 	Call_StartForward(g_OnSyncDone);
 	Call_PushCell(result);
 	Call_PushString(g_SyncTarget);

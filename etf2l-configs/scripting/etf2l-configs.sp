@@ -38,8 +38,9 @@
  * told (state.inc), the commits and notices of an update (updates.inc),
  * the answers of status, changelog and check (answers.inc), loading a
  * config (load.inc), the panel (panel.inc), the repository and its timer
- * (repository.inc), the config executed last (exec.inc) and the commands
- * (commands.inc). Included at the top, as they need none of the plugin's
+ * (repository.inc), the config executed last (exec.inc), the commands
+ * (commands.inc) and the library with its natives for other plugins
+ * (api.inc). Included at the top, as they need none of the plugin's
  * globals: reading a config's settings (settings.inc), the mode of a map
  * (modes.inc), the rules of config names (names.inc) and where the managed
  * files are (files.inc). Answers go where their command came from through
@@ -160,6 +161,7 @@ char g_LastExec[CONFIG_NAME_LENGTH];
 int g_LastExecTick = -1;
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlength) {
+	Api_Init();
 	g_IsLateLoad = late;
 	return APLRes_Success;
 }
@@ -258,6 +260,7 @@ static void Menu_OnSelect(int client, const char[] id) {
 	Panel_Show(client, true);
 }
 
+#include <etf2l-configs/api>
 #include <etf2l-configs/panel>
 #include <etf2l-configs/sync>
 #include <etf2l-configs/deployment>

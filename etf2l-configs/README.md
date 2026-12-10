@@ -480,6 +480,26 @@ public void ETF2LConfigs_OnSyncDone(ETF2LConfigsSync result, const char[] revisi
 
 With `ETF2LConfigsSync_Synced`, the state file already names the revision as deployed.
 
+Two natives answer later what a plugin did not hear then (the library is `etf2l-configs`):
+
+```sourcepawn
+ETF2LConfigsSync result;
+char revision[48];
+if (ETF2LConfigs_GetLastSync(result, revision, sizeof(revision))) {
+	// how the last sync ended, as the forward told it; false when none ended since the plugin loaded
+}
+
+char config[64];
+int differences;
+if (ETF2LConfigs_CompareLastConfig(config, sizeof(config), differences)) {
+	// config: the ETF2L config executed last on the map, such as "etf2l_6v6_5cp.cfg"
+	// differences: the values it sets that differ on the server, as sm_etf2l_configs check counts them
+}
+```
+
+`ETF2LConfigs_CompareLastConfig` returns false when no ETF2L config ran on the map (`config` is
+empty then) or the game no longer finds its file.
+
 ## Files
 
 | File | Holds |

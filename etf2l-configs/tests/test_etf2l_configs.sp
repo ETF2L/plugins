@@ -67,7 +67,10 @@
 #undef REQUIRE_EXTENSIONS
 #include <git>
 #define REQUIRE_EXTENSIONS
+// Optional, as tests unload and reload the plugin.
+#undef REQUIRE_PLUGIN
 #include <etf2l-configs>
+#define REQUIRE_PLUGIN
 
 #pragma semicolon 1
 #pragma newdecls required
@@ -591,6 +594,7 @@ void WriteCheckConfigs() {
 
 #include "test_etf2l_configs/repository.inc"
 #include "test_etf2l_configs/natives.inc"
+#include "test_etf2l_configs/api.inc"
 #include "test_etf2l_configs/deploy.inc"
 #include "test_etf2l_configs/matches.inc"
 #include "test_etf2l_configs/notices.inc"
