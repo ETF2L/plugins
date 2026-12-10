@@ -12,7 +12,7 @@ optional ones.
 ## Server requirements
 
 - A Team Fortress 2 dedicated server. etf2l-pause and etf2l-director need **Linux**, and so do
-  etf2l-connect's SDR features (see [Platform](../README.md#platform)). The plugins were tested on
+  etf2l-connect's SDR features and two checks of etf2l-preflight (see [Platform](README.md#platform)). The plugins were tested on
   32-bit Linux servers.
 - [Metamod:Source](https://www.metamodsource.net/) and [SourceMod](https://www.sourcemod.net/)
   **1.12**.
@@ -21,22 +21,25 @@ optional ones.
 
 Legend: **R** required (the plugin does not load without it), **o** optional, blank not used.
 
-|                                           | etf2l | api | team | division | maps | configs | sourcetv | pause | connect | tournament-state | director | feedback |
-|-------------------------------------------|:-----:|:---:|:----:|:--------:|:----:|:-------:|:--------:|:-----:|:-------:|:----------------:|:--------:|:--------:|
-| etf2l plugin                              |       |  o  |  o   |    o     |  o   |    o    |    o     |   o   |    o    |        o         |    o     |    o     |
-| etf2l-api plugin                          |       |     |  R   |    R     |  R   |         |          |       |         |                  |          |    o     |
-| etf2l-team plugin                         |       |     |      |    o     |  o   |         |          |       |         |                  |          |          |
-| etf2l-tournament-state plugin             |       |     |      |          |      |    R    |    R     |       |         |                  |          |    o     |
-| demoadddata extension (tf2-demo-add-data) |       |     |      |          |      |         |    o     |       |         |                  |    o     |          |
-| DHooks (ships with SourceMod)             |       |     |      |          |      |         |          |   R   |    R    |                  |    R     |          |
-| getopt extension (sm-getopt)              |   R   |     |  R   |    R     |  R   |    R    |    R     |       |    R    |        R         |    R     |    R     |
-| git extension (sm-git)                    |       |     |      |          |      |    R    |          |       |         |                  |          |          |
-| smarchive extension (sm-archive)          |       |     |      |          |  o   |         |    o     |       |         |                  |          |          |
-| SMJansson extension                       |       |  R  |      |          |      |         |          |       |         |                  |          |          |
-| SourceTV Manager extension                |       |     |      |          |      |         |    o     |       |         |                  |    R     |          |
-| SteamWorks extension                      |       |  R  |      |          |  R   |         |    R     |       |    R    |                  |          |          |
-| stvcameras extension (sm-stv-cameras)     |       |     |      |          |      |         |          |       |         |                  |    o     |          |
-| tf2director extension (sm-tf2-director)   |       |     |      |          |      |         |          |       |         |                  |    R     |          |
+|                                           | etf2l | api | team | division | maps | configs | sourcetv | pause | connect | tournament-state | preflight | director | feedback |
+|-------------------------------------------|:-----:|:---:|:----:|:--------:|:----:|:-------:|:--------:|:-----:|:-------:|:----------------:|:---------:|:--------:|:--------:|
+| etf2l plugin                              |       |  o  |  o   |    o     |  o   |    o    |    o     |   o   |    o    |        o         |     o     |    o     |    o     |
+| etf2l-api plugin                          |       |     |  R   |    R     |  R   |         |          |       |         |                  |           |          |    o     |
+| etf2l-team plugin                         |       |     |      |    o     |  o   |         |          |       |         |                  |           |          |          |
+| etf2l-tournament-state plugin             |       |     |      |          |      |    R    |    R     |       |         |                  |     R     |          |    o     |
+| etf2l-configs plugin                      |       |     |      |          |      |         |          |       |         |                  |     o     |          |          |
+| etf2l-sourcetv plugin                     |       |     |      |          |      |         |          |       |         |                  |     o     |          |          |
+| afk plugin (F2)                           |       |     |      |          |      |         |          |       |         |                  |     o     |          |          |
+| demoadddata extension (tf2-demo-add-data) |       |     |      |          |      |         |    o     |       |         |                  |           |    o     |          |
+| DHooks (ships with SourceMod)             |       |     |      |          |      |         |          |   R   |    R    |                  |     R     |    R     |          |
+| getopt extension (sm-getopt)              |   R   |     |  R   |    R     |  R   |    R    |    R     |       |    R    |        R         |     R     |    R     |    R     |
+| git extension (sm-git)                    |       |     |      |          |      |    R    |          |       |         |                  |           |          |          |
+| smarchive extension (sm-archive)          |       |     |      |          |  o   |         |    o     |       |         |                  |           |          |          |
+| SMJansson extension                       |       |  R  |      |          |      |         |          |       |         |                  |           |          |          |
+| SourceTV Manager extension                |       |     |      |          |      |         |    o     |       |         |                  |           |    R     |          |
+| SteamWorks extension                      |       |  R  |      |          |  R   |         |    R     |       |    R    |                  |           |          |          |
+| stvcameras extension (sm-stv-cameras)     |       |     |      |          |      |         |          |       |         |                  |           |    o     |          |
+| tf2director extension (sm-tf2-director)   |       |     |      |          |      |         |          |       |         |                  |           |    R     |          |
 
 Of the other extensions that ship with SourceMod, etf2l-pause also requires clientprefs and
 etf2l-division RegEx; SDKTools, SDKHooks and TF2 Tools are used too. Nothing needs to be
@@ -57,6 +60,9 @@ What the optional dependencies add:
 | etf2l-director | demoadddata         | the director's cut goes into the demo SourceTV records; version 1.2.0 or later also the planned rigs' poses |
 | etf2l-director | stvcameras          | the planned camera rigs, moved in the frames SourceTV holds back; the causal rigs run without it           |
 | etf2l-demo-additions-server-info | smcrypto | the SHA-256 of every plugin's and extension's file in the demo |
+| etf2l-preflight | etf2l-configs      | its configs check, and the list of required plugins kept current; without it that check fails |
+| etf2l-preflight | etf2l-sourcetv     | its SourceTV check; without it that check fails                                                            |
+| etf2l-preflight | afk                 | its AFK check; without it that check fails                                                                 |
 | etf2l-feedback | smcrypto            | the SHA-256 of every plugin's and extension's file in the report                                           |
 | etf2l-feedback | etf2l-api, etf2l-tournament-state | their state in the report                                                    |
 
@@ -68,6 +74,7 @@ after a match (with SourceTV Manager, only while someone watches SourceTV).
 
 | Dependency       | Get it from                                                                   | Notes                                                                              |
 |------------------|-------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| afk              | [F2/F2s-sourcemod-plugins](https://github.com/F2/F2s-sourcemod-plugins)       | F2's plugin `afk.smx`, for etf2l-preflight's AFK check.                            |
 | demoadddata      | tf2-demo-add-data, not released yet                                           | Only needed when a plugin writes events into demos. etf2l-director's planned rigs' poses need 1.2.0 or later. |
 | getopt           | [ETF2L/sm-getopt](https://github.com/ETF2L/sm-getopt)                         | `extensions/getopt.ext.so`. Command line parsing.                                  |
 | git              | [ETF2L/sm-git](https://github.com/ETF2L/sm-git)                               | Git over HTTPS for etf2l-configs.                                                  |

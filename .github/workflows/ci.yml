@@ -327,6 +327,12 @@ jobs:
               build/plugins/etf2l-pause.smx
               antiflood
               basevotes
+          - plugin: etf2l-preflight
+            shadow: dhooks
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-preflight.smx
           - plugin: etf2l-sourcetv
             extensions: getopt smarchive
             plugins: |

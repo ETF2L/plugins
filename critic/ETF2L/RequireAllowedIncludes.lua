@@ -47,6 +47,7 @@ local default_allowed = {
     "etf2l-feedback/",
     "etf2l-maps/",
     "etf2l-pause/",
+    "etf2l-preflight/",
     "etf2l-sourcetv",
     "etf2l-sourcetv/",
     "etf2l-team",

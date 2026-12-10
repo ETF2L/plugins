@@ -1,0 +1,187 @@
+"Phrases"
+{
+	"Menu entry"
+	{
+		"en"		"Preflight"
+	}
+	"Panel title"
+	{
+		"en"		"Preflight checks"
+	}
+	"Panel refresh"
+	{
+		"en"		"Refresh"
+	}
+	"Heading team"
+	{
+		"#format"	"{1:s}"
+		"en"		"Preflight checks for {1}:"
+	}
+	"Heading both"
+	{
+		"en"		"Preflight checks for both teams:"
+	}
+	"Not enforced"
+	{
+		"en"		"Failed checks do not block the ready-up (sm_etf2l_preflight_enforce 0)."
+	}
+	"Blocked"
+	{
+		"en"		"Ready-up blocked. These preflight checks failed:"
+	}
+	"Warned"
+	{
+		"en"		"These preflight checks failed (the ready-up is not blocked):"
+	}
+	"Checklist hint"
+	{
+		"en"		"!preflight shows every check."
+	}
+	"State passed"
+	{
+		"en"		"OK"
+	}
+	"State failed"
+	{
+		"en"		"FAILED"
+	}
+	"State off"
+	{
+		"en"		"off"
+	}
+	"Turned off"
+	{
+		"en"		"turned off"
+	}
+	"More entries"
+	{
+		"#format"	"{1:d}"
+		"en"		"(and {1} more)"
+	}
+	"Check demo"
+	{
+		"en"		"Player demos"
+	}
+	"Check configs"
+	{
+		"en"		"ETF2L configs"
+	}
+	"Check afk"
+	{
+		"en"		"AFK players"
+	}
+	"Check sourcetv"
+	{
+		"en"		"SourceTV"
+	}
+	"Check plugins"
+	{
+		"en"		"Required plugins"
+	}
+	"Check whitelist"
+	{
+		"en"		"Item whitelist"
+	}
+	// The phrases below say what a check found. Each takes the same two
+	// values, whether it uses them or not.
+	"Missing plugin"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the plugin {1} is not running on this server"
+	}
+	"Demo not visible"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"this server cannot see whether demos are recorded (Linux servers only, see the error log)"
+	}
+	"Demo cvar"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"ds_enable must be 2 or 3 for {1}"
+	}
+	"Demo not started"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"no demo recording was seen to start for {1} (reconnect to start one)"
+	}
+	"Configs not synced"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the configs have not been compared with ETF2L's repository yet"
+	}
+	"Configs not current"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the configs are not those of ETF2L's repository (see !config)"
+	}
+	"Configs none executed"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"no ETF2L config was executed on this map"
+	}
+	"Configs file missing"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the server has no config {1}"
+	}
+	"Configs values differ"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"{2} values of {1} differ on the server (see sm_etf2l_configs check)"
+	}
+	"Afk players"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"AFK: {1}"
+	}
+	"SourceTV not running"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"SourceTV is not on the server (tv_enable 1 and a map change)"
+	}
+	"Plugins list missing"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the server has no {1}"
+	}
+	"Plugins list error"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"line {2} of {1} cannot be read"
+	}
+	"Plugins not running"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"not running: {1}"
+	}
+	"Plugins wrong version"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"wrong version: {1}"
+	}
+	"Whitelist not visible"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"this server cannot see the game load its whitelist (Linux servers only, see the error log)"
+	}
+	"Whitelist not set"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"mp_tournament_whitelist names no file"
+	}
+	"Whitelist not loaded"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the game has not loaded {1} yet (mp_tournament_restart loads it)"
+	}
+	"Whitelist outside tournament"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the game did not read {1} outside tournament mode and allows every item (mp_tournament_restart loads it)"
+	}
+	"Whitelist not found"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"the game did not find {1} and allows every item"
+	}
+}

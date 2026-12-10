@@ -1,0 +1,17 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Recipes for the "Offsets" of etf2l-preflight.games.txt: how
+# mm-gamedata-recipes (https://github.com/etf2l/mm-gamedata-recipes) finds
+# their Linux values in the engine binary of the current TF2 build.
+
+["CBaseClient::m_nClientSlot"]
+# GetPlayerSlot returns it.
+library  = "engine"
+function = "_ZNK11CBaseClient13GetPlayerSlotEv"
+pattern  = '^mov eax, \[(?!ebp)\w+\+(0x[0-9a-f]+)\]\nret$'
+
+["CBaseClient::m_nEntityIndex"]
+# SpawnPlayer sets it back to m_nClientSlot + 1.
+library  = "engine"
+function = "_ZN11CGameClient11SpawnPlayerEv"
+pattern  = '^add eax, 0x1\nmov \[\w+\+(0x[0-9a-f]+)\], eax$'

@@ -39,13 +39,14 @@ Every plugin works on its own. Install only the ones you need.
 | [etf2l-pause](etf2l-pause/) | Freezes players during a pause, keeps chat working, adds league pause rules | match servers |
 | [etf2l-connect](etf2l-connect/) | Connect strings for the server and SourceTV, with or without Steam Datagram Relay | any server |
 | [etf2l-tournament-state](etf2l-tournament-state/) | Follows tournament matches for other plugins; `!tournament` tells the match's state | match servers, for etf2l-sourcetv and etf2l-configs |
+| [etf2l-preflight](etf2l-preflight/) | Checks before a match that players record demos, the configs are current, nobody is AFK, SourceTV records, the required plugins run and the whitelist is loaded; blocks the ready-up while a check fails | match servers |
 | [etf2l-director](etf2l-director/) | Directs SourceTV's camera instead of the engine's auto director: it uses `tv_delay` to see what happens next, and the tf2director extension decides the shots. With demoadddata the cut also goes into the demo | servers that broadcast or record matches |
 | [etf2l-feedback](etf2l-feedback/) | Writes a report about the server for bug reports: versions, plugins, extensions, cvars, the other plugins' state and the last log lines | every server, when you report a bug |
 | [etf2l-demo-additions](etf2l-demo-additions/) | Five plugins that write the players' inputs, network values and client cvars, every hitscan shot and hit, and the server's setup into SourceTV demos, with a Perl command that reads them back | servers that record matches |
 
 ## How they fit together
 
-Only five dependencies exist between the plugins themselves. Everything else is optional: a plugin
+Only six dependencies exist between the plugins themselves. Everything else is optional: a plugin
 uses another one when it runs, and works without it.
 
 ```mermaid
@@ -59,6 +60,7 @@ flowchart TB
     pause[etf2l-pause]
     connect[etf2l-connect]
     tstate[etf2l-tournament-state]
+    preflight[etf2l-preflight]
     director[etf2l-director]
     feedback[etf2l-feedback]
     core[etf2l]
@@ -68,14 +70,16 @@ flowchart TB
     maps -- requires --> api
     sourcetv -- requires --> tstate
     configs -- requires --> tstate
+    preflight -- requires --> tstate
 
     division -. "optional: home team's type" .-> team
     maps -. "optional: home team's map group" .-> team
     maps -. "no dependency: its changelevel is held back" .- sourcetv
 
     feedback -. "optional: their state in the report" .-> api & tstate
+    preflight -. "optional: their checks" .-> configs & sourcetv
 
-    team & division & maps & sourcetv & configs & pause & connect & tstate & director & feedback -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
+    team & division & maps & sourcetv & configs & pause & connect & tstate & preflight & director & feedback -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
     api -. "optional: log prefix, log level" .-> core
 ```
 
@@ -102,6 +106,7 @@ flowchart LR
         pause[etf2l-pause]
         connect[etf2l-connect]
         tstate[etf2l-tournament-state]
+        preflight[etf2l-preflight]
         director[etf2l-director]
         feedback[etf2l-feedback]
         demoadditions[etf2l-demo-additions]
@@ -119,12 +124,12 @@ flowchart LR
 
     api --> steamworks
     api --> jansson
-    core & team & division & maps & sourcetv & configs & connect & tstate & director & feedback --> getopt
+    core & team & division & maps & sourcetv & configs & connect & tstate & preflight & director & feedback --> getopt
     maps --> steamworks
     sourcetv --> steamworks
     connect --> steamworks
     configs --> git
-    connect & pause & director --> dhooks
+    connect & pause & preflight & director --> dhooks
     maps -.-> smarchive
     sourcetv -.-> smarchive
     sourcetv -.-> demoadd
@@ -250,6 +255,9 @@ Plugins with an API for other plugins:
   symbol in the Linux binaries.
 - **etf2l-director** needs a Linux server: its tf2director extension is built for Linux only, and
   its gamedata finds two game functions by symbol in the Linux server binary.
+- **etf2l-preflight** needs Linux for two of its checks: its gamedata finds the engine's full
+  update and the game's whitelist read by symbol in the Linux binaries. Elsewhere the demo check
+  and the whitelist check always fail; turn them off with their cvars.
 - **etf2l-connect** needs Linux only for SDR: its gamedata finds the engine's fake address and its
   `status` command by symbol in the Linux binary; elsewhere only the direct commands work.
 

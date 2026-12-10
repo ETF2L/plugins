@@ -1,0 +1,70 @@
+// Copyright 2026 ETF2L Contributors, davenonymous
+//
+// Gamedata for the etf2l-preflight plugin, Linux only. From the engine
+// binary: the function that prepares a full update for a client, detoured
+// to see a client's demo recording start, and the offsets of two fields of
+// the CBaseClient it is called on, read to tell which client that is. From
+// the server binary: the function that reads the item whitelist, detoured
+// to know which file the game loaded. The symbols are looked up in the
+// binaries, which ship with them, under the same names in the 32-bit and
+// the 64-bit build. DHooks keeps the "Functions" of all gamedata files in
+// one table by name, so they carry an "etf2l-preflight::" prefix to stay
+// clear of other plugins.
+//
+// The offsets are those of CBaseClient::m_nClientSlot and the int declared
+// after it, m_nEntityIndex (engine/baseclient.h). mm-gamedata-recipes
+// computes them from the engine binary with the recipes in
+// etf2l-preflight.games.recipes.toml: m_nClientSlot from
+// CBaseClient::GetPlayerSlot, which returns it, and m_nEntityIndex from
+// CGameClient::SpawnPlayer, which sets it back to m_nClientSlot + 1.
+"Games"
+{
+	"tf"
+	{
+		"Offsets"
+		{
+			"CBaseClient::m_nClientSlot"
+			{
+				"linux"		"12"
+				"linux64"	"24"
+			}
+			"CBaseClient::m_nEntityIndex"
+			{
+				"linux"		"16"
+				"linux64"	"28"
+			}
+		}
+		"Signatures"
+		{
+			"CBaseClient::OnRequestFullUpdate"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN11CBaseClient19OnRequestFullUpdateEv"
+				"linux64"	"@_ZN11CBaseClient19OnRequestFullUpdateEv"
+			}
+			"CEconItemSystem::ReloadWhitelist"
+			{
+				"library"	"server"
+				"linux"		"@_ZN15CEconItemSystem15ReloadWhitelistEv"
+				"linux64"	"@_ZN15CEconItemSystem15ReloadWhitelistEv"
+			}
+		}
+		"Functions"
+		{
+			"etf2l-preflight::CBaseClient::OnRequestFullUpdate"
+			{
+				"signature"	"CBaseClient::OnRequestFullUpdate"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"address"
+			}
+			"etf2l-preflight::CEconItemSystem::ReloadWhitelist"
+			{
+				"signature"	"CEconItemSystem::ReloadWhitelist"
+				"callconv"	"thiscall"
+				"return"	"void"
+				"this"		"ignore"
+			}
+		}
+	}
+}

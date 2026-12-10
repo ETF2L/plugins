@@ -498,7 +498,8 @@ if (ETF2LConfigs_CompareLastConfig(config, sizeof(config), differences)) {
 ```
 
 `ETF2LConfigs_CompareLastConfig` returns false when no ETF2L config ran on the map (`config` is
-empty then) or the game no longer finds its file.
+empty then) or the game no longer finds its file. [etf2l-preflight](../etf2l-preflight/) uses
+both for its configs check.
 
 ## Files
 

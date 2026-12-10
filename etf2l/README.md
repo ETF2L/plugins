@@ -313,6 +313,7 @@ unknown subcommand.
 | `sourcetv` | [etf2l-sourcetv](../etf2l-sourcetv/) | `sm_etf2l_sourcetv`, `sm_record` |
 | `connect` | [etf2l-connect](../etf2l-connect/) | `sm_etf2l_connect` |
 | `tournament` | [etf2l-tournament-state](../etf2l-tournament-state/) | `sm_etf2l_tournament_state`, `sm_tournament` |
+| `preflight` | [etf2l-preflight](../etf2l-preflight/) | `sm_etf2l_preflight`, `sm_preflight` |
 | `director` | [etf2l-director](../etf2l-director/) | `sm_etf2l_director` |
 | `feedback` | [etf2l-feedback](../etf2l-feedback/) | `sm_etf2l_feedback` |
 
@@ -328,6 +329,7 @@ The menu lists the entries a player may see, sorted by the order each plugin giv
 | 10 | Team | etf2l-team | the Team panel |
 | 20 | Pause | etf2l-pause | the pause panel |
 | 30 | Configs | etf2l-configs | the configs panel |
+| 35 | Preflight | etf2l-preflight | the checklist panel |
 | 40 | Maps | etf2l-maps | the map menu |
 | 50 | SourceTV | etf2l-sourcetv | the SourceTV menu |
 | 60 | Connect | etf2l-connect | the Connect menu |
@@ -393,7 +395,7 @@ restricts the subcommand**. The plugins' own commands are console commands open 
 SourceMod's overrides do not restrict those. To restrict a feature completely, use the admin
 overrides each plugin's README lists for its actions.
 
-The menu entry ids are `team`, `pause`, `config`, `maps`, `sourcetv` and `connect`. To hide the
+The menu entry ids are `team`, `pause`, `config`, `preflight`, `maps`, `sourcetv` and `connect`. To hide the
 Configs entry from everyone without the `i` flag:
 
 ```
