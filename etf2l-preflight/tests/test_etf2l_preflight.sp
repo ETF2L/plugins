@@ -49,6 +49,7 @@
 #undef REQUIRE_PLUGIN
 #include <etf2l-configs>
 #define REQUIRE_PLUGIN
+#include <etf2l-preflight/version>
 
 #pragma semicolon 1
 #pragma newdecls required

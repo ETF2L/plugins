@@ -1,8 +1,8 @@
 /**
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
- * The plugins check. The etf2l plugin the tests run with has the version
- * "dev"; the test plugin's own version is 1.16.2.
+ * The plugins check. The test plugin's own version is 1.16.2; the version
+ * of the etf2l plugin depends on how it was built.
  */
 
 public void Test_WithoutAListTheCheckFails() {
@@ -37,10 +37,11 @@ public void Test_VersionConditionsCompareNumberByNumber() {
 	AssertCheckPasses("Required plugins");
 }
 
+// Tested on version.inc itself: CI builds etf2l.smx with a numbered version.
 public void Test_VersionThatIsNoNumberFailsACondition() {
-	PrepareServer();
-	WriteTextFile(PLUGIN_LIST, "etf2l.smx >=0.9.0\n");
-	AssertChecklistContains("Required plugins: wrong version: etf2l.smx dev (>=0.9.0)");
+	VersionConditions conditions;
+	Assert.True(Version_AddCondition(conditions, ">=0.9.0"), "condition read");
+	Assert.False(Version_Meets("dev", conditions), "dev meets >=0.9.0");
 }
 
 public void Test_LineThatCannotBeReadFails() {
