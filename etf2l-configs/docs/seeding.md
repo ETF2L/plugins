@@ -94,7 +94,7 @@ folder again, delete all three first.
 **A Dockerfile** that seeds the image, so that every container starts with the configs:
 
 ```dockerfile
-ARG ETF2L_VERSION=0.9.0
+ARG ETF2L_VERSION=0.10.0
 ADD https://github.com/ETF2L/plugins/releases/download/v${ETF2L_VERSION}/seed-configs.sh /tmp/seed-configs.sh
 RUN bash /tmp/seed-configs.sh /home/tf2/server/tf && rm /tmp/seed-configs.sh
 ```
