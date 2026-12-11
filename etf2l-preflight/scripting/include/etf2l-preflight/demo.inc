@@ -21,6 +21,9 @@
  *   and at any time while the last answer for ds_enable was not 2 or 3: a
  *   player who turns ds_enable on starts to record then.
  * This shows that a recording started, not that it still runs.
+ * sm_etf2l_preflight_demo_full_update 0 drops the second sign: the check
+ * then asks only for ds_enable and needs neither the detour nor the
+ * offsets.
  *
  * The detour gets the CBaseClient, and the gamedata the offsets of two of
  * its fields: the client's slot and its entity index. SourceTV's viewers
@@ -47,6 +50,7 @@
 #define DEMO_ENTITY_INDEX     "CBaseClient::m_nEntityIndex"
 
 static ConVar s_CvarWindow;
+static ConVar s_CvarFullUpdate;
 static int s_ClientSlotOffset;
 static int s_EntityIndexOffset;
 static bool s_SeesFullUpdates;
@@ -66,6 +70,10 @@ void Demo_Init(GameData gamedata) {
 	                            ... "and after mp_tournament turns 1, within which the client must ask for a full "
 	                            ... "update, the sign that its demo recording started",
 	                            _, true, 1.0);
+	s_CvarFullUpdate = CreateConVar("sm_etf2l_preflight_demo_full_update", "1",
+	                                "1: a player's demo recording must be seen to start (a full update in the "
+	                                ... "recording window), 0: ds_enable 2 or 3 is enough",
+	                                _, true, 0.0, true, 1.0);
 	s_SeesFullUpdates = DetourFullUpdate(gamedata);
 	HookEvent("player_team", Event_Team);
 	HookEvent("player_changeclass", Event_ChangeClass);
@@ -100,7 +108,8 @@ void Demo_OnClientConnected(int client) {
  * all of them for ds_enable again.
  */
 void Demo_Check(Scope scope, Verdict verdict) {
-	if (!s_SeesFullUpdates) {
+	bool needsRecordingStart = s_CvarFullUpdate.BoolValue;
+	if (needsRecordingStart && !s_SeesFullUpdates) {
 		Verdict_Fail(verdict, "Demo not visible");
 		return;
 	}
@@ -113,7 +122,7 @@ void Demo_Check(Scope scope, Verdict verdict) {
 		Query(client);
 		if (!RecordsByCvar(client)) {
 			Verdict_AddPlayer(withoutCvar, client);
-		} else if (!s_RecordingSeen[client]) {
+		} else if (needsRecordingStart && !s_RecordingSeen[client]) {
 			Verdict_AddPlayer(withoutRecording, client);
 		}
 	}

@@ -43,7 +43,8 @@ A failed check names its reason and usually the fix, such as
 
 - **Player demos.** After `ds_enable 3` the client starts recording at once; a player without a
   class picks one first. A player whose recording the plugin did not see start reconnects with
-  `retry`. The check does not notice `ds_stop`.
+  `retry`. The check does not notice `ds_stop`. With `sm_etf2l_preflight_demo_full_update 0` it
+  asks only for `ds_enable`.
 - **ETF2L configs and item whitelist.** Executing the match's config, such as
   `exec etf2l_6v6_5cp`, fixes both: it sets the values, turns on tournament mode and loads the
   whitelist.
@@ -65,3 +66,4 @@ In `cfg/sourcemod/etf2l-preflight.cfg`. A value set over RCON lasts until the ne
 | `sm_etf2l_preflight_check_plugins` | `1` | `0` turns the required plugins check off. |
 | `sm_etf2l_preflight_check_whitelist` | `1` | `0` turns the whitelist check off. |
 | `sm_etf2l_preflight_demo_window` | `30` | Seconds a player's demo recording may take to start. |
+| `sm_etf2l_preflight_demo_full_update` | `1` | `0`: the demo check asks only for `ds_enable` 2 or 3, not for a recording that was seen to start; it then also works where the plugin cannot see recordings start. |

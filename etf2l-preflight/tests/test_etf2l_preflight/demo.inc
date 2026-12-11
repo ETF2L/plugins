@@ -33,6 +33,20 @@ public void Test_RecordingMustBeSeenToStart() {
 	Assert.True(ReadyUp(kaiser), "not blocked after it");
 }
 
+public void Test_WithoutTheOffsetsDsEnableIsEnoughWhenTheFullUpdateIsNotChecked() {
+	PrepareServer();
+	Runner.Command("sm_etf2l_preflight_demo_full_update 0");
+	int kaiser = ConnectPlayer("kaiser", TEAM_RED);
+	int mike = ConnectPlayer("mike", TEAM_RED, "0");
+	ChooseClass(kaiser);
+	ChooseClass(mike);
+	Assert.False(ReadyUp(kaiser), "blocked by mike's ds_enable");
+	Assert.ClientReceived(kaiser, RunnerMessage_Chat, "Player demos: ds_enable must be 2 or 3 for mike");
+
+	strcopy(g_DsEnable[mike], sizeof(g_DsEnable[]), "3");
+	Assert.True(ReadyUp(kaiser), "not blocked without a full update");
+}
+
 public void Test_FullUpdateBeforeTheClassChoiceDoesNotCount() {
 	PrepareServer();
 	int kaiser = ConnectPlayer("kaiser", TEAM_RED);
