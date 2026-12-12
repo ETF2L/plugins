@@ -27,7 +27,7 @@
 
 #include <sourcemod>
 #include <SteamWorks>
-#include <smjansson>
+#include <smjansson-ng>
 #include <smrunner>
 #include <smrunner-steamworks>
 #include <etf2l-api>
@@ -175,13 +175,13 @@ void StoreNotFound(const char[] request, int age) {
 }
 
 // The stored envelope of the request, null when there is none.
-Handle LoadStored(const char[] request) {
+JsonObject LoadStored(const char[] request) {
 	char path[PLATFORM_MAX_PATH];
 	StoredPath(request, path, sizeof(path));
 	if (!FileExists(path)) {
 		return null;
 	}
-	return json_load_file(path);
+	return JsonObject.FromFile(path);
 }
 
 // Whether the shared ETF2L log of today has a line containing text.

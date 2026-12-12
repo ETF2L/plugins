@@ -31,7 +31,7 @@
 
 #include <SteamWorks>
 #include <etf2l-api>
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api/util>
 
 #if !defined PLUGIN_VERSION
@@ -223,7 +223,7 @@ static void Http_Send(int number) {
 	Format(url, sizeof(url), "%s/%s", url, ticket.path);
 	bool isPost = ticket.body != null;
 	char body[HTTP_BODY_LENGTH];
-	if (isPost && !ticket.body.ToString(body, sizeof(body))) {
+	if (isPost && ticket.body.ToString(body, sizeof(body), JSON_COMPACT) >= sizeof(body)) {
 		ETF2L_LogError("The body of the request %s does not fit into %d bytes", ticket.path, sizeof(body));
 		RequestFrame(Frame_Fail, number);
 		return;

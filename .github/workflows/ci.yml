@@ -84,7 +84,7 @@ env:
     git ETF2L/sm-git v1.0.0 sm-git-v1.0.0-linux.tar.gz fac72a6d8d8b90614831dfbaacfc0231fcb3c7ccf14be96fdeab46cd8232e69f
     smarchive ETF2L/sm-archive v1.0.0 sm-archive-v1.0.0-linux.tar.gz 8aa8ad59f824b61f375079f95175766c5f7446a5c30e66a7974c4728dd27d5ff
     smcrypto ETF2L/sm-crypto v1.0.0 sm-crypto-v1.0.0-linux.tar.gz a0c77802c5b82adb9067cce7eded3c6e0aeadf8b8bb8e7b9d709981c9ad4f2ef
-    smjansson davenonymous/SMJansson v2.15.1-1 smjansson-v2.15.1-1-linux.tar.gz b26cd5f68ddc346a70eb0a2592e531f9c87ee3745f941188ebff3c46b6f78806
+    smjansson davenonymous/SMJansson v2.15.1-2 smjansson-v2.15.1-2-linux.tar.gz 423dfc8464c8ab46fdb1e1ef7dc5dc4e49072f1b9f331a7d6aada290711e4023
     sourcetvmanager peace-maker/sourcetvmanager v1.3-beta2 sourcetvmanager-sm1.12-linux-v1.3-beta2.tar.gz 17c4e83c2d5d8866c323814b7d8d48f94a697b806feff32ad5741cb24270dd8c
     steamworks alliedmodders/SM-SteamWorks v1.2.167 SteamWorks-1.2.167-sm1.12-linux.tar.gz af5d01b170b866f9e377d3739bded46138044cc54fb7c381ba77d34e07bb783c
     stvcameras ETF2L/sm-stv-cameras v1.0.0 sm-stv-cameras-v1.0.0-linux.tar.gz 0c43add59b13324af37138e9ac10f20229f1e0fa6d8e50a37fa44443da330494

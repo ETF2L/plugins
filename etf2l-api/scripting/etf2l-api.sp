@@ -10,7 +10,7 @@
 
 #include <sourcemod>
 #include <SteamWorks>
-#include <smjansson>
+#include <smjansson-ng>
 #undef REQUIRE_PLUGIN
 #include <etf2l>
 #define REQUIRE_PLUGIN

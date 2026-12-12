@@ -18,7 +18,7 @@
 #endif
 #define _etf2l_api_cache_included
 
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api/util>
 
 #define CACHE_SUBDIRECTORY "cache"
@@ -168,9 +168,9 @@ static JsonObject Load(const char[] request) {
 // or a 200 with a body.
 static bool IsEnvelopeOf(JsonObject envelope, const char[] request) {
 	char storedRequest[CACHE_REQUEST_LENGTH];
-	bool isForRequest = envelope.GetString("request", storedRequest, sizeof(storedRequest))
+	bool isForRequest = envelope.GetString("request", storedRequest, sizeof(storedRequest)) != -1
 		&& StrEqual(storedRequest, request)
-		&& envelope.Has("fetched");
+		&& envelope.HasValue("fetched");
 	if (!isForRequest) {
 		return false;
 	}
@@ -203,7 +203,7 @@ static void Cache_Write(const char[] request, JsonObject envelope) {
 	Path(request, path, sizeof(path));
 	char temporaryPath[PLATFORM_MAX_PATH];
 	FormatEx(temporaryPath, sizeof(temporaryPath), "%s.tmp", path);
-	if (!envelope.ToFile(temporaryPath) || !RenameFile(path, temporaryPath)) {
+	if (!envelope.ToFile(temporaryPath, JSON_COMPACT) || !RenameFile(path, temporaryPath)) {
 		char escapedPath[PLATFORM_MAX_PATH + ETF2L_ESCAPE_BYTES];
 		ETF2L_Escape(path, escapedPath, sizeof(escapedPath));
 		ETF2L_LogError("Cannot store the answer of the ETF2L API in %s", escapedPath);

@@ -20,7 +20,7 @@
 #endif
 #define _etf2l_api_players_included
 
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api>
 #include <etf2l-api/answers>
 #include <etf2l-api/normalize>
@@ -291,7 +291,7 @@ static bool ReadSteamId64(JsonObject player, char[] steamId64, int maxlength) {
 	if (steam == null) {
 		return false;
 	}
-	bool hasId = steam.GetString("id64", steamId64, maxlength);
+	bool hasId = steam.GetString("id64", steamId64, maxlength) != -1;
 	delete steam;
 	return hasId;
 }

@@ -28,7 +28,7 @@
 #endif
 #define _etf2l_api_normalize_included
 
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api>
 #include <etf2l-api/endpoints>
 
@@ -142,42 +142,44 @@ static void Competitions(JsonObject team) {
 	JsonObject keyed = team.GetObject("competitions");
 	JsonArray competitions = new JsonArray();
 	if (keyed != null) {
-		ArrayList keys = keyed.Keys(NORMALIZE_KEY_LENGTH);
-		for (int i = 0; i < keys.Length; i++) {
+		for (JsonObjectIterator it = keyed.Iterate(); it != null; it = it.Next(keyed)) {
 			char id[NORMALIZE_KEY_LENGTH];
-			keys.GetString(i, id, sizeof(id));
+			if (it.GetKey(id, sizeof(id)) >= sizeof(id)) {
+				continue;
+			}
 			JsonObject competition = keyed.GetObject(id);
 			if (competition == null) {
 				continue;
 			}
 			competition.SetInt("id", StringToInt(id));
 			char name[NORMALIZE_TEXT_LENGTH];
-			if (competition.GetString("competition", name, sizeof(name))) {
+			if (competition.GetString("competition", name, sizeof(name)) != -1) {
 				competition.SetString("name", name);
 			}
 			competitions.Push(competition);
 			delete competition;
 		}
-		delete keys;
 		delete keyed;
 	}
 	team.Set("competitions", competitions);
 	delete competitions;
 }
 
-// A field that holds things keyed by name: an object, or an empty array
-// when there are none (an array has no keys); null for anything else. The
-// caller deletes it.
+// A field that holds things keyed by name: an object, which the API sends
+// as an empty array when there are none; an empty object then, null for
+// anything else. The caller deletes it.
 static JsonObject GetKeyed(JsonObject answer, const char[] key) {
-	JsonValue value = answer.Get(key);
-	if (value == null || value.IsObject) {
-		return view_as<JsonObject>(value);
+	JsonObject keyed = answer.GetObject(key);
+	if (keyed != null) {
+		return keyed;
 	}
-	bool isNone = value.IsArray && view_as<JsonArray>(value).Length == 0;
-	if (!isNone) {
-		delete value;
+	JsonArray none = answer.GetArray(key);
+	if (none == null) {
+		return null;
 	}
-	return view_as<JsonObject>(value);
+	bool isNone = none.Length == 0;
+	delete none;
+	return isNone ? new JsonObject() : null;
 }
 
 // The tables come keyed by division name, each a list of rows in the order
@@ -188,10 +190,11 @@ static JsonObject Tables(JsonObject answer, const char[] payloadKey) {
 		return null;
 	}
 	JsonArray rows = new JsonArray();
-	ArrayList divisions = tables.Keys(NORMALIZE_KEY_LENGTH);
-	for (int index = 0; index < divisions.Length; index++) {
+	for (JsonObjectIterator it = tables.Iterate(); it != null; it = it.Next(tables)) {
 		char division[NORMALIZE_KEY_LENGTH];
-		divisions.GetString(index, division, sizeof(division));
+		if (it.GetKey(division, sizeof(division)) >= sizeof(division)) {
+			continue;
+		}
 		JsonArray table = tables.GetArray(division);
 		if (table == null) {
 			continue;
@@ -207,7 +210,6 @@ static JsonObject Tables(JsonObject answer, const char[] payloadKey) {
 		}
 		delete table;
 	}
-	delete divisions;
 	delete tables;
 
 	JsonObject list = Normalize_NewList(rows);
@@ -222,10 +224,11 @@ static JsonObject Whitelists(JsonObject answer, const char[] payloadKey) {
 		return null;
 	}
 	JsonArray whitelists = new JsonArray();
-	ArrayList names = keyed.Keys(NORMALIZE_KEY_LENGTH);
-	for (int i = 0; i < names.Length; i++) {
+	for (JsonObjectIterator it = keyed.Iterate(); it != null; it = it.Next(keyed)) {
 		char name[NORMALIZE_KEY_LENGTH];
-		names.GetString(i, name, sizeof(name));
+		if (it.GetKey(name, sizeof(name)) >= sizeof(name)) {
+			continue;
+		}
 		JsonObject whitelist = keyed.GetObject(name);
 		if (whitelist == null) {
 			continue;
@@ -234,7 +237,6 @@ static JsonObject Whitelists(JsonObject answer, const char[] payloadKey) {
 		whitelists.Push(whitelist);
 		delete whitelist;
 	}
-	delete names;
 	delete keyed;
 
 	JsonObject list = Normalize_NewList(whitelists);
@@ -270,7 +272,7 @@ static JsonObject CompetitionMatches(JsonObject answer, const char[] payloadKey)
 
 // Copies a number that is there and not null.
 static void CopyInt(JsonObject from, const char[] key, JsonObject to) {
-	if (from.Has(key)) {
+	if (from.HasValue(key)) {
 		to.SetInt(key, from.GetInt(key));
 	}
 }
@@ -292,7 +294,7 @@ static JsonObject Recruitment(JsonObject answer, const char[] payloadKey, const 
 		}
 		JsonObject urls = post.GetObject("urls");
 		char url[NORMALIZE_TEXT_LENGTH];
-		if (urls != null && urls.GetString(urlKey, url, sizeof(url))) {
+		if (urls != null && urls.GetString(urlKey, url, sizeof(url)) != -1) {
 			post.SetInt(idField, StringToInt(url[FindCharInString(url, '/', true) + 1]));
 		}
 		delete urls;

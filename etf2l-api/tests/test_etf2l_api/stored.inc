@@ -11,17 +11,16 @@ public void Test_AnswerIsStoredAsTheApiSentIt() {
 	int before = GetTime();
 	ETF2LTeam.Fetch(4242, OnStatusOnly);
 	Runner.Frames(ANSWER_FRAMES);
-	Handle envelope = LoadStored("team/4242");
+	JsonObject envelope = LoadStored("team/4242");
 	Assert.True(envelope != null, "team_4242.json is stored");
 	char request[64];
-	json_object_get_string(envelope, "request", request, sizeof(request));
+	envelope.GetString("request", request, sizeof(request));
 	Assert.StrEqual(request, "team/4242");
-	Assert.Equal(json_object_get_int(envelope, "status"), 200);
-	Assert.True(json_object_get_int(envelope, "fetched") >= before);
-	Handle body = json_object_get(envelope, "body");
-	Handle team = json_object_get(body, "team");
-	Assert.Equal(json_typeof(json_object_get(team, "competitions")), JSON_OBJECT,
-	             "stored as the API sent it, not normalized");
+	Assert.Equal(envelope.GetInt("status"), 200);
+	Assert.True(envelope.GetInt("fetched") >= before);
+	JsonObject body = envelope.GetObject("body");
+	JsonObject team = body.GetObject("team");
+	Assert.Equal(team.TypeOf("competitions"), JsonType_Object, "stored as the API sent it, not normalized");
 	delete team;
 	delete body;
 	delete envelope;
@@ -32,10 +31,10 @@ public void Test_QueryIsPartOfTheStoredRequest() {
 	query.Limit = 5;
 	ETF2LMatchList.FetchOfTeam(4242, OnMatchListStatus, 0, query);
 	Runner.Frames(ANSWER_FRAMES);
-	Handle envelope = LoadStored("team/4242/matches?limit=5");
+	JsonObject envelope = LoadStored("team/4242/matches?limit=5");
 	Assert.True(envelope != null, "team_4242_matches_limit=5.json is stored");
 	char request[64];
-	json_object_get_string(envelope, "request", request, sizeof(request));
+	envelope.GetString("request", request, sizeof(request));
 	Assert.StrEqual(request, "team/4242/matches?limit=5");
 	delete envelope;
 }
@@ -55,8 +54,8 @@ public void Test_OldStoredAnswerIsAskedForAgain() {
 	Runner.Frames(ANSWER_FRAMES);
 	AssertAnsweredOnce(ETF2LStatus_OK);
 	Assert.Equal(RunnerHttp.RequestCount(), 1);
-	Handle envelope = LoadStored("team/4242");
-	Assert.True(json_object_get_int(envelope, "fetched") >= GetTime() - 5, "the new answer is stored");
+	JsonObject envelope = LoadStored("team/4242");
+	Assert.True(envelope.GetInt("fetched") >= GetTime() - 5, "the new answer is stored");
 	delete envelope;
 }
 
@@ -131,8 +130,8 @@ public void Test_BrokenAnswerDoesNotReplaceTheStoredOne() {
 	Runner.Frames(ANSWER_FRAMES);
 	AssertAnsweredOnce(ETF2LStatus_Stale);
 	Assert.StrEqual(g_Text, "Eight Bit Heroes");
-	Handle envelope = LoadStored("team/4242");
-	Assert.True(json_object_get_int(envelope, "fetched") <= GetTime() - 2 * AN_HOUR, "the old answer stays");
+	JsonObject envelope = LoadStored("team/4242");
+	Assert.True(envelope.GetInt("fetched") <= GetTime() - 2 * AN_HOUR, "the old answer stays");
 	delete envelope;
 }
 

@@ -14,7 +14,7 @@
 #endif
 #define _etf2l_api_objects_included
 
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api/util>
 
 #define OBJECT_KEY_LENGTH 64
@@ -156,7 +156,7 @@ static bool FindField(JsonObject &root, JsonObject &holder, char[] key, int keyL
 	if (holder == null) {
 		return false;
 	}
-	if (!holder.Has(key)) {
+	if (!holder.HasValue(key)) {
 		Release(holder, root);
 		return false;
 	}
@@ -184,7 +184,8 @@ static any Native_GetInt(Handle plugin, int numParams) {
 	return value;
 }
 
-// The API sends most truth values as true and false, some as 1 and 0.
+// The API sends most truth values as true and false, some as 1 and 0;
+// GetBool reads both.
 static any Native_GetBool(Handle plugin, int numParams) {
 	JsonObject root, holder;
 	char key[OBJECT_KEY_LENGTH];
@@ -214,7 +215,7 @@ static any Native_GetString(Handle plugin, int numParams) {
 	if (!FindField(root, holder, key, sizeof(key))) {
 		return false;
 	}
-	bool isText = holder.GetString(key, s_Text, TextLength(maxlength));
+	bool isText = holder.GetString(key, s_Text, TextLength(maxlength)) != -1;
 	Release(holder, root);
 	if (isText) {
 		SetNativeString(3, s_Text, maxlength);
@@ -279,7 +280,7 @@ static any Native_GetItemString(Handle plugin, int numParams) {
 		return false;
 	}
 	int index = GetNativeCell(3);
-	bool isText = index >= 0 && index < list.Length && list.GetString(index, s_Text, TextLength(maxlength));
+	bool isText = list.GetString(index, s_Text, TextLength(maxlength)) != -1;
 	delete list;
 	if (isText) {
 		SetNativeString(4, s_Text, maxlength);

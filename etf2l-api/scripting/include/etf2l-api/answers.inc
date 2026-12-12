@@ -25,7 +25,7 @@
 #endif
 #define _etf2l_api_answers_included
 
-#include <etf2l-api/json>
+#include <smjansson-ng>
 #include <etf2l-api>
 #include <etf2l-api/cache>
 #include <etf2l-api/endpoints>

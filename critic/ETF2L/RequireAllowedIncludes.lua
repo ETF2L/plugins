@@ -17,6 +17,7 @@ local default_allowed = {
     -- third-party extensions
     "SteamWorks",
     "smjansson",
+    "smjansson-ng",
     "sourcetvmanager",
     -- our extensions
     "getopt",
