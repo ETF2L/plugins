@@ -326,8 +326,8 @@ owner does not want its IP known keeps it from players with `sm_etf2l_connect_di
 | Value | Players read the direct address |
 |---|---|
 | `0` | never |
-| `1` | always (default) |
-| `2` | only on a server launched without `-enablefakeip` |
+| `1` | always |
+| `2` | only on a server launched without `-enablefakeip` (default) |
 
 While it is hidden, players get only the commands through SDR: `!connect` leaves out the direct
 command and its steam link, `!stv` the SourceTV direct command. Where no other command is left,
@@ -386,7 +386,7 @@ immediately.
 |---|---|---|
 | `sm_etf2l_connect_sdr_address` | empty | The fake address of the game port, set by the plugin once Steam allocated it; not written to the config file. A value set by hand or by a config is put back. |
 | `sm_etf2l_connect_direct_address` | empty | The direct address: an IP or host name, with an optional port. Empty to find it (see [The direct address](#the-direct-address)). |
-| `sm_etf2l_connect_direct_show` | `1` | Who reads the direct address in `!connect`, `!stv`, the status summary and the refusal message: 0 only admins and the server console, 1 everyone, 2 everyone on a server launched without `-enablefakeip`, else only admins and the server console (see [Hiding the direct address](#hiding-the-direct-address)). |
+| `sm_etf2l_connect_direct_show` | `2` | Who reads the direct address in `!connect`, `!stv`, the status summary and the refusal message: 0 only admins and the server console, 1 everyone, 2 everyone on a server launched without `-enablefakeip`, else only admins and the server console (see [Hiding the direct address](#hiding-the-direct-address)). |
 | `sm_etf2l_connect_password` | `1` | Include `sv_password` in the commands, links and dialog of `!connect` and `!sdr_me`, and `tv_password` in the commands of `!stv` (0 or 1). |
 | `sm_etf2l_connect_sdr_block` | `0` | Refuse connections through SDR (0 or 1). |
 | `sm_etf2l_connect_sdr_block_immunity` | empty | Admin flag letters, any of which lets an admin connect through SDR while blocked; root counts as every flag. Empty refuses everyone at connect. A value without any flag letter counts as empty, with a warning in the log. |

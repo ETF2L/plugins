@@ -66,13 +66,14 @@ public void OnPluginStart() {
 	CreateEngineCommands();
 }
 
-// The engine and the plugin's config with a direct address, before the
-// plugin starts.
+// The engine and the plugin's config with a direct address shown to
+// everyone, before the plugin starts.
 public void OnTestBoot(const char[] test) {
 	BootFakeEngine(test);
 	CreateDirectory("cfg/sourcemod", 0o755);
 	File file = OpenFile("cfg/sourcemod/etf2l-connect.cfg", "w");
 	file.WriteLine("sm_etf2l_connect_direct_address \"" ... DIRECT ... "\"");
+	file.WriteLine("sm_etf2l_connect_direct_show 1");
 	delete file;
 }
 

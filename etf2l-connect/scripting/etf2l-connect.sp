@@ -96,7 +96,7 @@ public void OnPluginStart() {
 	g_CvarPassword = CreateConVar("sm_etf2l_connect_password", "1",
 	                              "Include sv_password in the connect commands and steam links of !connect and !sdr_me, and tv_password in those of !stv",
 	                              _, true, 0.0, true, 1.0);
-	g_CvarDirectShow = CreateConVar("sm_etf2l_connect_direct_show", "1",
+	g_CvarDirectShow = CreateConVar("sm_etf2l_connect_direct_show", "2",
 	                                "Show the direct address in !connect, !stv, the status summary and the SDR refusal message to players without access to sm_etf2l_connect_admin: 0 never, 1 always, 2 only on a server launched without -enablefakeip",
 	                                _, true, 0.0, true, 2.0);
 	g_CvarBlock = CreateConVar("sm_etf2l_connect_sdr_block", "0", "Refuse connections through SDR", _, true, 0.0, true,

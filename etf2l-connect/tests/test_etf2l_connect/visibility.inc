@@ -105,6 +105,10 @@ public void Test_DirectShowNeverWarnsOnceWithoutSdr() {
 
 public void Test_DirectShowNeverWarnsAgainAfterReloadWithoutSdr() {
 	Runner.Command("sm_etf2l_connect_direct_show 0");
+	// The reload runs the plugin's config again.
+	File file = OpenFile("cfg/sourcemod/etf2l-connect.cfg", "a");
+	file.WriteLine("sm_etf2l_connect_direct_show 0");
+	delete file;
 	Runner.ClearConsole();
 	Runner.Command("sm plugins reload " ... PLUGIN_FILE);
 	Runner.Frames(LATE_LOAD_FRAMES);
