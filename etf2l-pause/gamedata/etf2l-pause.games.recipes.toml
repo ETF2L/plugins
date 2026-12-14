@@ -1,0 +1,83 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Recipes for the "Offsets", the "Addresses" and the Windows "Signatures" of
+# etf2l-pause.games.txt: how mm-gamedata-recipes
+# (https://github.com/etf2l/mm-gamedata-recipes) finds their values in the
+# binaries of the current TF2 build. The Linux values come from the Linux
+# binaries alone; the Windows ones from the Windows binaries, with the Linux
+# binaries of the same build as the guide.
+
+# The index of CVEngineServer::SetPausedForced(bool, float) in the vtable of
+# CVEngineServer, the engine interface SDKCall_Engine calls on.
+["CVEngineServer::SetPausedForced"]
+library   = "engine"
+vtable    = "CVEngineServer"
+method    = "_ZN14CVEngineServer15SetPausedForcedEbf"
+windows   = {}
+windows64 = {}
+
+[["CBaseClient::m_nClientSlot"]]
+# GetPlayerSlot returns it.
+library  = "engine"
+function = "_ZNK11CBaseClient13GetPlayerSlotEv"
+pattern  = '^mov eax, \[(?!ebp)\w+\+(0x[0-9a-f]+)\]\nret$'
+
+# Windows. Every recipe below computes a "windows" or "windows64" value with the
+# Linux binary of the same build as the guide: a signature (a table without a
+# pattern), an offset, or the place of an address. A function is named by its
+# Linux symbol or by a call in another function ("via"); patterns match the
+# Windows listing.
+
+[["CBaseClient::m_nClientSlot"]]
+# SpawnPlayer sets m_nEntityIndex to it + 1.
+library = "engine"
+windows = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^mov eax, \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?inc eax$' }
+windows64 = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^mov eax, \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?inc eax$' }
+
+# The flag SV_ForceSend sets: SV_SendClientUpdates reads it and clears it.
+# On 32-bit the instruction holds the flag's address, which "read" follows; on
+# 64-bit it holds a displacement from its own end, which the plugin follows.
+["etf2l-pause::s_bForceSend"]
+library = "engine"
+windows = { via = "_Z8SV_Frameb", via_pattern = '^push \[ebp-0x\w+\]\npush \[ebp-0x\w+\]\n(call) sub_', value = "operand", pattern = '^mov al, \[(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?mov byte ptr \[\1\], 0x0$' }
+
+["etf2l-pause::s_bForceSend::displacement"]
+library = "engine"
+windows64 = { via = "_Z8SV_Frameb", via_pattern = '^movzx edx, \w+\nmovzx ecx, \w+\n(call) sub_', value = "operand", pattern = '^movzx \w+, byte ptr \[(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?mov byte ptr \[\1\], 0x0$' }
+
+# The signature of the entry's Linux symbol's counterpart.
+["CBasePlayer::ProcessUsercmds"]
+library   = "server"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart.
+["CBasePlayer::PhysicsSimulate"]
+library   = "server"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart.
+["CBasePlayer::CanPlayerTalk"]
+library   = "server"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart.
+["CVEngineServer::IsPaused"]
+library   = "engine"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart.
+["CGameClient::ShouldSendMessages"]
+library   = "engine"
+windows   = {}
+windows64 = {}
+
+# Named by its direct call in SV_Frame, after the arguments are pushed (the
+# other reference is the address SV_Frame queues as a job).
+["SV_SendClientUpdates"]
+library   = "engine"
+windows   = { via = "_Z8SV_Frameb", via_pattern = '^push \[ebp-0x\w+\]\npush \[ebp-0x\w+\]\n(call) sub_' }
+windows64 = { via = "_Z8SV_Frameb", via_pattern = '^movzx edx, \w+\nmovzx ecx, \w+\n(call) sub_' }

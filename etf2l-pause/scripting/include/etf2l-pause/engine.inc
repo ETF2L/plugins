@@ -1,11 +1,13 @@
 /**
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
- * The engine's side of a pause, called by symbol: whether the game is
+ * The engine's side of a pause, found by the gamedata: whether the game is
  * paused, pausing and unpausing it without a player or a console command,
  * sending entity snapshots in a frame of a paused game, and the client of
- * one of the engine's CGameClient objects. A function that cannot be found
- * fails the plugin's load. IsPaused is asked from the engine, since the
+ * one of the engine's CGameClient objects. Snapshots are forced by calling
+ * SV_ForceSend on Linux; Windows has no signature for it, so there the
+ * plugin sets the flag it sets. Anything that cannot be found fails the
+ * plugin's load. IsPaused is asked from the engine, since the
  * game's globals tell it only inside the game frame; hooks that run many
  * times in a game frame read the answer kept at the frame's start instead,
  * which the plugin's own pausing and unpausing keep current.
@@ -16,14 +18,19 @@
 #endif
 #define _etf2l_pause_engine_included
 
+#include <etf2l-common/addresses>
+
 // SetPausedForced takes a duration after which the engine unpauses by
 // itself; a negative one pauses until someone unpauses.
 #define PAUSE_WITHOUT_END -1.0
 
 static Handle s_IsPaused;
 static Handle s_SetPausedForced;
+// SV_ForceSend on Linux, null on Windows, which sets its flag instead.
 static Handle s_ForceSend;
-static Handle s_GetPlayerSlot;
+static Address s_ForceSendFlag = Address_Null;
+// Where CBaseClient keeps its slot, the client index - 1.
+static int s_ClientSlotOffset;
 // Whether the game is paused, as of the start of the running game frame.
 static bool s_PausedThisFrame;
 
@@ -38,19 +45,25 @@ void Engine_Init(GameData gamedata) {
 	s_IsPaused = RequireCall(EndPrepSDKCall(), "CVEngineServer::IsPaused");
 
 	StartPrepSDKCall(SDKCall_Engine);
-	PrepSDKCall_SetFromConf(gamedata, SDKConf_Signature, "CVEngineServer::SetPausedForced");
+	PrepSDKCall_SetFromConf(gamedata, SDKConf_Virtual, "CVEngineServer::SetPausedForced");
 	PrepSDKCall_AddParameter(SDKType_Bool, SDKPass_Plain);
 	PrepSDKCall_AddParameter(SDKType_Float, SDKPass_Plain);
 	s_SetPausedForced = RequireCall(EndPrepSDKCall(), "CVEngineServer::SetPausedForced");
 
 	StartPrepSDKCall(SDKCall_Static);
 	PrepSDKCall_SetFromConf(gamedata, SDKConf_Signature, "SV_ForceSend");
-	s_ForceSend = RequireCall(EndPrepSDKCall(), "SV_ForceSend");
+	s_ForceSend = EndPrepSDKCall();
+	if (s_ForceSend == null) {
+		s_ForceSendFlag = Addresses_Get(gamedata, "etf2l-pause::s_bForceSend");
+	}
+	if (s_ForceSend == null && s_ForceSendFlag == Address_Null) {
+		SetFailState("Cannot find SV_ForceSend or the flag it sets in the engine binary");
+	}
 
-	StartPrepSDKCall(SDKCall_Raw);
-	PrepSDKCall_SetFromConf(gamedata, SDKConf_Signature, "CBaseClient::GetPlayerSlot");
-	PrepSDKCall_SetReturnInfo(SDKType_PlainOldData, SDKPass_Plain);
-	s_GetPlayerSlot = RequireCall(EndPrepSDKCall(), "CBaseClient::GetPlayerSlot");
+	s_ClientSlotOffset = gamedata.GetOffset("CBaseClient::m_nClientSlot");
+	if (s_ClientSlotOffset == -1) {
+		SetFailState("Cannot find CBaseClient::m_nClientSlot in the engine binary");
+	}
 	s_PausedThisFrame = Engine_IsPaused();
 }
 
@@ -89,6 +102,10 @@ void Engine_SetPaused(bool paused) {
  * the game is paused.
  */
 void Engine_SendSnapshotsThisFrame() {
+	if (s_ForceSend == null) {
+		StoreToAddress(s_ForceSendFlag, true, NumberType_Int8, false);
+		return;
+	}
 	SDKCall(s_ForceSend);
 }
 
@@ -97,13 +114,13 @@ void Engine_SendSnapshotsThisFrame() {
  * engine hands it to the detours of its methods.
  */
 int Engine_ClientOf(Address gameClient) {
-	int slot = SDKCall(s_GetPlayerSlot, gameClient);
+	int slot = LoadFromAddress(gameClient + view_as<Address>(s_ClientSlotOffset), NumberType_Int32);
 	return slot + 1;
 }
 
 static Handle RequireCall(Handle call, const char[] name) {
 	if (call == null) {
-		SetFailState("Cannot find %s in the engine binary (Linux servers only)", name);
+		SetFailState("Cannot find %s in the engine binary", name);
 	}
 	return call;
 }

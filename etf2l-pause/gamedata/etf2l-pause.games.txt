@@ -1,21 +1,65 @@
 // Copyright 2026 ETF2L Contributors, davenonymous
 //
-// Gamedata for the etf2l-pause plugin, Linux only. From the server binary:
-// the function the engine hands a client's user commands to and the one that
-// simulates a player, both detoured to skip them while the game is paused,
-// and the game's chat rate limit, detoured to answer in real time then. From
-// the engine binary: whether the game is paused, pausing and unpausing it,
-// sending snapshots in a paused frame and a client's slot, all four called,
-// and whether a client is sent anything in a frame, detoured to send a
-// joining player's first snapshot to that player only. The symbols are
-// looked up in the binaries, which ship with them, under the same names in
-// the 32-bit and the 64-bit build. DHooks keeps the "Functions" of all
+// Gamedata for the etf2l-pause plugin, for Linux and Windows, 32-bit and
+// 64-bit. From the server binary: the function the engine hands a client's
+// user commands to and the one that simulates a player, both detoured to
+// skip them while the game is paused, and the game's chat rate limit,
+// detoured to answer in real time then. From the engine binary: whether the
+// game is paused, called; pausing and unpausing it, called by its index in
+// the engine interface's vtable; sending snapshots in a paused frame, by
+// calling SV_ForceSend on Linux and, since Windows has no signature for it,
+// by setting the flag it sets on Windows (read out of SV_SendClientUpdates,
+// which clears it; on 64-bit as the displacement the plugin follows); a
+// client's slot, read at its offset in CBaseClient; and whether a client is
+// sent anything in a frame, detoured to send a joining player's first
+// snapshot to that player only. On Linux the functions are looked up by
+// their symbols, under the same names in the 32-bit and the 64-bit build;
+// the Windows binaries name no functions, so there each has a byte
+// signature. mm-gamedata-recipes computes the offsets, the Windows
+// signatures and the places of the flag with the recipes in
+// etf2l-pause.games.recipes.toml. DHooks keeps the "Functions" of all
 // gamedata files in one table by name, so they carry an "etf2l-pause::"
 // prefix to stay clear of other plugins.
 "Games"
 {
 	"tf"
 	{
+		"Offsets"
+		{
+			"CVEngineServer::SetPausedForced"
+			{
+				"linux"		"123"
+				"linux64"	"123"
+				"windows"	"123"
+				"windows64"	"123"
+			}
+			"CBaseClient::m_nClientSlot"
+			{
+				"linux"		"12"
+				"linux64"	"24"
+				"windows"	"12"
+				"windows64"	"24"
+			}
+		}
+		"Addresses"
+		{
+			"etf2l-pause::s_bForceSend"
+			{
+				"windows"
+				{
+					"signature"	"SV_SendClientUpdates"
+					"read"		"5"
+				}
+			}
+			"etf2l-pause::s_bForceSend::displacement"
+			{
+				"windows64"
+				{
+					"signature"	"SV_SendClientUpdates"
+					"offset"	"13"
+				}
+			}
+		}
 		"Signatures"
 		{
 			"CBasePlayer::ProcessUsercmds"
@@ -23,48 +67,54 @@
 				"library"	"server"
 				"linux"		"@_ZN11CBasePlayer15ProcessUsercmdsEP8CUserCmdiiib"
 				"linux64"	"@_ZN11CBasePlayer15ProcessUsercmdsEP8CUserCmdiiib"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x10\x53\x8B\xD9\x56\x57\xFF\xB3\xCC\x0C\x00\x00"
+				"windows64"	"\x40\x53\x55\x56\x57\x41\x54\x48\x83\xEC\x40"
 			}
 			"CBasePlayer::PhysicsSimulate"
 			{
 				"library"	"server"
 				"linux"		"@_ZN11CBasePlayer15PhysicsSimulateEv"
 				"linux64"	"@_ZN11CBasePlayer15PhysicsSimulateEv"
+				"windows"	"\x55\x8B\xEC\x81\xEC\x94\x00\x00\x00\x53\x57\x8B\xF9"
+				"windows64"	"\x48\x8B\xC4\x55\x53\x48\x8D\x68\xA8"
 			}
 			"CBasePlayer::CanPlayerTalk"
 			{
 				"library"	"server"
 				"linux"		"@_ZN11CBasePlayer13CanPlayerTalkEv"
 				"linux64"	"@_ZN11CBasePlayer13CanPlayerTalkEv"
+				"windows"	"\x55\x8B\xEC\x51\xD9\x81\x60\x0F\x00\x00"
+				"windows64"	"\x48\x8B\x05\x2A\x2A\x2A\x2A\x0F\x57\xD2\xF3\x0F\x10\x99\x80\x11\x00\x00"
 			}
 			"CVEngineServer::IsPaused"
 			{
 				"library"	"engine"
 				"linux"		"@_ZN14CVEngineServer8IsPausedEv"
 				"linux64"	"@_ZN14CVEngineServer8IsPausedEv"
-			}
-			"CVEngineServer::SetPausedForced"
-			{
-				"library"	"engine"
-				"linux"		"@_ZN14CVEngineServer15SetPausedForcedEbf"
-				"linux64"	"@_ZN14CVEngineServer15SetPausedForcedEbf"
+				"windows"	"\x83\x3D\x2A\x2A\x2A\x2A\x03\x0F\x94\xC0\xC3"
+				"windows64"	"\x83\x3D\x2A\x2A\x2A\x2A\x03\x0F\x94\xC0\xC3"
 			}
 			"CGameClient::ShouldSendMessages"
 			{
 				"library"	"engine"
 				"linux"		"@_ZN11CGameClient18ShouldSendMessagesEv"
 				"linux64"	"@_ZN11CGameClient18ShouldSendMessagesEv"
-			}
-			"CBaseClient::GetPlayerSlot"
-			{
-				"library"	"engine"
-				"linux"		"@_ZNK11CBaseClient13GetPlayerSlotEv"
-				"linux64"	"@_ZNK11CBaseClient13GetPlayerSlotEv"
+				"windows"	"\x55\x8B\xEC\x51\x56\x8B\xF1\x80\xBE\x94\x00\x00\x00\x00"
+				"windows64"	"\x40\x53\x48\x83\xEC\x30\x80\xB9\xB0\x00\x00\x00\x00"
 			}
 			"SV_ForceSend"
 			{
 				"library"	"engine"
 				"linux"		"@_Z12SV_ForceSendv"
 				"linux64"	"@_Z12SV_ForceSendv"
+			}
+			"SV_SendClientUpdates"
+			{
+				"library"	"engine"
+				"linux"		"@_Z20SV_SendClientUpdatesbb"
+				"linux64"	"@_Z20SV_SendClientUpdatesbb"
+				"windows"	"\x55\x8B\xEC\x51\xA0\x2A\x2A\x2A\x2A\x8B\x0D\x2A\x2A\x2A\x2A\x88\x45\xFF"
+				"windows64"	"\x48\x89\x5C\x24\x08\x57\x48\x83\xEC\x20\x0F\xB6\x3D"
 			}
 		}
 		"Functions"

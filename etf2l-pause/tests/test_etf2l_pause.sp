@@ -16,8 +16,9 @@
  * test.sh compiles the plugin with them optional, and this plugin provides
  * their natives as fakes:
  * - The engine's pause state is g_Paused: the SDKCalls IsPaused and
- *   SetPausedForced read and set it (counted), SV_ForceSend is counted and
- *   GetPlayerSlot takes a client index as the CGameClient address.
+ *   SetPausedForced read and set it (counted) and SV_ForceSend is counted.
+ *   A CGameClient's address is its client index: GameData.GetOffset and
+ *   LoadFromAddress are mocked so that its slot is read back from that.
  * - The game rules a live match is told from are globals; the team names
  *   are TF2's until a test renames a team in g_TeamNames.
  * - DHooks' detours are recorded by name and their callbacks are called by
@@ -70,6 +71,8 @@
 #define DETOUR_SEND "etf2l-pause::CGameClient::ShouldSendMessages"
 // The position of "paused" among the arguments of ProcessUsercmds.
 #define PARAM_PAUSED 5
+// The offset of CBaseClient's slot the GameData.GetOffset mock gives.
+#define FAKE_SLOT_OFFSET 0x100
 
 // The SDKCalls the plugin prepared, by handle - 1.
 char g_CallNames[MAX_FAKES][FAKE_NAME_LENGTH];
@@ -130,6 +133,12 @@ public void OnPluginStart() {
 	RegServerCmd("unpause", Command_Engine);
 }
 
+// The engine's memory, before the plugin starts.
+public void OnTestBoot(const char[] test) {
+	Runner.MockNative("GameData.GetOffset", Mock_GameDataGetOffset);
+	Runner.MockNative("LoadFromAddress", Mock_LoadFromAddress);
+}
+
 // The server cfg of a server the plugin is for.
 public void OnConfigsExecuted() {
 	Runner.Command("sv_pausable 1");
@@ -178,10 +187,22 @@ static any Native_SDKCall(Handle plugin, int numParams) {
 		g_ForceSendCalls++;
 		return 0;
 	}
-	if (StrEqual(name, "CBaseClient::GetPlayerSlot")) {
-		return GetNativeCellRef(2) - 1;
-	}
 	return ThrowNativeError(SP_ERROR_NATIVE, "no stand-in for the call %s", name);
+}
+
+static any Mock_GameDataGetOffset(RunnerCall call) {
+	char name[FAKE_NAME_LENGTH];
+	call.GetArgString(2, name, sizeof(name));
+	if (StrEqual(name, "CBaseClient::m_nClientSlot")) {
+		return FAKE_SLOT_OFFSET;
+	}
+	return ThrowNativeError(SP_ERROR_NATIVE, "no stand-in for the offset %s", name);
+}
+
+// The slot of the CGameClient whose address is a client index.
+static any Mock_LoadFromAddress(RunnerCall call) {
+	int client = call.Arg(1) - FAKE_SLOT_OFFSET;
+	return client - 1;
 }
 
 static any Native_GameRules_GetProp(Handle plugin, int numParams) {

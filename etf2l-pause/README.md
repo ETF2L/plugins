@@ -114,7 +114,6 @@ map with `sm_etf2l_pause_reset`.
 | Dependency | Required | Why |
 |---|---|---|
 | SourceMod 1.12 | yes | |
-| Linux server | yes | The gamedata finds the game's and the engine's functions by symbol in the Linux binaries. |
 | DHooks (ships with SourceMod) | yes | Freezes players, keeps chat working and lets players join a paused game. |
 | clientprefs (ships with SourceMod) | yes | Remembers each player's choice about the automatic pause. |
 | `sv_pausable 1` | yes | As without the plugin: with `sv_pausable 0` nobody pauses, and a player who tries is told so. |

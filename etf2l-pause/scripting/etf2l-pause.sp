@@ -10,8 +10,8 @@
  * paused for automatically and the unpause can wait for everyone's ready.
  * The pause panel (sm_pause, and an entry of the ETF2L menu when the etf2l
  * plugin runs) shows all of it and is forced open during every pause.
- * Linux servers only: the game and engine functions are found by their
- * symbols.
+ * Linux and Windows servers, 32-bit and 64-bit: the gamedata finds the
+ * game's and the engine's functions.
  */
 
 #include <sourcemod>
