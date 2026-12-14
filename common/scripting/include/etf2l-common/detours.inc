@@ -30,7 +30,7 @@ stock DynamicDetour Detours_Require(GameData gamedata, const char[] name, DHookC
                                     DHookCallback post = INVALID_FUNCTION) {
 	DynamicDetour detour = DynamicDetour.FromConf(gamedata, name);
 	if (detour == null) {
-		SetFailState("Cannot find %s in the server's binaries (Linux servers only)", name);
+		SetFailState("Cannot find %s in the server's binaries", name);
 	}
 	if (!EnableDetour(detour, pre, post)) {
 		SetFailState("Cannot detour %s", name);
@@ -49,7 +49,7 @@ stock DynamicDetour Detours_Try(GameData gamedata, const char[] name, DHookCallb
                                 const char[] withoutIt) {
 	DynamicDetour detour = DynamicDetour.FromConf(gamedata, name);
 	if (detour == null) {
-		ETF2L_LogError("Cannot find %s in the server's binaries (Linux servers only): %s", name, withoutIt);
+		ETF2L_LogError("Cannot find %s in the server's binaries: %s", name, withoutIt);
 		return null;
 	}
 	if (!EnableDetour(detour, pre, post)) {

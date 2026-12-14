@@ -5,8 +5,9 @@
  * compiled into this test plugin as into every plugin that uses them. The
  * etf2l plugin runs, for the logs and console messages of the stocks.
  *
- * Not tested: detours.inc, which needs the DHooks extension smrunner cannot
- * load; game.inc's teams switched and objective resource, which need the
+ * Not tested: addresses.inc, whose natives smrunner mocks only in the
+ * plugins under test, so etf2l-connect's tests cover it; detours.inc, which
+ * needs the DHooks extension smrunner cannot load; game.inc's teams switched and objective resource, which need the
  * game's rules and entities; serverinfo.inc's lists, which
  * etf2l-feedback's tests cover.
  *

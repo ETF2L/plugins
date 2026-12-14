@@ -12,6 +12,7 @@ All in `scripting/include/etf2l-common/`, each with its own prefix:
 | `clientinfo.inc` | `ClientInfo_` | The humans on the server (connected or in game), whether a client came through Steam Datagram Relay, a player's SteamID64 and the player of one |
 | `cvarlock.inc` | `CvarLock_` | The lock of the cvars that grant power: guarded cvars keep their values from the first config execution; a change is reverted, logged and reported on the server console |
 | `dates.inc` | `Dates_` | Dates in the player's language: a day, a day with weekday and time, a date, a long date, how long ago |
+| `addresses.inc` | `Addresses_` | The address of a variable a gamedata file names, also where 64-bit Windows code holds only its displacement (the entry `<name>::displacement`) |
 | `detours.inc` | `Detours_` | Detours by gamedata name with a callback before, after or both, required (the plugin fails to load without them) or tried (a missing feature is logged) |
 | `directories.inc` | `Directories_` | A directory created with every missing parent, in the mode the plugin passes (`DIRECTORIES_MODE_PRIVATE` or `DIRECTORIES_MODE_SHARED`) |
 | `duration.inc` | `Duration_` | Durations as `mm:ss`, from an hour on `h:mm:ss` |
