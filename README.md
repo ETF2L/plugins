@@ -251,15 +251,11 @@ Plugins with an API for other plugins:
 
 ## Platform
 
-- **etf2l-pause** needs a Linux server: its gamedata finds the game's and the engine's functions by
-  symbol in the Linux binaries.
-- **etf2l-director** needs a Linux server: its tf2director extension is built for Linux only, and
-  its gamedata finds two game functions by symbol in the Linux server binary.
-- **etf2l-preflight** needs Linux for two of its checks: its gamedata finds the engine's full
-  update and the game's whitelist read by symbol in the Linux binaries. Elsewhere the demo check
-  and the whitelist check always fail; turn them off with their cvars.
-- **etf2l-connect** needs Linux only for SDR: its gamedata finds the engine's fake address and its
-  `status` command by symbol in the Linux binary; elsewhere only the direct commands work.
+The plugins run on Linux and Windows servers, 32-bit and 64-bit, except etf2l-director. The gamedata of etf2l-pause,
+etf2l-preflight, etf2l-connect and etf2l-director finds the game's and the engine's functions by
+symbol on Linux and by byte signature on Windows; mm-gamedata-recipes computes its Windows values
+and offsets from the recipes next to each file. **etf2l-director** needs a Linux server: its
+tf2director extension is built for Linux only.
 
 etf2l-feedback and etf2l-demo-additions-server-info share the gamedata file
 `etf2l-common.games.txt`, which only tells 32-bit from 64-bit and works on every platform. The
