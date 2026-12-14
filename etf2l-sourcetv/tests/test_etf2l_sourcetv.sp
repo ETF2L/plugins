@@ -147,7 +147,8 @@ public void OnTestBoot(const char[] test) {
 	char config[512] = "sm_etf2l_sourcetv_filename \"match-#map\"\n"
 		... "sm_etf2l_sourcetv_manual_filename \"manual-#map\"\n"
 		... "sm_etf2l_sourcetv_demostf_apikey \"testkey\"\n"
-		... "sm_etf2l_sourcetv_demostf_url \"http://demos.test\"\n";
+		... "sm_etf2l_sourcetv_demostf_url \"http://demos.test\"\n"
+		... "sm_etf2l_sourcetv_compress 1\n";
 	if (StrEqual(test, "Test_InvalidPathFromBeforeTheStartIsRestored")) {
 		StrCat(config, sizeof(config), "sm_etf2l_sourcetv_path \"#map/demos\"\n");
 	}

@@ -53,7 +53,7 @@ it is uploaded:
 [ETF2L|SourceTV] Demo uploaded: https://demos.tf/1234567
 ```
 
-With smarchive installed, admins also read
+With smarchive installed and `sm_etf2l_sourcetv_compress 1`, admins also read
 `[ETF2L|SourceTV] Compressed the demo to demos/match-20261127-201512-cp_process_f12.dem.bz2 (7.0 MB)`.
 
 **A false start.** The teams ready up, but someone was on the wrong class, and an admin resets the
@@ -134,6 +134,8 @@ That is all. Matches in tournament mode are now recorded to `tf/demos/` and uplo
 Useful changes for a league server:
 
 ```
+// compress uploaded demos (needs smarchive)
+sm_etf2l_sourcetv_compress 1
 // keep the .dem next to the .dem.bz2
 sm_etf2l_sourcetv_compress_keep 1
 // smaller files with zstd
@@ -430,7 +432,7 @@ plugin reads the cvar; a running recording, for example, keeps its path.
 | `sm_etf2l_sourcetv_upload_delay` | `3` | Seconds between the end of a match recording and its upload (which also waits until no match runs). At least 0. |
 | `sm_etf2l_sourcetv_upload_timeout` | `300` | Seconds the HTTP request of an upload attempt may take in total. At least 1. |
 | `sm_etf2l_sourcetv_rewrite_timeout` | `30` | Seconds an upload or a deletion waits for demoadddata's rewrite of the stopped demo. `0` does not wait. |
-| `sm_etf2l_sourcetv_compress` | `1` | Compress a demo after its upload (needs smarchive). `0` or `1`. |
+| `sm_etf2l_sourcetv_compress` | `0` | Compress a demo after its upload (needs smarchive). `0` or `1`. |
 | `sm_etf2l_sourcetv_compress_format` | `bzip2` | `bzip2`, `gzip`, `xz`, `zstd`, `lz4` or `brotli`. |
 | `sm_etf2l_sourcetv_compress_level` | `9` | 0 to 22, clamped to the format's range. |
 | `sm_etf2l_sourcetv_compress_keep` | `0` | Keep the `.dem` next to its compressed demo. `0` or `1`. |

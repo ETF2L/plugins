@@ -197,7 +197,7 @@ static void CreateUploadConVars() {
 }
 
 static void CreateCompressionConVars() {
-	g_CvarCompress = CreateConVar("sm_etf2l_sourcetv_compress", "1",
+	g_CvarCompress = CreateConVar("sm_etf2l_sourcetv_compress", "0",
 	                              "Compress a demo after its upload (needs the smarchive extension).",
 	                              _, true, 0.0, true, 1.0);
 	g_CvarCompressFormat = CreateConVar("sm_etf2l_sourcetv_compress_format", "bzip2",
