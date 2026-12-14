@@ -13,7 +13,9 @@
  *   SourceTV 41889). "Pending" in a test's name starts without a fake IP,
  *   "WithoutSourceTvPort" without a SourceTV port, "WithoutGamedata" leaves
  *   the gamedata unresolved and "WithoutFakePortsSymbol" only the fake
- *   ports' global.
+ *   ports' global. "ByDisplacement" resolves the globals as on 64-bit
+ *   Windows: only their "::displacement" entries, whose displacements
+ *   LoadFromAddress gives, lead to them.
  * - The status detour: this plugin provides DynamicDetour.FromConf and
  *   DynamicDetour.Enable, keeps the post callback the plugin enables and has
  *   a "status" command of its own that calls it, as the engine's status
@@ -43,6 +45,7 @@ enum DetourStandIn {
 bool g_LaunchedWithFakeIp;
 bool g_GamedataResolves;
 bool g_FakePortsResolve;
+bool g_GlobalsByDisplacement;
 int g_FakeIp;
 int g_SourceTvFakePort;
 DetourStandIn g_Detour;
@@ -97,6 +100,7 @@ void BootFakeEngine(const char[] test) {
 	g_LaunchedWithFakeIp = StrContains(test, "WithoutSdr") == -1;
 	g_GamedataResolves = StrContains(test, "WithoutGamedata") == -1;
 	g_FakePortsResolve = StrContains(test, "WithoutFakePortsSymbol") == -1;
+	g_GlobalsByDisplacement = StrContains(test, "ByDisplacement") != -1;
 	g_FakeIp = StrContains(test, "Pending") == -1 ? FAKE_IP : 0;
 	g_SourceTvFakePort = StrContains(test, "WithoutSourceTvPort") == -1 ? SOURCETV_FAKE_PORT : 0;
 	g_Detour = Detour_Enabled;
@@ -132,6 +136,13 @@ static any Mock_GameDataGetAddress(RunnerCall call) {
 	}
 	char name[64];
 	call.GetArgString(2, name, sizeof(name));
+	bool isDisplacement = StrContains(name, "::displacement") != -1;
+	if (g_GlobalsByDisplacement != isDisplacement) {
+		return Address_Null;
+	}
+	if (isDisplacement) {
+		return StrContains(name, "g_nFakeIP") != -1 ? FAKE_IP_DISPLACEMENT : FAKE_PORTS_DISPLACEMENT;
+	}
 	if (StrContains(name, "g_nFakeIP") != -1) {
 		return FAKE_IP_GLOBAL;
 	}
@@ -140,6 +151,13 @@ static any Mock_GameDataGetAddress(RunnerCall call) {
 
 static any Mock_LoadFromAddress(RunnerCall call) {
 	Address address = view_as<Address>(call.Arg(1));
+	// A displacement counts from its own end, 4 bytes on.
+	if (address == FAKE_IP_DISPLACEMENT) {
+		return view_as<int>(FAKE_IP_GLOBAL) - view_as<int>(FAKE_IP_DISPLACEMENT) - 4;
+	}
+	if (address == FAKE_PORTS_DISPLACEMENT) {
+		return view_as<int>(FAKE_PORTS_GLOBAL) - view_as<int>(FAKE_PORTS_DISPLACEMENT) - 4;
+	}
 	if (address == FAKE_IP_GLOBAL) {
 		return g_FakeIp;
 	}

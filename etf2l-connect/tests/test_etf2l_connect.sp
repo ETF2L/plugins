@@ -38,6 +38,9 @@
 #define DIRECT_IP "203.0.113.20:27005"
 #define FAKE_IP_GLOBAL view_as<Address>(0x1000)
 #define FAKE_PORTS_GLOBAL view_as<Address>(0x2000)
+// Where 64-bit Windows code holds the globals' displacements.
+#define FAKE_IP_DISPLACEMENT view_as<Address>(0x3000)
+#define FAKE_PORTS_DISPLACEMENT view_as<Address>(0x4000)
 #define FAKE_EVENT 0x7E57
 #define TEXT_LENGTH 1024
 // Frames enough for a reloaded plugin to execute its config and get

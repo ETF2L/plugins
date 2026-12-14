@@ -18,6 +18,7 @@
 #endif
 #define _etf2l_connect_address_included
 
+#include <etf2l-common/addresses>
 #include <etf2l-common/strings>
 
 #define GAMEDATA "etf2l-connect.games"
@@ -76,12 +77,12 @@ void Address_Init() {
 	g_CvarAddress.AddChangeHook(OnAddressCvarChanged);
 	s_ServerIsSdr = LaunchedWithFakeIp();
 	GameData gamedata = new GameData(GAMEDATA);
-	s_FakeIpGlobal = gamedata.GetAddress(FAKE_IP_SYMBOL);
-	s_FakePortsGlobal = gamedata.GetAddress(FAKE_PORTS_SYMBOL);
+	s_FakeIpGlobal = Addresses_Get(gamedata, FAKE_IP_SYMBOL);
+	s_FakePortsGlobal = Addresses_Get(gamedata, FAKE_PORTS_SYMBOL);
 	delete gamedata;
 	if (s_FakeIpGlobal == Address_Null || s_FakePortsGlobal == Address_Null) {
 		ETF2L_LogError(
-			"Cannot find %s or %s in the server's binaries (Linux servers only): the fake address stays unknown",
+			"Cannot find %s or %s in the server's binaries: the fake address stays unknown",
 			FAKE_IP_SYMBOL, FAKE_PORTS_SYMBOL);
 	}
 }

@@ -1,11 +1,17 @@
 // Copyright 2026 ETF2L Contributors, davenonymous
 //
-// Gamedata for the etf2l-connect plugin, Linux only. The engine keeps the fake
-// IP and the two fake ports (game, SourceTV) Steam allocated for
-// -enablefakeip in two globals, read directly; the engine's status command
-// callback is detoured to add the SDR clients after its output. The symbols
-// are looked up in engine_srv.so, which ships with them, under the same
-// names and sizes in the 32-bit and the 64-bit build. DHooks keeps the
+// Gamedata for the etf2l-connect plugin, for Linux and Windows, 32-bit and
+// 64-bit. The engine keeps the fake IP and the two fake ports (game,
+// SourceTV) Steam allocated for -enablefakeip in two globals, read directly;
+// the engine's status command callback is detoured to add the SDR clients
+// after its output. On Linux the symbols are looked up in engine_srv.so,
+// which ships with them, under the same names and sizes in the 32-bit and the
+// 64-bit build. The Windows binaries name nothing: there the functions have
+// byte signatures, and the globals are read out of
+// CSteam3Server::OnFakeIPResult, which stores them; on 64-bit as the
+// displacement of the store under "<name>::displacement", which the plugin
+// follows. mm-gamedata-recipes computes the Windows values with the recipes
+// in etf2l-connect.games.recipes.toml. DHooks keeps the
 // "Functions" of all gamedata files in one table by name, so the detour
 // carries a "etf2l-connect::" prefix to stay clear of other plugins.
 "Games"
@@ -24,6 +30,19 @@
 				{
 					"signature"	"g_nFakeIP"
 				}
+				"windows"
+				{
+					"signature"	"CSteam3Server::OnFakeIPResult"
+					"read"		"37"
+				}
+			}
+			"etf2l-connect::g_nFakeIP::displacement"
+			{
+				"windows64"
+				{
+					"signature"	"CSteam3Server::OnFakeIPResult"
+					"offset"	"43"
+				}
 			}
 			"etf2l-connect::g_arFakePorts"
 			{
@@ -34,6 +53,19 @@
 				"linux64"
 				{
 					"signature"	"g_arFakePorts"
+				}
+				"windows"
+				{
+					"signature"	"CSteam3Server::OnFakeIPResult"
+					"read"		"135"
+				}
+			}
+			"etf2l-connect::g_arFakePorts::displacement"
+			{
+				"windows64"
+				{
+					"signature"	"CSteam3Server::OnFakeIPResult"
+					"offset"	"156"
 				}
 			}
 		}
@@ -51,11 +83,21 @@
 				"linux"		"@g_arFakePorts"
 				"linux64"	"@g_arFakePorts"
 			}
+			"CSteam3Server::OnFakeIPResult"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t"
+				"linux64"	"@_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t"
+				"windows"	"\x55\x8B\xEC\x8B\x4D\x08\x83\xEC\x1C"
+				"windows64"	"\x40\x57\x48\x83\xEC\x40\x48\x8B\xFA"
+			}
 			"status"
 			{
 				"library"	"engine"
 				"linux"		"@_ZL6statusRK8CCommand"
 				"linux64"	"@_ZL6statusRK8CCommand"
+				"windows"	"\x55\x8B\xEC\x81\xEC\x64\x03\x00\x00"
+				"windows64"	"\x40\x55\x41\x54\x41\x55\x41\x56\x48\x8D\xAC\x24\x38\xFD\xFF\xFF"
 			}
 		}
 		"Functions"

@@ -1,0 +1,42 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Recipes for the Windows "Signatures" and "Addresses" of
+# etf2l-connect.games.txt: how mm-gamedata-recipes
+# (https://github.com/etf2l/mm-gamedata-recipes) finds their values in the
+# Windows engine binaries of the current TF2 build, with the Linux binaries
+# of the same build as the guide. A function is named by its Linux symbol;
+# patterns match the Windows listing. On 32-bit an instruction holds the
+# global's address, which "read" follows; on 64-bit it holds a displacement
+# from its own end, which the plugin follows.
+
+# The signature of the entry's Linux symbol's counterpart.
+["status"]
+library   = "engine"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart: the Steam callback
+# that stores the fake IP and ports Steam allocated.
+["CSteam3Server::OnFakeIPResult"]
+library   = "engine"
+windows   = {}
+windows64 = {}
+
+# OnFakeIPResult stores the result's m_unIP (at 0x8c) in it.
+["etf2l-connect::g_nFakeIP"]
+library = "engine"
+windows = { function = "_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t", value = "operand", pattern = '^mov eax, \[\w+\+0x8c\]\n(?:.*\n){0,3}?mov \[(0x[0-9a-f]+)\], eax$' }
+
+["etf2l-connect::g_nFakeIP::displacement"]
+library = "engine"
+windows64 = { function = "_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t", value = "operand", pattern = '^mov eax, \[\w+\+0x8c\]\n(?:.*\n){0,3}?mov \[(0x[0-9a-f]+)\], eax$' }
+
+# OnFakeIPResult stores the result's m_unPorts (at 0x90) in it: on 32-bit in
+# a loop over both ports, on 64-bit the first port first.
+["etf2l-connect::g_arFakePorts"]
+library = "engine"
+windows = { function = "_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t", value = "operand", pattern = '^movzx eax, word ptr \[\w+\]\nmov \[\w+\*2\+(0x[0-9a-f]+)\], ax$' }
+
+["etf2l-connect::g_arFakePorts::displacement"]
+library = "engine"
+windows64 = { function = "_ZN13CSteam3Server14OnFakeIPResultEP29SteamNetworkingFakeIPResult_t", value = "operand", pattern = '^movzx eax, word ptr \[\w+\+0x90\]\n(?:.*\n){0,2}?mov \[(0x[0-9a-f]+)\], ax$' }

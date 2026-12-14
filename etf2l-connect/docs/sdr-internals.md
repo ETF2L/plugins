@@ -2,8 +2,8 @@
 
 Read this when a TF2 update breaks etf2l-connect's gamedata: it lists what the plugin relies on in TF2's engine
 (`bin/engine_srv.so`) and what was found out while building it. The gamedata
-(`gamedata/etf2l-connect.games.txt`) looks the symbols up by name in the 32-bit and the 64-bit Linux build; the
-observations below were made on the 32-bit build 11191711.
+(`gamedata/etf2l-connect.games.txt`) looks the symbols up by name in the 32-bit and the 64-bit Linux build and finds
+them through byte signatures on Windows (see [The fake address](#the-fake-address)); the observations below were made on the 32-bit build 11191711.
 
 The TF2 engine sources of 2020 predate fake IP; the hl2sdk `tf2` branch has only its interface
 (`IServer::IsUsingFakeIP()`, Steam's networking headers), not the engine code. Statements marked **(observed)** were
@@ -26,6 +26,13 @@ symbols:
 - `g_arFakePorts`: 4 bytes, two 16-bit ports: the game port first, then SourceTV's.
 
 The plugin reads both globals at every map start and, while the IP is 0, once a second.
+
+Windows has no symbols for them. `CSteam3Server::OnFakeIPResult`, the Steam callback that prints the line above,
+stores both, and the gamedata reads their addresses out of its stores (recipes in
+`gamedata/etf2l-connect.games.recipes.toml`). On 32-bit Windows a store holds the global's address, which the
+gamedata's `"read"` follows. On 64-bit Windows it holds a displacement from the end of the instruction, which
+SourceMod cannot follow: the gamedata names the displacement under `<name>::displacement`, and the plugin follows it
+with `Addresses_Get` of `etf2l-common/addresses.inc`.
 
 **(observed)** `g_bUseFakeIP` (1 byte) says whether fake IP is on; the plugin does not read it, and decides by
 `-enablefakeip` on the command line instead.

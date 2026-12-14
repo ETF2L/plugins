@@ -1,8 +1,8 @@
 /**
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
- * The fake address: its polling, the forward, the read-only cvar and the
- * unresolved gamedata.
+ * The fake address: its polling, the forward, the read-only cvar, the
+ * globals found by their displacements and the unresolved gamedata.
  */
 
 public void Test_PendingAddressIsPolledUntilAllocated() {
@@ -19,6 +19,12 @@ public void Test_PendingAddressIsPolledUntilAllocated() {
 }
 
 public void Test_FakeAddressForwardFiresAtStart() {
+	Assert.Equal(g_AllocatedCount, 1, "once");
+	Assert.StrEqual(g_AllocatedAddress, FAKE_ADDRESS);
+	Assert.StrEqual(g_AllocatedSourceTvAddress, SOURCETV_FAKE_ADDRESS);
+}
+
+public void Test_FakeAddressByDisplacementIsRead() {
 	Assert.Equal(g_AllocatedCount, 1, "once");
 	Assert.StrEqual(g_AllocatedAddress, FAKE_ADDRESS);
 	Assert.StrEqual(g_AllocatedSourceTvAddress, SOURCETV_FAKE_ADDRESS);

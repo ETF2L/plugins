@@ -106,7 +106,6 @@ shows the SDR clients at its end:
 | Dependency | Required | Why |
 |---|---|---|
 | SourceMod 1.12 | yes | |
-| Linux server | for SDR | The gamedata finds the engine's fake address and its `status` command by symbol in the Linux binary; elsewhere only the direct commands work. |
 | DHooks (ships with SourceMod) | yes | Adds the SDR lines to `status`. |
 | [SteamWorks](https://github.com/alliedmodders/SM-SteamWorks) 1.2.167 or later | yes | Steam's public IP, the logon and the VAC state. |
 | [getopt extension](https://github.com/ETF2L/sm-getopt) | yes | Reads the command line of `sm_etf2l_connect`. |
