@@ -52,7 +52,7 @@ after a cut.
 ## Moving without stutter
 
 The causal rigs' entities are moved with the game's `CBaseEntity::SetAbsOrigin`, found by the
-gamedata `gamedata/etf2l-director.games.txt` (Linux only). Teleporting them instead marks them as
+gamedata `gamedata/etf2l-director.games.txt`. Teleporting them instead marks them as
 teleported, after which a client stops interpolating them and the camera jumps from snapshot to
 snapshot (16 a second at TF2's default `tv_snapshotrate`). Only a rig's jump teleports them.
 Without the gamedata, which the plugin logs as an error when it loads, the causal rigs are always

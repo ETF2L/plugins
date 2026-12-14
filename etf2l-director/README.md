@@ -97,7 +97,7 @@ sm_etf2l_director replay demos/e2e-director.timeline.jsonl
 | Dependency | Required | Why |
 |---|---|---|
 | SourceMod 1.12 | yes | |
-| Linux server | yes | The tf2director extension is built for Linux only. The plugin's gamedata finds two functions by symbol in the Linux server binary: `CBaseEntity::SetAbsOrigin`, without which the causal camera rigs stutter, and `CTFGameRules::RoundCleanupShouldIgnore`, detoured so that a round restart keeps the rigs' entities. |
+| Linux server | yes | The tf2director extension is built for Linux only. The plugin's gamedata finds two functions in the server binary, on Windows as well: `CBaseEntity::SetAbsOrigin`, without which the causal camera rigs stutter, and `CTFGameRules::RoundCleanupShouldIgnore`, detoured so that a round restart keeps the rigs' entities. |
 | tf2director extension ([sm-tf2-director](https://github.com/etf2l/sm-tf2-director)) | yes | Decides the shots and steps the camera rigs. |
 | [SourceTV Manager](https://github.com/peace-maker/sourcetvmanager) extension | yes | Sends the forced shots, holds the engine director off and tells the broadcast tick. |
 | [getopt extension](https://github.com/ETF2L/sm-getopt) | yes | Reads the command line of `sm_etf2l_director`. |

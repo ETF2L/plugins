@@ -71,7 +71,7 @@ void Rigs_Init() {
 	s_SetAbsOrigin = PrepareSetAbsOrigin(gamedata);
 	if (s_SetAbsOrigin == null) {
 		ETF2L_LogError(
-			"CBaseEntity::SetAbsOrigin not found in gamedata/%s.txt (Linux servers only), camera rigs stutter",
+			"CBaseEntity::SetAbsOrigin not found in gamedata/%s.txt, camera rigs stutter",
 			RIG_GAMEDATA);
 	}
 	KeepRigsThroughRoundRestarts(gamedata);

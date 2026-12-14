@@ -1,0 +1,18 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Recipes for the Windows "Signatures" of etf2l-director.games.txt: how
+# mm-gamedata-recipes (https://github.com/etf2l/mm-gamedata-recipes) finds
+# their values in the Windows server binaries of the current TF2 build, with
+# the Linux binaries of the same build as the guide.
+
+# The signature of the entry's Linux symbol's counterpart.
+["CBaseEntity::SetAbsOrigin"]
+library   = "server"
+windows   = {}
+windows64 = {}
+
+# The signature of the entry's Linux symbol's counterpart.
+["CTFGameRules::RoundCleanupShouldIgnore"]
+library   = "server"
+windows   = {}
+windows64 = {}

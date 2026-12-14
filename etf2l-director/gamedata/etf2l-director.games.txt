@@ -1,12 +1,16 @@
 // Copyright 2026 ETF2L Contributors, davenonymous
 //
-// Gamedata for the etf2l-director plugin, Linux only: SetAbsOrigin, which moves
-// the camera rigs' entities without the teleport that turns off the clients'
-// interpolation of them, and the game's test which entities a round restart
-// keeps, detoured so that it keeps the rigs' entities. The symbols are looked
-// up in the server binary, which ships with them, under the same names in the
-// 32-bit and the 64-bit build. DHooks keeps the "Functions" of all gamedata
-// files in one table by name, so they carry an "etf2l-director::" prefix.
+// Gamedata for the etf2l-director plugin, for Linux and Windows, 32-bit and
+// 64-bit: SetAbsOrigin, which moves the camera rigs' entities without the
+// teleport that turns off the clients' interpolation of them, and the game's
+// test which entities a round restart keeps, detoured so that it keeps the
+// rigs' entities. On Linux the symbols are looked up in the server binary,
+// which ships with them, under the same names in the 32-bit and the 64-bit
+// build; the Windows binaries name no functions, so there each function has a
+// byte signature, which mm-gamedata-recipes computes with the recipes in
+// etf2l-director.games.recipes.toml. DHooks keeps the "Functions" of all
+// gamedata files in one table by name, so they carry an "etf2l-director::"
+// prefix.
 "Games"
 {
 	"tf"
@@ -18,12 +22,16 @@
 				"library"	"server"
 				"linux"		"@_ZN11CBaseEntity12SetAbsOriginERK6Vector"
 				"linux64"	"@_ZN11CBaseEntity12SetAbsOriginERK6Vector"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x44\x56\x57\x8B\x7D\x08\x8B\xF1\xE8"
+				"windows64"	"\x48\x89\x5C\x24\x18\x57\x48\x83\xEC\x70\x48\x8B\xFA"
 			}
 			"CTFGameRules::RoundCleanupShouldIgnore"
 			{
 				"library"	"server"
 				"linux"		"@_ZN12CTFGameRules24RoundCleanupShouldIgnoreEP11CBaseEntity"
 				"linux64"	"@_ZN12CTFGameRules24RoundCleanupShouldIgnoreEP11CBaseEntity"
+				"windows"	"\x55\x8B\xEC\x53\x56\x57\x8B\x7D\x08\xBE\x2A\x2A\x2A\x2A\x8B\xD6\x8B\xD9"
+				"windows64"	"\x48\x89\x5C\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xEC\x20\x48\x8B\x82\x98\x00\x00\x00\x48\x8D\x1D"
 			}
 		}
 		"Functions"
