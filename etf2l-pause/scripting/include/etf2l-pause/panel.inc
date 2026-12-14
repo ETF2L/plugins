@@ -1,9 +1,9 @@
 /**
  * Copyright 2026 ETF2L Contributors, davenonymous
  *
- * The pause panel: what the teams may still pause, the running pause, the
- * request for an agreed pause and the ready vote, with what the player can
- * do about it. A player opens it with sm_pause (!pause in chat) or from the
+ * The pause panel: what the teams may still pause, the extra pause, the
+ * running pause, the request for an agreed pause and the ready vote, with
+ * what the player can do about it. A player opens it with sm_pause (!pause in chat) or from the
  * entry "pause" of the ETF2L menu, when the etf2l plugin runs; it stays
  * open until closed and is redrawn once a second.
  *
@@ -250,6 +250,10 @@ static ETF2LPanel BuildPanel(int client, PanelOrigin origin) {
 		panel.AddText(" ");
 		AddBudget(panel, client, TEAM_RED);
 		AddBudget(panel, client, TEAM_BLU);
+		if (Extra_IsEnabled()) {
+			Extra_Describe(client, line, sizeof(line));
+			panel.AddText("%s", line);
+		}
 	}
 	if (HasState()) {
 		panel.AddText(" ");
@@ -309,6 +313,9 @@ static void FormatTitle(int client, char[] title, int maxlength) {
 		}
 		case PauseKind_Agreed: {
 			FormatEx(title, maxlength, "%T", "Panel title agreed", client, clock, team);
+		}
+		case PauseKind_Extra: {
+			FormatEx(title, maxlength, "%T", "Panel title extra", client, clock, team);
 		}
 		case PauseKind_Unbound: {
 			bool byReferee = Match_IsLive();
@@ -431,7 +438,7 @@ static PanelAction ActionOf(int client) {
 	if (Agree_IsAsked(client)) {
 		return Agree_HasAgreed(client) ? PanelAction_Accepted : PanelAction_Accept;
 	}
-	if (Budget_Has(team, PauseKind_Manual)) {
+	if (Budget_Has(team, PauseKind_Manual) || Extra_IsAvailable()) {
 		return PanelAction_Pause;
 	}
 	if (!Agree_IsEnabled()) {

@@ -39,6 +39,16 @@
 		"#format"	"{1:s},{2:s}"
 		"en"		"{1} agreed to a pause for {2}. Game paused."
 	}
+	"Extra available"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"{1} played: one extra {2} pause is available to either team."
+	}
+	"Extra taken"
+	{
+		"#format"	"{1:s}"
+		"en"		"{1} takes the extra pause. It is gone for both teams."
+	}
 	"Manual pauses left"
 	{
 		"#format"	"{1:s},{2:d}"
@@ -176,6 +186,20 @@
 		"#format"	"{1:d},{2:s}"
 		"en"		"paused {1} times ({2})"
 	}
+	"Panel extra after"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Extra pause: after {1} ({2} to go)"
+	}
+	"Panel extra available"
+	{
+		"en"		"Extra pause: available"
+	}
+	"Panel extra used"
+	{
+		"#format"	"{1:s}"
+		"en"		"Extra pause: used by {1}"
+	}
 	"Panel in game only"
 	{
 		"en"		"The pause panel is shown to players in the game only."
@@ -230,6 +254,11 @@
 	{
 		"#format"	"{1:s},{2:s}"
 		"en"		"Paused for {1} - agreed for {2}"
+	}
+	"Panel title extra"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"		"Paused for {1} - {2}, extra"
 	}
 	"Panel title referee"
 	{

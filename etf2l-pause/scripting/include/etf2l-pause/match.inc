@@ -77,6 +77,17 @@ int Match_RosterOf(int team) {
 }
 
 /**
+ * The team the roster plays as now: Match_RosterOf the other way round.
+ */
+int Match_TeamOfRoster(int roster) {
+	if (roster != 0 && roster != 1) {
+		ThrowError("Roster %d is no roster", roster);
+	}
+	bool playsAsRed = (roster == 0) != Game_AreTeamsSwitched();
+	return playsAsRed ? TEAM_RED : TEAM_BLU;
+}
+
+/**
  * A human on one of the two teams. Bots never count.
  */
 bool Match_IsPlayer(int client) {

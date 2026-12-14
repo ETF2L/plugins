@@ -3,7 +3,8 @@
 The `etf2l-pause` plugin makes TF2's pause usable in a match. It freezes the players while the
 game is paused, keeps chat working, unpauses after a countdown, and lets players join a paused
 game. For matches it adds rules: an automatic pause when a player drops, and, if you want them,
-limited pauses per team, pauses the opponents agree to, and an unpause only when everyone is ready.
+limited pauses per team, pauses the opponents agree to, one extra pause once a match runs long,
+and an unpause only when everyone is ready.
 
 ## Contents
 
@@ -18,7 +19,7 @@ limited pauses per team, pauses the opponents agree to, and an unpause only when
   - [Joining](#joining)
   - [Pauses the plugin did not start](#pauses-the-plugin-did-not-start)
 - [The pause commands](#the-pause-commands)
-- [Match rules](#match-rules): pause limits, length and votes
+- [Match rules](#match-rules): pause limits, length, the extra pause and votes
 - [Commands](#commands)
 - [The pause panel](#the-pause-panel)
   - [When it opens](#when-it-opens)
@@ -104,6 +105,22 @@ Ready: 4 Red, 3 Blue (7 of 12)
 **A team used up its pauses but needs one more.** With `sm_etf2l_pause_agree 1`, a RED player types
 `pause`, and instead of a refusal chat asks BLU. Three BLU players say `!agree`, and the game
 pauses without costing RED a pause.
+
+**A long match.** With `sm_etf2l_pause_extra 1`, once the match has been played for 45 minutes on
+the map, pauses not counted, chat says:
+
+```
+[ETF2L|Pause] 45:00 played: one extra 05:00 pause is available to either team.
+```
+
+RED has used its own pauses. A RED player pauses, and instead of a refusal the game pauses with the
+extra pause, for up to five minutes:
+
+```
+[ETF2L|Pause] kaiser paused the game.
+[ETF2L|Pause] Red takes the extra pause. It is gone for both teams.
+[ETF2L|Pause] This pause ends after 05:00 at the latest.
+```
 
 **A referee.** An admin with the generic flag (`b`) who sits in spectator pauses and unpauses at
 any time, outside every limit, and can give both teams their pauses back for a replay on the same
@@ -228,6 +245,7 @@ after both teams' ready-up until the game is over, and not while the game waits 
 | [Automatic pause when a player drops](docs/match-rules.md#the-automatic-pause) | `sm_etf2l_pause_auto`, `sm_etf2l_pause_auto_cooldown` | on |
 | [Number of pauses per team and map](docs/match-rules.md#limits) | `sm_etf2l_pause_manual_limit`, `sm_etf2l_pause_auto_limit`, `sm_etf2l_pause_limit` | no limit |
 | [Length of one pause, and of all pauses together](docs/match-rules.md#length) | `sm_etf2l_pause_length`, `sm_etf2l_pause_length_total` | no limit |
+| [Extra pause once a match runs long](docs/match-rules.md#the-extra-pause) | `sm_etf2l_pause_extra`, `sm_etf2l_pause_extra_after`, `sm_etf2l_pause_extra_length` | off |
 | [Agreement vote for a team without pauses](docs/match-rules.md#the-agreement-vote) | `sm_etf2l_pause_agree`, `sm_etf2l_pause_agree_min` | off |
 | [Ready vote before the unpause](docs/match-rules.md#the-ready-vote) | `sm_etf2l_pause_ready` | off |
 
@@ -320,6 +338,7 @@ and neither have the players of a team while its own request runs.
   | a player's | `Paused for 00:35 - Red, manual` |
   | automatic | `Paused for 00:35 - Red, automatic` |
   | agreed | `Paused for 00:35 - agreed for Red` |
+  | the extra pause | `Paused for 00:35 - Red, extra` |
   | a pause of no team | `Paused for 00:35 - referee` |
   | outside a live match | `Paused for 00:35` |
 
@@ -327,7 +346,9 @@ and neither have the players of a team while its own request runs.
   `Red: 2 pause(s) left`, `Red: 04:10 left` (only the total time is limited) or
   `Red: no pause left`. Without a limit on the number or total time of pauses
   (`sm_etf2l_pause_length` alone is none), what it used: `Red: paused once (00:10)`,
-  `Red: paused 3 times (05:20)` or `Blue: no pause yet`.
+  `Red: paused 3 times (05:20)` or `Blue: no pause yet`. With `sm_etf2l_pause_extra 1`, a line
+  for the [extra pause](docs/match-rules.md#the-extra-pause) follows: `Extra pause: after 45:00
+  (12:30 to go)`, `Extra pause: available` or `Extra pause: used by Red`.
 - **During a pause:** `Time left: 00:25` when its length is limited, and with the ready vote
   `Ready: 4 Red, 3 Blue (7 of 12)`, or `Waiting for: kaiser, mirai` when at most three players
   are not ready. The ready line is hidden during the countdown.
@@ -365,6 +386,9 @@ In `cfg/sourcemod/etf2l-pause.cfg`, written on first start.
 | `sm_etf2l_pause_limit` | `-1` | Pauses per map for a team in a match, manual and automatic together. `-1` no limit, `0` none. |
 | `sm_etf2l_pause_length` | `0` | Seconds a single pause of a team may last in a match. `0` no limit. |
 | `sm_etf2l_pause_length_total` | `0` | Seconds all pauses of a team may last together per map. `0` no limit. |
+| `sm_etf2l_pause_extra` | `0` | One extra pause per map for the first team without a pause left, once the match has been played long enough. |
+| `sm_etf2l_pause_extra_after` | `2700` | Seconds a match must have been played on a map, pauses not counted, before the extra pause is available. At least `1`. |
+| `sm_etf2l_pause_extra_length` | `300` | Seconds the extra pause may last. At least `1`. |
 | `sm_etf2l_pause_agree` | `0` | Let a team without a pause left ask its opponents in a vote. |
 | `sm_etf2l_pause_agree_min` | `3` | Players of the other team who must agree (all of them when the team is smaller). At least `1`. |
 | `sm_etf2l_pause_auto` | `1` | Pause a match immediately for a team whose player disconnected or is timing out. |
@@ -373,8 +397,8 @@ In `cfg/sourcemod/etf2l-pause.cfg`, written on first start.
 
 A change takes effect immediately, with these exceptions:
 
-- `sm_etf2l_pause_length` and `sm_etf2l_pause_length_total`: a running pause keeps the length it
-  started with; the change applies from the next pause or reset.
+- `sm_etf2l_pause_length`, `sm_etf2l_pause_length_total` and `sm_etf2l_pause_extra_length`: a
+  running pause keeps the length it started with; the change applies from the next pause or reset.
 - `sm_etf2l_pause_countdown`: from the next countdown.
 - `sm_etf2l_pause_agree_min`: from the next request.
 - `sm_etf2l_pause_auto_cooldown`: from the next cooldown.
@@ -391,6 +415,6 @@ See [Access control with admin overrides](../etf2l/README.md#access-control-with
 
 ## More documentation
 
-- [Match rules](docs/match-rules.md): limits, length, the agreement vote, the automatic pause, the
-  ready vote, referees and the reset.
+- [Match rules](docs/match-rules.md): limits, length, the extra pause, the agreement vote, the
+  automatic pause, the ready vote, referees and the reset.
 - [Joining a paused game](docs/joining.md): how it works and its limits.

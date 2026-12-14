@@ -12,6 +12,7 @@ All rules except the automatic pause are off by default.
 - [Whose pause it is](#whose-pause-it-is)
 - [Limits](#limits)
 - [Length](#length)
+- [The extra pause](#the-extra-pause)
 - [The agreement vote](#the-agreement-vote)
 - [The automatic pause](#the-automatic-pause)
 - [The ready vote](#the-ready-vote)
@@ -32,7 +33,8 @@ pauses and the time they last, per map:
 Any player of either team can unpause, whichever team the pause belongs to.
 
 A player who tries to pause while their team has none left is refused, with the reason in their
-chat: "Your team has no pause left on this map."
+chat: "Your team has no pause left on this map." The [extra pause](#the-extra-pause) and the
+[agreement vote](#the-agreement-vote) change that when they are on.
 
 Spectators who are not referees can use none of the pause commands in a live match, whatever the
 rules are set to: "Only the players of the two teams and admins pause and unpause this match."
@@ -85,6 +87,49 @@ the next pause.
   one a player or the ready vote starts, is shortened to end with the pause's time and cannot be
   cancelled either. A pause therefore never runs past its limit, even when less time is left than
   a full countdown.
+
+## The extra pause
+
+With `sm_etf2l_pause_extra 1`, a match that runs long gets **one extra pause per map**, shared by
+both teams: whichever team needs it first takes it, and then it is gone for both.
+
+| Cvar | Default | Sets |
+|---|---|---|
+| `sm_etf2l_pause_extra` | `0` | whether there is an extra pause |
+| `sm_etf2l_pause_extra_after` | `2700` | seconds the match must have been played on the map first |
+| `sm_etf2l_pause_extra_length` | `300` | seconds the extra pause may last |
+
+- **Playtime** counts from the start of the live match on the map, while the game is not paused.
+  Setup, the time between rounds and the humiliation count; pauses and the time before the
+  teams' ready-up do not. It starts at 0 with each map and with the [reset](#the-reset). It
+  counts even while the rule is off, so turning it on in the middle of a map works.
+- Once the playtime is reached, chat says so once:
+
+  ```
+  [ETF2L|Pause] 45:00 played: one extra 05:00 pause is available to either team.
+  ```
+
+- A team takes the extra pause **only when it has no pause of its own left**, by number or by
+  pause time. Its next pause then takes the extra pause instead of being refused or starting the
+  agreement vote. That goes for a player's pause and for the automatic pause alike:
+
+  ```
+  [ETF2L|Pause] kaiser paused the game.
+  [ETF2L|Pause] Red takes the extra pause. It is gone for both teams.
+  [ETF2L|Pause] This pause ends after 05:00 at the latest.
+  ```
+
+- It lasts `sm_etf2l_pause_extra_length` seconds, whatever `sm_etf2l_pause_length` says, and costs
+  the team neither a pause nor pause time. It ends as described under [length](#length).
+- After it, a team without a pause left is refused or asks its opponents, as before.
+- An automatic pause that took the extra pause starts the
+  [automatic pause's cooldown](#the-automatic-pause) at its unpause.
+- The pause panel shows `Paused for 00:35 - Red, extra` as its title during the extra pause, and a
+  line below the teams' budgets: `Extra pause: after 45:00 (12:30 to go)`,
+  `Extra pause: available` or `Extra pause: used by Red`. The team named is the one the roster
+  that took it plays as now.
+- The [reset](#the-reset) gives the extra pause back and starts the playtime anew. An extra pause
+  that runs during the reset goes on with its full length from the reset.
 
 ## The agreement vote
 
@@ -205,7 +250,7 @@ replaces that flag).
 
 `sm_etf2l_pause_reset`, or the pause panel's **Reset budgets** (key 7, pressed twice within 5
 seconds), gives both teams all their pauses and their pause time back, for another match on the
-same map:
+same map. It also gives the [extra pause](#the-extra-pause) back and starts its playtime anew:
 
 ```
 [ETF2L|Pause] tobi gave both teams all their pauses back.
@@ -225,7 +270,7 @@ The command also works outside a live match; the panel's key 7 is shown only in 
 ## Example settings for a league match
 
 A league match with two pauses per team and map, five minutes in all, automatic pauses limited to
-two, the agreement vote and the ready vote:
+two, one extra five-minute pause after 45 minutes of play, the agreement vote and the ready vote:
 
 ```
 sv_pausable 1
@@ -233,6 +278,9 @@ sm_etf2l_pause_manual_limit 2
 sm_etf2l_pause_auto_limit 2
 sm_etf2l_pause_length 0
 sm_etf2l_pause_length_total 300
+sm_etf2l_pause_extra 1
+sm_etf2l_pause_extra_after 2700
+sm_etf2l_pause_extra_length 300
 sm_etf2l_pause_agree 1
 sm_etf2l_pause_agree_min 3
 sm_etf2l_pause_auto 1

@@ -7,10 +7,10 @@
  * They cover the pause commands with sv_pausable 0 and 1, the countdown and
  * its cancel, the freeze, the pause chat and the paused join as far as their
  * detours decide, the match rules (limits by number and length, the teams'
- * budgets through a switch of sides, a new map and the reset, the agreement
- * vote, the ready vote, referees, spectators), the automatic pause with its
- * cooldown and opt-out cookie, the pause panel as a client sees it with its
- * keys, the ETF2L menu entry and the cvars.
+ * budgets through a switch of sides, a new map and the reset, the extra
+ * pause, the agreement vote, the ready vote, referees, spectators), the
+ * automatic pause with its cooldown and opt-out cookie, the pause panel as a
+ * client sees it with its keys, the ETF2L menu entry and the cvars.
  *
  * smrunner has no game and cannot load SDKTools, DHooks or clientprefs:
  * test.sh compiles the plugin with them optional, and this plugin provides
@@ -407,6 +407,7 @@ void OptOutInPanel(int client) {
 #include "test_etf2l_pause/join.inc"
 #include "test_etf2l_pause/match.inc"
 #include "test_etf2l_pause/budget.inc"
+#include "test_etf2l_pause/extra.inc"
 #include "test_etf2l_pause/agree.inc"
 #include "test_etf2l_pause/ready.inc"
 #include "test_etf2l_pause/auto.inc"

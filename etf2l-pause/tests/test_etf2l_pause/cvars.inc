@@ -19,6 +19,9 @@ public void Test_CvarsHaveTheirDefaults() {
 		{"sm_etf2l_pause_auto", "1"},
 		{"sm_etf2l_pause_auto_cooldown", "60"},
 		{"sm_etf2l_pause_ready", "0"},
+		{"sm_etf2l_pause_extra", "0"},
+		{"sm_etf2l_pause_extra_after", "2700"},
+		{"sm_etf2l_pause_extra_length", "300"},
 	};
 	for (int i = 0; i < sizeof(defaults); i++) {
 		ConVar cvar = FindConVar(defaults[i][0]);

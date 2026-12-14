@@ -8,6 +8,8 @@
  * In a live match the teams' pauses can be limited in number and length, a
  * team without one can ask its opponents, a team missing a player can be
  * paused for automatically and the unpause can wait for everyone's ready.
+ * Once a match ran long enough on a map, one extra pause is there for the
+ * first team without a pause of its own left.
  * The pause panel (sm_pause, and an entry of the ETF2L menu when the etf2l
  * plugin runs) shows all of it and is forced open during every pause.
  * Linux and Windows servers, 32-bit and 64-bit: the gamedata finds the
@@ -36,6 +38,7 @@
 #include <etf2l-pause/engine>
 #include <etf2l-pause/match>
 #include <etf2l-pause/budget>
+#include <etf2l-pause/extra>
 #include <etf2l-pause/freeze>
 #include <etf2l-pause/chat>
 #include <etf2l-pause/pause>
@@ -76,6 +79,7 @@ public void OnPluginStart() {
 
 	Match_Init();
 	Budget_Init();
+	Extra_Init();
 	Pause_Init();
 	Agree_Init();
 	Ready_Init();
@@ -116,6 +120,7 @@ public void OnPluginEnd() {
 public void OnMapStart() {
 	Match_OnMapStart();
 	Budget_Reset();
+	Extra_OnMapStart();
 	Agree_OnMapStart();
 	Auto_OnMapStart();
 }
@@ -131,6 +136,7 @@ public void OnMapEnd() {
 public void OnGameFrame() {
 	Engine_OnGameFrame();
 	Pause_OnGameFrame();
+	Extra_OnGameFrame();
 	Agree_OnGameFrame();
 	Ready_OnGameFrame();
 	Auto_OnGameFrame();

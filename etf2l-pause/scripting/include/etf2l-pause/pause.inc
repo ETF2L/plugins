@@ -11,11 +11,11 @@
  * OnGameUnpaused of etf2l-pause.sp, which tell the other modules.
  *
  * In a live match a pause belongs to the team it was started for: it is
- * taken from that team's budget, or needs the opponents' agreement, and it
- * ends by itself when its time is up. A countdown that starts within the
- * last sm_etf2l_pause_countdown seconds of a pause, for whatever reason, is
- * shortened to end with its time and nobody can cancel it: a pause never
- * runs past its limit.
+ * taken from that team's budget, or is the extra pause, or needs the
+ * opponents' agreement, and it ends by itself when its time is up. A
+ * countdown that starts within the last sm_etf2l_pause_countdown seconds of
+ * a pause, for whatever reason, is shortened to end with its time and nobody
+ * can cancel it: a pause never runs past its limit.
  * With sm_etf2l_pause_ready the players unpause through a ready vote.
  * Referees pause and unpause as outside a match.
  */
@@ -203,20 +203,26 @@ void Pause_OnMapEnd() {
 }
 
 /**
- * Pauses a live match for a team from its budget, or asks its opponents
- * when it has none. The client is the player who asked, 0 for the plugin.
+ * Pauses a live match for a team from its budget; when it has none, with
+ * the extra pause while that is available, or else asks its opponents. The
+ * client is the player who asked, 0 for the plugin.
  */
 void Pause_ForTeam(int team, PauseKind kind, int client) {
 	if (!s_CvarPausable.BoolValue || Engine_IsPaused()) {
 		return;
 	}
 	bool forMissingPlayer = kind == PauseKind_Auto;
-	if (!Budget_Has(team, kind)) {
-		Agree_Ask(team, client, forMissingPlayer);
+	if (Budget_Has(team, kind)) {
+		Budget_SpendPause(team, kind);
+		PauseGame(team, kind, client, forMissingPlayer);
 		return;
 	}
-	Budget_SpendPause(team, kind);
-	PauseGame(team, kind, client, forMissingPlayer);
+	if (Extra_IsAvailable()) {
+		Extra_Take(team);
+		PauseGame(team, PauseKind_Extra, client, forMissingPlayer);
+		return;
+	}
+	Agree_Ask(team, client, forMissingPlayer);
 }
 
 /**
@@ -350,6 +356,14 @@ static void AnnouncePause(int client) {
 			char opponents[ESCAPED_TEAM_NAME_LENGTH];
 			Match_GetEscapedTeamName(Game_OpponentOf(s_Team), opponents, sizeof(opponents));
 			ETF2L_PrintToChatAll("{highlight}%t", "Paused by agreement", opponents, team);
+		}
+		case PauseKind_Extra: {
+			if (s_ForMissingPlayer) {
+				ETF2L_PrintToChatAll("{warning}%t", "Paused automatically", team);
+			} else {
+				AnnouncePausedBy(client);
+			}
+			ETF2L_PrintToChatAll("{highlight}%t", "Extra taken", team);
 		}
 	}
 	float seconds = Budget_PauseLength();

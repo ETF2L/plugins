@@ -4,10 +4,11 @@
  * What each team may still pause on this map: a number of manual pauses, a
  * number of automatic ones, a number of both together and the seconds all
  * its pauses may last combined, each with its own cvar and without a limit
- * by default. A pause the opponents agreed to costs nothing. The budgets
- * follow the teams through a switch of sides (by roster) and start anew
- * with the map or with sm_etf2l_pause_reset or the pause panel's reset,
- * which only the console and referees may use.
+ * by default. A pause the opponents agreed to costs nothing, and so does
+ * the extra pause, which lasts its own length. The budgets follow the teams
+ * through a switch of sides (by roster) and start anew with the map or with
+ * sm_etf2l_pause_reset or the pause panel's reset, which only the console
+ * and referees may use.
  *
  * The budget also keeps the running team pause: the team it belongs to,
  * its kind, how long it may last and the clock its time is charged by. The
@@ -31,7 +32,10 @@ enum PauseKind {
 	// The plugin's pause for a team that is missing a player.
 	PauseKind_Auto,
 	// A pause the team had no budget for and its opponents agreed to.
-	PauseKind_Agreed
+	PauseKind_Agreed,
+	// The extra pause the team had no budget for and took once the match
+	// ran long enough.
+	PauseKind_Extra
 };
 
 #define NO_LIMIT -1
@@ -183,8 +187,12 @@ float Budget_PauseSecondsLeft() {
 }
 
 // The seconds a pause of the team that starts now may last, or
-// NO_TIME_LIMIT. A pause that costs no time is not held against the team's.
+// NO_TIME_LIMIT. A pause that costs no time is not held against the team's,
+// and the extra pause has its own length.
 static float LengthOf(int team, PauseKind kind) {
+	if (kind == PauseKind_Extra) {
+		return Extra_Length();
+	}
 	float single = s_CvarLength.FloatValue > 0.0 ? s_CvarLength.FloatValue : NO_TIME_LIMIT;
 	if (!IsCharged(kind)) {
 		return single;
@@ -218,7 +226,7 @@ void Budget_SpendPause(int team, PauseKind kind) {
 }
 
 // Whether a pause of the kind takes time from its team: an agreed pause
-// costs the team nothing.
+// and the extra pause cost the team nothing.
 static bool IsCharged(PauseKind kind) {
 	return kind == PauseKind_Manual || kind == PauseKind_Auto;
 }
@@ -261,12 +269,13 @@ bool Budget_MayReset(int client) {
 }
 
 /**
- * Gives both teams all their pauses back, for the client (0 for the
- * console), and tells everyone. A running team pause starts anew with the
- * time the reset gave its team.
+ * Gives both teams all their pauses and the extra pause back, for the
+ * client (0 for the console), and tells everyone. A running team pause
+ * starts anew with the time the reset gave its team.
  */
 void Budget_ResetBy(int client) {
 	Budget_Reset();
+	Extra_Reset();
 	if (s_PausingTeam != TEAM_NONE) {
 		s_ClockStart = GetEngineTime();
 		s_PauseLength = LengthOf(s_PausingTeam, s_PausingKind);
