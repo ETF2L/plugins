@@ -82,8 +82,8 @@ No other ETF2L plugin is needed. This plugin does not talk to the ETF2L API; tha
 1. Install the getopt extension.
 2. Copy `addons/sourcemod/plugins/etf2l.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
-3. Copy `translations/etf2l.phrases.txt` to `addons/sourcemod/translations/`. It has English and
-   German.
+3. Copy `translations/etf2l.phrases.txt` to `addons/sourcemod/translations/`. It has
+   every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 4. Optional: create `addons/sourcemod/configs/etf2l/branding.cfg` to present the plugins as
    another league, with its names, prefix and commands (see
    [Branding for another league](#branding-for-another-league)).
@@ -247,7 +247,7 @@ the same way without it. What changes:
 | Names, prefix `[ETF2L\|Pause]` and commands from `configs/etf2l/branding.cfg` | Only the tag: `[Pause]`, in the built-in `{etf2l}` color. `ETF2L_GetShortName` and `ETF2L_GetLongName` give `ETF2L`. |
 | Colors from `configs/etf2l/colors.cfg` | The built-in colors. |
 | Log level from `sm_etf2l_log_level` | `info`. |
-| Menu keys in the player's language (English, German) | English. |
+| Menu keys in the player's language | English. |
 | Menus opened from an entry have **0. Back** | Menus have **0. Exit**. |
 
 This makes the ETF2L plugins usable on any server: without this plugin they look and behave like

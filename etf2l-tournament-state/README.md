@@ -89,7 +89,7 @@ Between matches:
 2. Copy `addons/sourcemod/plugins/etf2l-tournament-state.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
 3. Copy `translations/etf2l-tournament-state.phrases.txt` to `addons/sourcemod/translations/`. It
-   has English and German.
+   has every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 4. Load the plugin or change the map. It writes `cfg/sourcemod/etf2l-tournament-state.cfg` on first
    start.
 

@@ -94,7 +94,7 @@ the file from the server, or run the command in the server console.
    addons/sourcemod/translations/etf2l-feedback.phrases.txt
    ```
 
-   The phrases have English and German.
+   The phrases have every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 3. Load the plugin or change the map. It has no config file.
 
 ## The report

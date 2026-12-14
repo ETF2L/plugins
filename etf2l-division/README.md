@@ -70,7 +70,7 @@ type wins: a Highlander team's server shows Highlander divisions without any set
 2. Copy `addons/sourcemod/plugins/etf2l-division.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
 3. Copy `translations/etf2l-division.phrases.txt` to `addons/sourcemod/translations/`. It has
-   English.
+   every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 4. Load the plugin or change the map. It writes `cfg/sourcemod/etf2l-division.cfg` on first start.
 
 Loaded onto a running server, it waits for the configs to run, then looks up everyone already

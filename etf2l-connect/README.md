@@ -124,7 +124,7 @@ loading.
 2. Copy the plugin's files into `addons/sourcemod/`:
    - `plugins/etf2l-connect.smx` of the [release archive](../README.md#quick-start) to `plugins/`
    - `gamedata/etf2l-connect.games.txt` to `gamedata/`
-   - `translations/etf2l-connect.phrases.txt` to `translations/`; it has English
+   - `translations/etf2l-connect.phrases.txt` to `translations/`; it has every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour))
 3. For SDR, add `-enablefakeip` to the server's command line.
 4. Start the server. The plugin writes `cfg/sourcemod/etf2l-connect.cfg` on first start.
 

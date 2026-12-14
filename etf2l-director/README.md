@@ -118,7 +118,7 @@ in [dependencies.md](../dependencies.md).
 2. Copy the plugin's files into `addons/sourcemod/`:
    - `plugins/etf2l-director.smx` of the [release archive](../README.md#quick-start) to `plugins/`
    - `gamedata/etf2l-director.games.txt` to `gamedata/`
-   - `translations/etf2l-director.phrases.txt` to `translations/`; it has English and German
+   - `translations/etf2l-director.phrases.txt` to `translations/`; it has every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour))
 3. Load the plugin or change the map. It writes `cfg/sourcemod/etf2l-director.cfg` on its first
    start.
 
@@ -345,7 +345,7 @@ player reads `You may not see the director's status.` or `Only root admins may d
 
 The answers go where the command was typed, chat or console, except a replay's result (see
 [Replaying a timeline log](#replaying-a-timeline-log)). The status has many lines, so run it in the
-console. The answers are in English and German; the help and command line errors are in English.
+console. The answers are in the asker's language; the help and command line errors are in English.
 
 `sm_etf2l_director --help` prints the help, also in the server console. A wrong command line is
 answered with an error and the help. Typed in chat, the help goes to the console and

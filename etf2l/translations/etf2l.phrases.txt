@@ -4,6 +4,13 @@
 	{
 		"en"		"This menu entry is no longer available."
 		"de"		"Diesen Menüeintrag gibt es nicht mehr."
+		"pl"		"Ta pozycja menu nie jest już dostępna."
+		"es"		"Esta opción del menú ya no está disponible."
+		"fr"		"Cette entrée du menu n'est plus disponible."
+		"pt_p"		"Esta opção do menu já não está disponível."
+		"sv"		"Det här menyvalet finns inte längre."
+		"it"		"Questa voce del menu non è più disponibile."
+		"ru"		"Этот пункт меню больше недоступен."
 	}
 	"No subcommands"
 	{
@@ -11,30 +18,72 @@
 		"#format"	"{1:s}"
 		"en"		"{1} has no subcommands for you."
 		"de"		"{1} hat keine Unterbefehle für dich."
+		"pl"		"{1} nie ma dla ciebie żadnych podkomend."
+		"es"		"{1} no tiene subcomandos para ti."
+		"fr"		"{1} n'a aucune sous-commande pour toi."
+		"pt_p"		"{1} não tem subcomandos para ti."
+		"sv"		"{1} har inga underkommandon för dig."
+		"it"		"{1} non ha sottocomandi per te."
+		"ru"		"У {1} нет доступных тебе подкоманд."
 	}
 	"No access"
 	{
 		"en"		"You do not have access to this subcommand."
 		"de"		"Du hast keinen Zugriff auf diesen Unterbefehl."
+		"pl"		"Nie masz dostępu do tej podkomendy."
+		"es"		"No tienes acceso a este subcomando."
+		"fr"		"Tu n'as pas accès à cette sous-commande."
+		"pt_p"		"Não tens acesso a este subcomando."
+		"sv"		"Du har inte tillgång till det här underkommandot."
+		"it"		"Non hai accesso a questo sottocomando."
+		"ru"		"У тебя нет доступа к этой подкоманде."
 	}
 	"Panel back"
 	{
 		"en"		"Back"
 		"de"		"Zurück"
+		"pl"		"Wstecz"
+		"es"		"Volver"
+		"fr"		"Retour"
+		"pt_p"		"Voltar"
+		"sv"		"Tillbaka"
+		"it"		"Indietro"
+		"ru"		"Назад"
 	}
 	"Panel exit"
 	{
 		"en"		"Exit"
 		"de"		"Schließen"
+		"pl"		"Wyjdź"
+		"es"		"Salir"
+		"fr"		"Quitter"
+		"pt_p"		"Sair"
+		"sv"		"Avsluta"
+		"it"		"Esci"
+		"ru"		"Выход"
 	}
 	"Panel previous"
 	{
 		"en"		"Previous"
 		"de"		"Zurück blättern"
+		"pl"		"Poprzednia"
+		"es"		"Anterior"
+		"fr"		"Précédent"
+		"pt_p"		"Anterior"
+		"sv"		"Föregående"
+		"it"		"Precedente"
+		"ru"		"Предыдущая"
 	}
 	"Panel next"
 	{
 		"en"		"Next"
 		"de"		"Weiter"
+		"pl"		"Dalej"
+		"es"		"Siguiente"
+		"fr"		"Suivant"
+		"pt_p"		"Seguinte"
+		"sv"		"Nästa"
+		"it"		"Avanti"
+		"ru"		"Далее"
 	}
 }

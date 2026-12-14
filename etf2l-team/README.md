@@ -84,8 +84,8 @@ team is a 6v6 team.
 2. Copy `addons/sourcemod/plugins/etf2l-team.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
 3. Copy `translations/etf2l-team.phrases.txt` and `translations/etf2l-common.phrases.txt` to
-   `addons/sourcemod/translations/`. The first has English, the second, shared with other ETF2L
-   plugins, English and German.
+   `addons/sourcemod/translations/`. Both have
+   every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 4. Start the server once. It writes `cfg/sourcemod/etf2l-team.cfg`.
 5. Set `sm_etf2l_team_id` and the role rights in that file, then **restart the server**. The cvars
    are locked after the first config execution; see [The cvar lock](#the-cvar-lock).

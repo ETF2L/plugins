@@ -144,7 +144,7 @@ log.
 1. Copy the plugin's files into `addons/sourcemod/`:
    - `plugins/etf2l-pause.smx` of the [release archive](../README.md#quick-start) to `plugins/`
    - `gamedata/etf2l-pause.games.txt` to `gamedata/`
-   - `translations/etf2l-pause.phrases.txt` to `translations/`; it has English
+   - `translations/etf2l-pause.phrases.txt` to `translations/`; it has every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour))
 2. Set `sv_pausable 1` in `server.cfg`.
 3. Load the plugin or change the map. It writes `cfg/sourcemod/etf2l-pause.cfg` on first start.
 

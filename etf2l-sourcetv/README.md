@@ -109,7 +109,7 @@ Where to get each dependency is in [dependencies.md](../dependencies.md).
 2. Copy `addons/sourcemod/plugins/etf2l-sourcetv.smx` of the [release archive](../README.md#quick-start) to
    `addons/sourcemod/plugins/`.
 3. Copy `translations/etf2l-sourcetv.phrases.txt` to `addons/sourcemod/translations/`. It has
-   English.
+   every language of the ETF2L plugins (see [Common behaviour](../README.md#common-behaviour)).
 4. Start the server once. The plugin writes `cfg/sourcemod/etf2l-sourcetv.cfg`.
 5. Set your demos.tf API key there (see below).
 

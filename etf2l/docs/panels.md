@@ -35,7 +35,8 @@ of it. Back on a child returns to the panel below it.
 
 A disabled item is shown greyed out and cannot be selected: its key, like a key without an item,
 shows the panel again. The labels Back, Exit, Previous and Next come from the `etf2l` plugin's
-translations in the player's language (English or German), English without the plugin.
+translations in the player's language (see
+[Common behaviour](../../README.md#common-behaviour)), English without the plugin.
 
 ## Building and showing a panel
 
