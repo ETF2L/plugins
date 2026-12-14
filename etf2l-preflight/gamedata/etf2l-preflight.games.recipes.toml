@@ -1,17 +1,46 @@
 # Copyright 2026 ETF2L Contributors, davenonymous
 #
-# Recipes for the "Offsets" of etf2l-preflight.games.txt: how
-# mm-gamedata-recipes (https://github.com/etf2l/mm-gamedata-recipes) finds
-# their Linux values in the engine binary of the current TF2 build.
+# Recipes for the "Offsets" and the Windows "Signatures" of
+# etf2l-preflight.games.txt: how mm-gamedata-recipes
+# (https://github.com/etf2l/mm-gamedata-recipes) finds their values in the
+# binaries of the current TF2 build. The Linux values come from the Linux
+# binaries alone; the Windows ones from the Windows binaries, with the Linux
+# binaries of the same build as the guide.
 
-["CBaseClient::m_nClientSlot"]
+[["CBaseClient::m_nClientSlot"]]
 # GetPlayerSlot returns it.
 library  = "engine"
 function = "_ZNK11CBaseClient13GetPlayerSlotEv"
 pattern  = '^mov eax, \[(?!ebp)\w+\+(0x[0-9a-f]+)\]\nret$'
 
-["CBaseClient::m_nEntityIndex"]
+[["CBaseClient::m_nEntityIndex"]]
 # SpawnPlayer sets it back to m_nClientSlot + 1.
 library  = "engine"
 function = "_ZN11CGameClient11SpawnPlayerEv"
 pattern  = '^add eax, 0x1\nmov \[\w+\+(0x[0-9a-f]+)\], eax$'
+
+# Windows. Every recipe below computes a "windows" or "windows64" value with the
+# Linux binary of the same build as the guide: a signature (a table without a
+# pattern), an index or an offset, or the place of a patch. A function is
+# named by its Linux symbol, by a text only it uses or by a call in another
+# function ("via"); patterns match the Windows listing.
+
+[["CBaseClient::m_nClientSlot"]]
+library = "engine"
+windows = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^mov eax, \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?inc eax$' }
+windows64 = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^mov eax, \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\]\n(?:.*\n){0,3}?inc eax$' }
+
+[["CBaseClient::m_nEntityIndex"]]
+library = "engine"
+windows = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^inc eax\n(?:.*\n){0,4}?mov \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\], eax$' }
+windows64 = { function = "_ZN11CGameClient11SpawnPlayerEv", pattern = '^inc eax\n(?:.*\n){0,4}?mov \[(?![er]sp|[er]bp)\w+\+(0x[0-9a-f]+)\], eax$' }
+
+["CBaseClient::OnRequestFullUpdate"]
+library = "engine"
+windows = {}
+windows64 = {}
+
+["CEconItemSystem::ReloadWhitelist"]
+library = "server"
+windows = {}
+windows64 = {}

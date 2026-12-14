@@ -153,7 +153,7 @@ static bool DetourFullUpdate(GameData gamedata) {
 static int OffsetOf(GameData gamedata, const char[] field) {
 	int offset = gamedata.GetOffset(field);
 	if (offset == -1) {
-		ETF2L_LogError("The gamedata %s has no offset %s for this server (Linux servers only): the demo check fails",
+		ETF2L_LogError("The gamedata %s has no offset %s for this server: the demo check fails",
 		               GAMEDATA, field);
 	}
 	return offset;

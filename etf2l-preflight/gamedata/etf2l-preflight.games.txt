@@ -1,20 +1,22 @@
 // Copyright 2026 ETF2L Contributors, davenonymous
 //
-// Gamedata for the etf2l-preflight plugin, Linux only. From the engine
+// Gamedata for the etf2l-preflight plugin, for Linux and Windows, 32-bit
+// and 64-bit. From the engine
 // binary: the function that prepares a full update for a client, detoured
 // to see a client's demo recording start, and the offsets of two fields of
 // the CBaseClient it is called on, read to tell which client that is. From
 // the server binary: the function that reads the item whitelist, detoured
-// to know which file the game loaded. The symbols are looked up in the
-// binaries, which ship with them, under the same names in the 32-bit and
-// the 64-bit build. DHooks keeps the "Functions" of all gamedata files in
+// to know which file the game loaded. On Linux the symbols are looked up in
+// the binaries, which ship with them, under the same names in the 32-bit and
+// the 64-bit build; the Windows binaries name no functions, so there each
+// function has a byte signature. DHooks keeps the "Functions" of all gamedata files in
 // one table by name, so they carry an "etf2l-preflight::" prefix to stay
 // clear of other plugins.
 //
 // The offsets are those of CBaseClient::m_nClientSlot and the int declared
 // after it, m_nEntityIndex (engine/baseclient.h). mm-gamedata-recipes
-// computes them from the engine binary with the recipes in
-// etf2l-preflight.games.recipes.toml: m_nClientSlot from
+// computes them, and the Windows signatures, from the binaries with the
+// recipes in etf2l-preflight.games.recipes.toml: m_nClientSlot from
 // CBaseClient::GetPlayerSlot, which returns it, and m_nEntityIndex from
 // CGameClient::SpawnPlayer, which sets it back to m_nClientSlot + 1.
 "Games"
@@ -27,11 +29,15 @@
 			{
 				"linux"		"12"
 				"linux64"	"24"
+				"windows"	"12"
+				"windows64"	"24"
 			}
 			"CBaseClient::m_nEntityIndex"
 			{
 				"linux"		"16"
 				"linux64"	"28"
+				"windows"	"16"
+				"windows64"	"28"
 			}
 		}
 		"Signatures"
@@ -41,12 +47,16 @@
 				"library"	"engine"
 				"linux"		"@_ZN11CBaseClient19OnRequestFullUpdateEv"
 				"linux64"	"@_ZN11CBaseClient19OnRequestFullUpdateEv"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x10\x53\x56\x8B\xF1\x33\xDB\x8B\x0D\x2A\x2A\x2A\x2A\x57\x33\xFF\x89\x5D\xF4\x89\x7D\xF0\x8B\x41\x08\x85\xC0\x74\x3B\x68\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\x68\x2A\x2A\x2A\x2A\x68\x27\x06\x00\x00"
+				"windows64"	"\x4C\x8B\xDC\x49\x89\x5B\x10\x49\x89\x6B\x18\x49\x89\x73\x20\x57\x41\x54\x41\x57"
 			}
 			"CEconItemSystem::ReloadWhitelist"
 			{
 				"library"	"server"
 				"linux"		"@_ZN15CEconItemSystem15ReloadWhitelistEv"
 				"linux64"	"@_ZN15CEconItemSystem15ReloadWhitelistEv"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x0C\x53\x56\x57\x8B\xD9"
+				"windows64"	"\x48\x89\x5C\x24\x10\x48\x89\x6C\x24\x18\x48\x89\x74\x24\x20\x41\x54\x41\x56\x41\x57\x48\x83\xEC\x30"
 			}
 		}
 		"Functions"

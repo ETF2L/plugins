@@ -92,7 +92,7 @@
 	"Demo not visible"
 	{
 		"#format"	"{1:s},{2:d}"
-		"en"		"this server cannot see whether demos are recorded (Linux servers only, see the error log)"
+		"en"		"this server cannot see whether demos are recorded (see the error log)"
 	}
 	"Demo cvar"
 	{
@@ -162,7 +162,7 @@
 	"Whitelist not visible"
 	{
 		"#format"	"{1:s},{2:d}"
-		"en"		"this server cannot see the game load its whitelist (Linux servers only, see the error log)"
+		"en"		"this server cannot see the game load its whitelist (see the error log)"
 	}
 	"Whitelist not set"
 	{

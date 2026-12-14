@@ -22,7 +22,7 @@
  * need, the same is its subcommand "preflight" and an entry of its menu.
  *
  * The demo check and the whitelist check each detour a function of the
- * server (gamedata etf2l-preflight.games.txt, Linux only); where that
+ * server (gamedata etf2l-preflight.games.txt); where that
  * fails, the check fails. Without the gamedata file the plugin does not
  * load.
  */
