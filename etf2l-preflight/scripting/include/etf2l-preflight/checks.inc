@@ -53,7 +53,7 @@ static ConVar s_CvarCheck[Check_Count];
  * Creates the cvars.
  */
 void Checks_Init() {
-	s_CvarEnforce = CreateConVar("sm_etf2l_preflight_enforce", "1",
+	s_CvarEnforce = CreateConVar("sm_etf2l_preflight_enforce", "0",
 	                             "1: a failed check blocks the ready-up, 0: the failed checks are only announced",
 	                             _, true, 0.0, true, 1.0);
 	for (int check = 0; check < view_as<int>(Check_Count); check++) {

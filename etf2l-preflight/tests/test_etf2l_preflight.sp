@@ -155,6 +155,11 @@ public void OnTestBoot(const char[] test) {
 	CreateConVar("mp_tournament_whitelist", WHITELIST);
 }
 
+// The server cfg of a server whose failed checks block the ready-up.
+public void OnConfigsExecuted() {
+	Runner.Command("sm_etf2l_preflight_enforce 1");
+}
+
 // A client that is connected but not in game yet runs a command, as
 // SourceMod dispatches one: OnClientConnected comes before
 // OnClientPutInServer.

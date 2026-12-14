@@ -1,7 +1,7 @@
 # etf2l-preflight
 
 The `etf2l-preflight` plugin checks a match server and its players when a team readies up, and
-blocks the ready-up while a check fails.
+announces the checks that fail or, if you want it, blocks the ready-up while a check fails.
 
 ## Why it exists
 
@@ -58,7 +58,7 @@ In `cfg/sourcemod/etf2l-preflight.cfg`. A value set over RCON lasts until the ne
 
 | Cvar | Default | Description |
 |---|---|---|
-| `sm_etf2l_preflight_enforce` | `1` | `1`: a failed check blocks the ready-up. `0`: warn-only. |
+| `sm_etf2l_preflight_enforce` | `0` | `1`: a failed check blocks the ready-up. `0`: warn-only. |
 | `sm_etf2l_preflight_check_demo` | `1` | `0` turns the demo check off. |
 | `sm_etf2l_preflight_check_configs` | `1` | `0` turns the configs check off. |
 | `sm_etf2l_preflight_check_afk` | `1` | `0` turns the AFK check off. |
