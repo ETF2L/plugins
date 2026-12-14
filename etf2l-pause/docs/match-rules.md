@@ -5,7 +5,7 @@ the restart that follows both teams' ready-up until the game is over, and not wh
 for players. Outside a live match every pause works as described in the
 [README](../README.md#what-changes-in-every-pause).
 
-All rules except the automatic pause are off by default.
+All rules are off by default.
 
 ## Contents
 
@@ -175,7 +175,7 @@ live, or when `sm_etf2l_pause_agree` is set to `0`.
 
 ## The automatic pause
 
-With `sm_etf2l_pause_auto 1` (the default), the game is paused for a team immediately when one of
+With `sm_etf2l_pause_auto 1` (off by default), the game is paused for a team immediately when one of
 its players goes **missing**:
 
 - by disconnecting, or

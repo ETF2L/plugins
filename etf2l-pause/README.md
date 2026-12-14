@@ -2,7 +2,7 @@
 
 The `etf2l-pause` plugin makes TF2's pause usable in a match. It freezes the players while the
 game is paused, keeps chat working, unpauses after a countdown, and lets players join a paused
-game. For matches it adds rules: an automatic pause when a player drops, and, if you want them,
+game. For matches it adds rules, if you want them: an automatic pause when a player drops,
 limited pauses per team, pauses the opponents agree to, one extra pause once a match runs long,
 and an unpause only when everyone is ready.
 
@@ -242,7 +242,7 @@ after both teams' ready-up until the game is over, and not while the game waits 
 
 | Rule | Cvars | Default |
 |---|---|---|
-| [Automatic pause when a player drops](docs/match-rules.md#the-automatic-pause) | `sm_etf2l_pause_auto`, `sm_etf2l_pause_auto_cooldown` | on |
+| [Automatic pause when a player drops](docs/match-rules.md#the-automatic-pause) | `sm_etf2l_pause_auto`, `sm_etf2l_pause_auto_cooldown` | off |
 | [Number of pauses per team and map](docs/match-rules.md#limits) | `sm_etf2l_pause_manual_limit`, `sm_etf2l_pause_auto_limit`, `sm_etf2l_pause_limit` | no limit |
 | [Length of one pause, and of all pauses together](docs/match-rules.md#length) | `sm_etf2l_pause_length`, `sm_etf2l_pause_length_total` | no limit |
 | [Extra pause once a match runs long](docs/match-rules.md#the-extra-pause) | `sm_etf2l_pause_extra`, `sm_etf2l_pause_extra_after`, `sm_etf2l_pause_extra_length` | off |
@@ -391,7 +391,7 @@ In `cfg/sourcemod/etf2l-pause.cfg`, written on first start.
 | `sm_etf2l_pause_extra_length` | `300` | Seconds the extra pause may last. At least `1`. |
 | `sm_etf2l_pause_agree` | `0` | Let a team without a pause left ask its opponents in a vote. |
 | `sm_etf2l_pause_agree_min` | `3` | Players of the other team who must agree (all of them when the team is smaller). At least `1`. |
-| `sm_etf2l_pause_auto` | `1` | Pause a match immediately for a team whose player disconnected or is timing out. |
+| `sm_etf2l_pause_auto` | `0` | Pause a match immediately for a team whose player disconnected or is timing out. |
 | `sm_etf2l_pause_auto_cooldown` | `60` | Seconds after the unpause of a team's automatic pause, or of the agreed pause asked for instead, in which its missing players pause nothing. `0` none. |
 | `sm_etf2l_pause_ready` | `0` | Unpause a match only after every player of both teams is ready. |
 

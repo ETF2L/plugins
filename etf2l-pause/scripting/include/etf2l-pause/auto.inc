@@ -38,7 +38,7 @@ static bool s_CooldownAnnounced[ROSTERS];
  * opt-out.
  */
 void Auto_Init() {
-	s_CvarEnabled = CreateConVar("sm_etf2l_pause_auto", "1",
+	s_CvarEnabled = CreateConVar("sm_etf2l_pause_auto", "0",
 	                             "Whether a match is paused at once for a team whose player disconnected or is timing out",
 	                             _, true, 0.0, true, 1.0);
 	s_CvarCooldown = CreateConVar("sm_etf2l_pause_auto_cooldown", "60",

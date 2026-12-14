@@ -139,9 +139,10 @@ public void OnTestBoot(const char[] test) {
 	Runner.MockNative("LoadFromAddress", Mock_LoadFromAddress);
 }
 
-// The server cfg of a server the plugin is for.
+// The server cfg of a server the plugin is for, with the automatic pause on.
 public void OnConfigsExecuted() {
 	Runner.Command("sv_pausable 1");
+	Runner.Command("sm_etf2l_pause_auto 1");
 }
 
 public void OnClientConnected(int client) {
