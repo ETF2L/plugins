@@ -11,6 +11,7 @@
 		"sv"		"Preflight"
 		"it"		"Preflight"
 		"ru"		"Preflight"
+		"fi"		"Preflight"
 	}
 	"Panel title"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"Förkontroller"
 		"it"		"Controlli pre-partita"
 		"ru"		"Предматчевая проверка"
+		"fi"		"Preflight-tarkistukset"
 	}
 	"Panel refresh"
 	{
@@ -35,6 +37,7 @@
 		"sv"		"Uppdatera"
 		"it"		"Aggiorna"
 		"ru"		"Обновить"
+		"fi"		"Päivitä"
 	}
 	"Heading team"
 	{
@@ -48,6 +51,7 @@
 		"sv"		"Förkontroller för {1}:"
 		"it"		"Controlli pre-partita per {1}:"
 		"ru"		"Предматчевая проверка для {1}:"
+		"fi"		"Preflight-tarkistukset tiimille {1}:"
 	}
 	"Heading both"
 	{
@@ -60,6 +64,7 @@
 		"sv"		"Förkontroller för båda lagen:"
 		"it"		"Controlli pre-partita per entrambe le squadre:"
 		"ru"		"Предматчевая проверка для обеих команд:"
+		"fi"		"Preflight-tarkistukset molemmille tiimeille:"
 	}
 	"Not enforced"
 	{
@@ -72,6 +77,7 @@
 		"sv"		"Misslyckade kontroller blockerar inte ready-up (sm_etf2l_preflight_enforce 0)."
 		"it"		"I controlli falliti non bloccano il ready-up (sm_etf2l_preflight_enforce 0)."
 		"ru"		"Проваленные проверки не блокируют готовность (sm_etf2l_preflight_enforce 0)."
+		"fi"		"Epäonnistuneet tarkistukset eivät estä ready-upia (sm_etf2l_preflight_enforce 0)."
 	}
 	"Blocked"
 	{
@@ -84,6 +90,7 @@
 		"sv"		"Ready-up blockerad. De här förkontrollerna misslyckades:"
 		"it"		"Ready-up bloccato. Questi controlli pre-partita sono falliti:"
 		"ru"		"Готовность заблокирована. Эти проверки провалены:"
+		"fi"		"Ready-up estetty. Nämä preflight-tarkistukset epäonnistuivat:"
 	}
 	"Warned"
 	{
@@ -96,6 +103,7 @@
 		"sv"		"De här förkontrollerna misslyckades (ready-up är inte blockerad):"
 		"it"		"Questi controlli pre-partita sono falliti (il ready-up non è bloccato):"
 		"ru"		"Эти проверки провалены (готовность не заблокирована):"
+		"fi"		"Nämä preflight-tarkistukset epäonnistuivat (ready-upia ei estetä):"
 	}
 	"Checklist hint"
 	{
@@ -108,6 +116,7 @@
 		"sv"		"!preflight visar alla kontroller."
 		"it"		"!preflight mostra tutti i controlli."
 		"ru"		"!preflight показывает все проверки."
+		"fi"		"!preflight näyttää kaikki tarkistukset."
 	}
 	"State passed"
 	{
@@ -120,6 +129,7 @@
 		"sv"		"OK"
 		"it"		"OK"
 		"ru"		"ОК"
+		"fi"		"OK"
 	}
 	"State failed"
 	{
@@ -132,6 +142,7 @@
 		"sv"		"MISSLYCKAD"
 		"it"		"FALLITO"
 		"ru"		"ОШИБКА"
+		"fi"		"EPÄONNISTUI"
 	}
 	"State off"
 	{
@@ -144,6 +155,7 @@
 		"sv"		"av"
 		"it"		"disattivato"
 		"ru"		"выкл."
+		"fi"		"pois"
 	}
 	"Turned off"
 	{
@@ -156,6 +168,7 @@
 		"sv"		"avstängd"
 		"it"		"disattivato"
 		"ru"		"проверка отключена"
+		"fi"		"pois päältä"
 	}
 	"More entries"
 	{
@@ -169,6 +182,7 @@
 		"sv"		"(och {1} till)"
 		"it"		"(e altri {1})"
 		"ru"		"(и ещё {1})"
+		"fi"		"(lisäksi {1})"
 	}
 	"Check demo"
 	{
@@ -181,6 +195,7 @@
 		"sv"		"Spelardemos"
 		"it"		"Demo dei giocatori"
 		"ru"		"Демо игроков"
+		"fi"		"Pelaajien demot"
 	}
 	"Check configs"
 	{
@@ -193,6 +208,7 @@
 		"sv"		"ETF2L-configar"
 		"it"		"Config ETF2L"
 		"ru"		"Конфиги ETF2L"
+		"fi"		"ETF2L-configit"
 	}
 	"Check afk"
 	{
@@ -205,6 +221,7 @@
 		"sv"		"AFK-spelare"
 		"it"		"Giocatori AFK"
 		"ru"		"AFK-игроки"
+		"fi"		"AFK-pelaajat"
 	}
 	"Check sourcetv"
 	{
@@ -217,6 +234,7 @@
 		"sv"		"SourceTV"
 		"it"		"SourceTV"
 		"ru"		"SourceTV"
+		"fi"		"SourceTV"
 	}
 	"Check plugins"
 	{
@@ -229,6 +247,7 @@
 		"sv"		"Nödvändiga plugins"
 		"it"		"Plugin richiesti"
 		"ru"		"Нужные плагины"
+		"fi"		"Vaaditut pluginit"
 	}
 	"Check whitelist"
 	{
@@ -241,6 +260,7 @@
 		"sv"		"Item-whitelist"
 		"it"		"Whitelist degli item"
 		"ru"		"Вайтлист предметов"
+		"fi"		"Item-whitelist"
 	}
 	// The phrases below say what a check found. Each takes the same two
 	// values, whether it uses them or not.
@@ -256,6 +276,7 @@
 		"sv"		"pluginet {1} körs inte på den här servern"
 		"it"		"il plugin {1} non è attivo su questo server"
 		"ru"		"плагин {1} не работает на этом сервере"
+		"fi"		"plugin {1} ei ole käynnissä tällä palvelimella"
 	}
 	"Demo not visible"
 	{
@@ -269,6 +290,7 @@
 		"sv"		"den här servern kan inte se om demos spelas in (se felloggen)"
 		"it"		"questo server non può vedere se le demo vengono registrate (guarda il log degli errori)"
 		"ru"		"сервер не видит, записываются ли демо (смотри лог ошибок)"
+		"fi"		"tämä palvelin ei näe, nauhoitetaanko demoja (katso virhelokista)"
 	}
 	"Demo cvar"
 	{
@@ -282,6 +304,7 @@
 		"sv"		"ds_enable måste vara 2 eller 3 för {1}"
 		"it"		"ds_enable deve essere 2 o 3 per {1}"
 		"ru"		"ds_enable должен быть 2 или 3 у {1}"
+		"fi"		"ds_enable-arvon täytyy olla 2 tai 3 (pelaajat: {1})"
 	}
 	"Demo not started"
 	{
@@ -295,6 +318,7 @@
 		"sv"		"ingen demoinspelning för {1} har upptäckts (återanslut för att starta en)"
 		"it"		"non risulta avviata nessuna registrazione di demo per {1} (riconnettiti per avviarne una)"
 		"ru"		"не замечено начало записи демо у {1} (переподключение запустит запись)"
+		"fi"		"demon nauhoituksen ei nähty alkavan (pelaajat: {1}; yhdistä uudelleen aloittaaksesi sen)"
 	}
 	"Configs not synced"
 	{
@@ -308,6 +332,7 @@
 		"sv"		"configarna har inte jämförts med ETF2L:s repository än"
 		"it"		"le config non sono ancora state confrontate con il repository di ETF2L"
 		"ru"		"конфиги ещё не сравнивались с репозиторием ETF2L"
+		"fi"		"configeja ei ole vielä verrattu ETF2L:n repositorioon"
 	}
 	"Configs not current"
 	{
@@ -321,6 +346,7 @@
 		"sv"		"configarna är inte de från ETF2L:s repository (se !config)"
 		"it"		"le config non sono quelle del repository di ETF2L (vedi !config)"
 		"ru"		"конфиги не совпадают с репозиторием ETF2L (смотри !config)"
+		"fi"		"configit eivät ole ETF2L:n repositorion mukaisia (katso !config)"
 	}
 	"Configs none executed"
 	{
@@ -334,6 +360,7 @@
 		"sv"		"ingen ETF2L-config har körts på den här banan"
 		"it"		"nessuna config ETF2L è stata eseguita su questa mappa"
 		"ru"		"на этой карте не выполнялся конфиг ETF2L"
+		"fi"		"tällä mapilla ei ole ajettu yhtään ETF2L-configia"
 	}
 	"Configs file missing"
 	{
@@ -347,6 +374,7 @@
 		"sv"		"servern har ingen config {1}"
 		"it"		"il server non ha la config {1}"
 		"ru"		"на сервере нет конфига {1}"
+		"fi"		"palvelimella ei ole configia {1}"
 	}
 	"Configs values differ"
 	{
@@ -360,6 +388,7 @@
 		"sv"		"{2} värden i {1} skiljer sig på servern (se sm_etf2l_configs check)"
 		"it"		"valori di {1} diversi sul server: {2} (vedi sm_etf2l_configs check)"
 		"ru"		"значений {1}, отличающихся на сервере: {2} (смотри sm_etf2l_configs check)"
+		"fi"		"palvelimella eroavia configin {1} arvoja: {2} (katso sm_etf2l_configs check)"
 	}
 	"Afk players"
 	{
@@ -373,6 +402,7 @@
 		"sv"		"AFK: {1}"
 		"it"		"AFK: {1}"
 		"ru"		"AFK: {1}"
+		"fi"		"AFK: {1}"
 	}
 	"SourceTV not running"
 	{
@@ -386,6 +416,7 @@
 		"sv"		"SourceTV finns inte på servern (tv_enable 1 och ett banbyte)"
 		"it"		"SourceTV non è sul server (tv_enable 1 e un cambio mappa)"
 		"ru"		"SourceTV нет на сервере (tv_enable 1 и смена карты)"
+		"fi"		"SourceTV ei ole palvelimella (tv_enable 1 ja mapin vaihto)"
 	}
 	"Plugins list missing"
 	{
@@ -399,6 +430,7 @@
 		"sv"		"servern har ingen {1}"
 		"it"		"il server non ha {1}"
 		"ru"		"на сервере нет {1}"
+		"fi"		"palvelimella ei ole tiedostoa {1}"
 	}
 	"Plugins list error"
 	{
@@ -412,6 +444,7 @@
 		"sv"		"rad {2} i {1} kan inte läsas"
 		"it"		"impossibile leggere la riga {2} di {1}"
 		"ru"		"не удаётся прочитать строку {2} файла {1}"
+		"fi"		"tiedoston {1} riviä {2} ei voi lukea"
 	}
 	"Plugins not running"
 	{
@@ -425,6 +458,7 @@
 		"sv"		"körs inte: {1}"
 		"it"		"non attivo: {1}"
 		"ru"		"не работает: {1}"
+		"fi"		"ei käynnissä: {1}"
 	}
 	"Plugins wrong version"
 	{
@@ -438,6 +472,7 @@
 		"sv"		"fel version: {1}"
 		"it"		"versione sbagliata: {1}"
 		"ru"		"неверная версия: {1}"
+		"fi"		"väärä versio: {1}"
 	}
 	"Whitelist not visible"
 	{
@@ -451,6 +486,7 @@
 		"sv"		"den här servern kan inte se spelet ladda sin whitelist (se felloggen)"
 		"it"		"questo server non può vedere il gioco caricare la sua whitelist (guarda il log degli errori)"
 		"ru"		"сервер не видит, как игра загружает вайтлист (смотри лог ошибок)"
+		"fi"		"tämä palvelin ei näe pelin lataavan whitelistiään (katso virhelokista)"
 	}
 	"Whitelist not set"
 	{
@@ -464,6 +500,7 @@
 		"sv"		"mp_tournament_whitelist anger ingen fil"
 		"it"		"mp_tournament_whitelist non indica nessun file"
 		"ru"		"mp_tournament_whitelist не указывает файл"
+		"fi"		"mp_tournament_whitelist ei nimeä mitään tiedostoa"
 	}
 	"Whitelist not loaded"
 	{
@@ -477,6 +514,7 @@
 		"sv"		"spelet har inte laddat {1} än (mp_tournament_restart laddar den)"
 		"it"		"il gioco non ha ancora caricato {1} (mp_tournament_restart la carica)"
 		"ru"		"игра ещё не загрузила {1} (mp_tournament_restart загрузит)"
+		"fi"		"peli ei ole vielä ladannut tiedostoa {1} (mp_tournament_restart lataa sen)"
 	}
 	"Whitelist outside tournament"
 	{
@@ -490,6 +528,7 @@
 		"sv"		"spelet läste inte {1} utanför turneringsläget och tillåter alla items (mp_tournament_restart laddar den)"
 		"it"		"il gioco non ha letto {1} fuori dalla modalità torneo e consente tutti gli item (mp_tournament_restart la carica)"
 		"ru"		"игра не прочитала {1} вне турнирного режима и разрешает все предметы (mp_tournament_restart загрузит)"
+		"fi"		"peli ei lukenut tiedostoa {1} turnaustilan ulkopuolella ja sallii kaikki itemit (mp_tournament_restart lataa sen)"
 	}
 	"Whitelist not found"
 	{
@@ -503,5 +542,6 @@
 		"sv"		"spelet hittade inte {1} och tillåter alla items"
 		"it"		"il gioco non ha trovato {1} e consente tutti gli item"
 		"ru"		"игра не нашла {1} и разрешает все предметы"
+		"fi"		"peli ei löytänyt tiedostoa {1} ja sallii kaikki itemit"
 	}
 }

@@ -11,6 +11,7 @@
 		"sv"		"Du får inte se directorns status."
 		"it"		"Non puoi vedere lo stato del director."
 		"ru"		"Тебе нельзя смотреть статус директора."
+		"fi"		"Et saa nähdä directorin tilaa."
 	}
 	"No access root"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"Bara root-admins får göra det."
 		"it"		"Solo gli admin root possono farlo."
 		"ru"		"Это могут только root-админы."
+		"fi"		"Vain root-adminit saavat tehdä sen."
 	}
 	"SourceTV inactive"
 	{
@@ -35,6 +37,7 @@
 		"sv"		"SourceTV är inte aktivt."
 		"it"		"SourceTV non è attivo."
 		"ru"		"SourceTV не активен."
+		"fi"		"SourceTV ei ole aktiivinen."
 	}
 	"Status director"
 	{
@@ -48,6 +51,7 @@
 		"sv"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
 		"it"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
 		"ru"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
+		"fi"		"enabled={1} delay={2}s lead={3}s shot_length={4}-{5}s server_tick={6} broadcast_tick={7} recording={8} timeline_log={9}"
 	}
 	"Status demo"
 	{
@@ -61,6 +65,7 @@
 		"sv"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
 		"it"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
 		"ru"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
+		"fi"		"demo_events={1} queued_broadcasts={2} tail_until={3}"
 	}
 	"Status rigs"
 	{
@@ -74,6 +79,7 @@
 		"sv"		"Kamerariggar: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
 		"it"		"Rig telecamera: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
 		"ru"		"Риги камер: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
+		"fi"		"Kamerarigit: {1} preroll={2}s max_flight={3}s snapshot_rate={4}"
 	}
 	"Status planned entities"
 	{
@@ -87,6 +93,7 @@
 		"sv"		"Entiteter för planerade riggar (kamera/siktpunkt per rigg och par): {1}"
 		"it"		"Entità dei rig pianificati (telecamera/punto di mira per rig e coppia): {1}"
 		"ru"		"Сущности запланированных ригов (камера/точка обзора на риг и пару): {1}"
+		"fi"		"Suunniteltujen rigien entiteetit (kamera/katsepiste rigiä ja paria kohden): {1}"
 	}
 	"Status planned"
 	{
@@ -100,6 +107,7 @@
 		"sv"		"Planerad bild: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
 		"it"		"Inquadratura pianificata: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
 		"ru"		"Запланированный план: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
+		"fi"		"Suunniteltu kuva: rig={1} pair={2} since_tick={3} poses_written live={4} demo={5}"
 	}
 	"Status steps"
 	{
@@ -113,6 +121,7 @@
 		"sv"		"Director-steg på den här banan: {1}, median {2} ms, p99 {3} ms, max {4} ms"
 		"it"		"Passi del director su questa mappa: {1}, mediana {2} ms, p99 {3} ms, max {4} ms"
 		"ru"		"Шаги директора на этой карте: {1}, медиана {2} мс, p99 {3} мс, макс. {4} мс"
+		"fi"		"Director-askeleet tällä mapilla: {1}, mediaani {2} ms, p99 {3} ms, maksimi {4} ms"
 	}
 	"Status shot"
 	{
@@ -126,6 +135,7 @@
 		"sv"		"Nuvarande bild: {1} target={2} camera={3} reason={4} score={5} event_tick={6} broadcast-ticks {7}-{8}"
 		"it"		"Inquadratura attuale: {1} target={2} camera={3} reason={4} score={5} event_tick={6} tick di broadcast {7}-{8}"
 		"ru"		"Текущий план: {1} target={2} camera={3} reason={4} score={5} event_tick={6} тики трансляции {7}-{8}"
+		"fi"		"Nykyinen kuva: {1} target={2} camera={3} reason={4} score={5} event_tick={6} broadcast-tickit {7}-{8}"
 	}
 	"Status no shot"
 	{
@@ -138,6 +148,7 @@
 		"sv"		"Nuvarande bild: ingen"
 		"it"		"Inquadratura attuale: nessuna"
 		"ru"		"Текущий план: нет"
+		"fi"		"Nykyinen kuva: ei mitään"
 	}
 	"Status timeline"
 	{
@@ -151,6 +162,7 @@
 		"sv"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
 		"it"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
 		"ru"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
+		"fi"		"Timeline facts={1} first_future_index={2} points={3} contested={4} frontline={5} round_active={6} cameras={7}"
 	}
 	"Status objective"
 	{
@@ -164,6 +176,7 @@
 		"sv"		"Målprov från tick {1}: contested={2} frontline={3} round_active={4}"
 		"it"		"Campione dell'obiettivo del tick {1}: contested={2} frontline={3} round_active={4}"
 		"ru"		"Выборка цели на тике {1}: contested={2} frontline={3} round_active={4}"
+		"fi"		"Tavoitenäyte tickistä {1}: contested={2} frontline={3} round_active={4}"
 	}
 	"Status point"
 	{
@@ -177,6 +190,7 @@
 		"sv"		"Punkt {1} vid {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
 		"it"		"Punto {1} in {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
 		"ru"		"Точка {1} в {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
+		"fi"		"Piste {1} kohdassa {2} {3} {4} owner={5} locked={6} camera_with_sight={7}"
 	}
 	"Status camera"
 	{
@@ -190,6 +204,7 @@
 		"sv"		"Kamera {1} vid {2} {3} {4} vinklar {5} {6} fov {7} point={8} welcome={9}"
 		"it"		"Telecamera {1} in {2} {3} {4} angoli {5} {6} fov {7} point={8} welcome={9}"
 		"ru"		"Камера {1} в {2} {3} {4} углы {5} {6} fov {7} point={8} welcome={9}"
+		"fi"		"Kamera {1} kohdassa {2} {3} {4} kulmat {5} {6} fov {7} point={8} welcome={9}"
 	}
 	"Rig spots"
 	{
@@ -203,6 +218,7 @@
 		"sv"		"{1} fria platser, första {2}, siktpunkt utanför världen {3}"
 		"it"		"{1} posizioni libere, prima {2}, punto di mira fuori dal mondo {3}"
 		"ru"		"Свободных мест: {1}, первое {2}, точка обзора вне мира: {3}"
+		"fi"		"Vapaita paikkoja: {1}, ensimmäinen {2}, katsepiste maailman ulkopuolella {3}"
 	}
 	"Replay while recording"
 	{
@@ -215,6 +231,7 @@
 		"sv"		"Ingen replay medan SourceTV spelar in: replayen håller upp servern medan den körs."
 		"it"		"Niente replay mentre SourceTV registra: il replay blocca il server finché è in esecuzione."
 		"ru"		"Реплея нет, пока SourceTV записывает: реплей блокирует сервер на время работы."
+		"fi"		"Ei replayta, kun SourceTV nauhoittaa: replay jumittaa palvelimen niin kauan kuin se on käynnissä."
 	}
 	"Replay cannot read"
 	{
@@ -228,6 +245,7 @@
 		"sv"		"Kan inte läsa {1}."
 		"it"		"Impossibile leggere {1}."
 		"ru"		"Не удаётся прочитать {1}."
+		"fi"		"Tiedostoa {1} ei voi lukea."
 	}
 	"Replay too long"
 	{
@@ -241,6 +259,7 @@
 		"sv"		"Ingen replay: tickarna i {1} spänner över mer än ett dygn."
 		"it"		"Nessun replay: i tick di {1} coprono più di un giorno."
 		"ru"		"Без реплея: тики {1} охватывают больше суток."
+		"fi"		"Ei toistettu: tiedoston {1} tickit kattavat yli vuorokauden."
 	}
 	"Replay cannot write"
 	{
@@ -254,6 +273,7 @@
 		"sv"		"Kan inte skriva {1}."
 		"it"		"Impossibile scrivere {1}."
 		"ru"		"Не удаётся записать {1}."
+		"fi"		"Tiedostoon {1} ei voi kirjoittaa."
 	}
 	"Replay other map"
 	{
@@ -267,6 +287,7 @@
 		"sv"		"Loggen spelades in på {1}; banans kameror, punkter och riggar kommer från {2}."
 		"it"		"Il log è stato registrato su {1}; telecamere della mappa, punti e rig vengono da {2}."
 		"ru"		"Лог записан на {1}; камеры карты, точки и риги взяты с {2}."
+		"fi"		"Loki nauhoitettiin mapilla {1}; mapin kamerat, pisteet ja rigit tulevat mapilta {2}."
 	}
 	"Replay finished"
 	{
@@ -280,6 +301,7 @@
 		"sv"		"Tick {1}-{2} spelades upp ({3} fakta, {4} prov, {5} målprov): {6} klipp skrivna till {7}"
 		"it"		"Tick {1}-{2} riprodotti ({3} fatti, {4} campioni, {5} campioni dell'obiettivo): {6} tagli scritti in {7}"
 		"ru"		"Тики {1}-{2} воспроизведены (фактов: {3}, выборок: {4}, выборок цели: {5}): склеек записано в {7}: {6}"
+		"fi"		"Tickit {1}-{2} toistettu (faktoja: {3}, näytteitä: {4}, tavoitenäytteitä: {5}): leikkauksia: {6}, kirjoitettu tiedostoon {7}"
 	}
 	"Replay in console"
 	{
@@ -292,5 +314,6 @@
 		"sv"		"Replayens utdata finns i din konsol."
 		"it"		"L'output del replay è nella tua console."
 		"ru"		"Вывод реплея в твоей консоли."
+		"fi"		"Replayn tuloste on konsolissasi."
 	}
 }

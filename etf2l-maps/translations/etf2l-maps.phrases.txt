@@ -11,6 +11,7 @@
 		"sv"		"6v6"
 		"it"		"6v6"
 		"ru"		"6v6"
+		"fi"		"6v6"
 	}
 	"ETF2L maps: Group 9v9"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"9v9"
 		"it"		"9v9"
 		"ru"		"9v9"
+		"fi"		"9v9"
 	}
 	"ETF2L maps: Group other"
 	{
@@ -35,6 +37,7 @@
 		"sv"		"Andra lägen"
 		"it"		"Altre modalità"
 		"ru"		"Другие режимы"
+		"fi"		"Muut pelimuodot"
 	}
 	"ETF2L maps: Groups title"
 	{
@@ -47,6 +50,7 @@
 		"sv"		"ETF2L-banor"
 		"it"		"Mappe ETF2L"
 		"ru"		"Карты ETF2L"
+		"fi"		"ETF2L-mapit"
 	}
 	"ETF2L maps: Group item"
 	{
@@ -61,6 +65,7 @@
 		"sv"		"{1} ({2} banor)"
 		"it"		"{1} ({2} mappe)"
 		"ru"		"{1} (карт: {2})"
+		"fi"		"{1} (mappeja: {2})"
 	}
 	"ETF2L maps: Maps title"
 	{
@@ -74,6 +79,7 @@
 		"sv"		"ETF2L-banor: {1}"
 		"it"		"Mappe ETF2L: {1}"
 		"ru"		"Карты ETF2L: {1}"
+		"fi"		"ETF2L-mapit: {1}"
 	}
 	"ETF2L maps: Maps title archived"
 	{
@@ -88,6 +94,7 @@
 		"sv"		"ETF2L-banor: {1}\n(arkiv: {2})"
 		"it"		"Mappe ETF2L: {1}\n(archivio: {2})"
 		"ru"		"Карты ETF2L: {1}\n(архив: {2})"
+		"fi"		"ETF2L-mapit: {1}\n(arkisto: {2})"
 	}
 	"ETF2L maps: Current map"
 	{
@@ -100,6 +107,7 @@
 		"sv"		"(nuvarande bana)"
 		"it"		"(mappa attuale)"
 		"ru"		"(текущая карта)"
+		"fi"		"(nykyinen mappi)"
 	}
 	"ETF2L maps: Not on server"
 	{
@@ -112,6 +120,7 @@
 		"sv"		"(finns inte på servern)"
 		"it"		"(non è sul server)"
 		"ru"		"(нет на сервере)"
+		"fi"		"(ei palvelimella)"
 	}
 	"ETF2L maps: Menu entry"
 	{
@@ -124,6 +133,7 @@
 		"sv"		"Banor"
 		"it"		"Mappe"
 		"ru"		"Карты"
+		"fi"		"Mapit"
 	}
 	"ETF2L maps: Loading"
 	{
@@ -136,6 +146,7 @@
 		"sv"		"Banorna hämtas från ETF2L; menyn öppnas när de är klara."
 		"it"		"Le mappe vengono caricate da ETF2L; il menu si apre quando sono pronte."
 		"ru"		"Карты загружаются с ETF2L; меню откроется, когда они будут готовы."
+		"fi"		"Mappeja ladataan ETF2L:stä; valikko aukeaa, kun ne ovat valmiina."
 	}
 	"ETF2L maps: No pools"
 	{
@@ -148,6 +159,7 @@
 		"sv"		"Banorna kunde inte hämtas från ETF2L. Försök igen senare."
 		"it"		"Non è stato possibile caricare le mappe da ETF2L. Riprova più tardi."
 		"ru"		"Не удалось загрузить карты с ETF2L. Попробуй позже."
+		"fi"		"Mappeja ei voitu ladata ETF2L:stä. Yritä myöhemmin uudelleen."
 	}
 	"ETF2L maps: No maps"
 	{
@@ -160,6 +172,7 @@
 		"sv"		"ETF2L listar inga banor just nu."
 		"it"		"ETF2L non elenca nessuna mappa al momento."
 		"ru"		"Сейчас у ETF2L нет карт в списке."
+		"fi"		"ETF2L ei listaa tällä hetkellä yhtään mappia."
 	}
 	"ETF2L maps: No access"
 	{
@@ -172,6 +185,7 @@
 		"sv"		"Du får inte byta bana."
 		"it"		"Non puoi cambiare mappa."
 		"ru"		"Тебе нельзя менять карту."
+		"fi"		"Et saa vaihtaa mappia."
 	}
 	"ETF2L maps: Map missing"
 	{
@@ -185,6 +199,7 @@
 		"sv"		"{1} finns inte på servern."
 		"it"		"{1} non è sul server."
 		"ru"		"Карты {1} нет на сервере."
+		"fi"		"{1} ei ole palvelimella."
 	}
 	"ETF2L maps: Map current"
 	{
@@ -198,6 +213,7 @@
 		"sv"		"{1} är den nuvarande banan."
 		"it"		"{1} è la mappa attuale."
 		"ru"		"{1} - текущая карта."
+		"fi"		"{1} on nykyinen mappi."
 	}
 	"ETF2L maps: Changing map"
 	{
@@ -211,6 +227,7 @@
 		"sv"		"Byter bana till {1}."
 		"it"		"Cambio mappa a {1}."
 		"ru"		"Смена карты на {1}."
+		"fi"		"Vaihdetaan mapiksi {1}."
 	}
 	"ETF2L maps: Console group"
 	{
@@ -225,6 +242,7 @@
 		"sv"		"{1}, {2} banor:"
 		"it"		"{1}, {2} mappe:"
 		"ru"		"{1}, карт: {2}:"
+		"fi"		"{1}, mappeja: {2}:"
 	}
 	"ETF2L maps: Console competition"
 	{
@@ -238,6 +256,7 @@
 		"sv"		"från {1}"
 		"it"		"da {1}"
 		"ru"		"из {1}"
+		"fi"		"kilpailusta {1}"
 	}
 	"ETF2L maps: Console competition archived"
 	{
@@ -251,6 +270,7 @@
 		"sv"		"från arkivet: {1}"
 		"it"		"dall'archivio: {1}"
 		"ru"		"из архива: {1}"
+		"fi"		"arkistosta: {1}"
 	}
 	"ETF2L maps: Start download"
 	{
@@ -263,6 +283,7 @@
 		"sv"		"(starta nedladdning...)"
 		"it"		"(avvia download...)"
 		"ru"		"(начать скачивание...)"
+		"fi"		"(aloita lataus...)"
 	}
 	"ETF2L maps: Downloading percent"
 	{
@@ -276,6 +297,7 @@
 		"sv"		"(laddar ner {1}%%)"
 		"it"		"(download {1}%%)"
 		"ru"		"(скачивание {1}%%)"
+		"fi"		"(ladataan {1}%%)"
 	}
 	"ETF2L maps: Queued"
 	{
@@ -288,6 +310,7 @@
 		"sv"		"(i kö för nedladdning)"
 		"it"		"(in coda per il download)"
 		"ru"		"(в очереди на скачивание)"
+		"fi"		"(latausjonossa)"
 	}
 	"ETF2L maps: Download all"
 	{
@@ -301,6 +324,7 @@
 		"sv"		"Ladda ner alla saknade banor ({1})"
 		"it"		"Scarica tutte le mappe mancanti ({1})"
 		"ru"		"Скачать все недостающие карты ({1})"
+		"fi"		"Lataa kaikki puuttuvat mapit ({1})"
 	}
 	"ETF2L maps: On server at"
 	{
@@ -314,6 +338,7 @@
 		"sv"		"På servern: {1}"
 		"it"		"Sul server: {1}"
 		"ru"		"На сервере: {1}"
+		"fi"		"Palvelimella: {1}"
 	}
 	"ETF2L maps: On server packed"
 	{
@@ -326,6 +351,7 @@
 		"sv"		"På servern i en workshop-, VPK- eller custom/-fil; den kan inte laddas ner igen."
 		"it"		"Sul server in un file del workshop, VPK o custom/; non può essere scaricata di nuovo."
 		"ru"		"На сервере в файле workshop, VPK или custom/; скачать карту заново нельзя."
+		"fi"		"Palvelimella workshop-, VPK- tai custom/-tiedostossa; sitä ei voi ladata uudelleen."
 	}
 	"ETF2L maps: Change to map"
 	{
@@ -338,6 +364,7 @@
 		"sv"		"Byt till den här banan"
 		"it"		"Passa a questa mappa"
 		"ru"		"Сменить на эту карту"
+		"fi"		"Vaihda tähän mappiin"
 	}
 	"ETF2L maps: Download again"
 	{
@@ -350,6 +377,7 @@
 		"sv"		"Ladda ner igen"
 		"it"		"Scarica di nuovo"
 		"ru"		"Скачать заново"
+		"fi"		"Lataa uudelleen"
 	}
 	"ETF2L maps: Progress title"
 	{
@@ -363,6 +391,7 @@
 		"sv"		"Bannedladdning {1} av {2}"
 		"it"		"Download mappa {1} di {2}"
 		"ru"		"Скачивание карты {1} из {2}"
+		"fi"		"Mapin lataus {1}/{2}"
 	}
 	"ETF2L maps: Stage probe"
 	{
@@ -375,6 +404,7 @@
 		"sv"		"Ansluter..."
 		"it"		"Connessione..."
 		"ru"		"Подключение..."
+		"fi"		"Yhdistetään..."
 	}
 	"ETF2L maps: Stage whole"
 	{
@@ -389,6 +419,7 @@
 		"sv"		"I ett stycke: {1}%%"
 		"it"		"In un unico blocco: {1}%%"
 		"ru"		"Целиком: {1}%%"
+		"fi"		"Yhtenä palana: {1}%%"
 	}
 	"ETF2L maps: Stage transfer"
 	{
@@ -402,6 +433,7 @@
 		"sv"		"{1} av {2} MB med {3} MB/s"
 		"it"		"{1} di {2} MB a {3} MB/s"
 		"ru"		"{1} из {2} МБ, {3} МБ/с"
+		"fi"		"{1}/{2} Mt, {3} Mt/s"
 	}
 	"ETF2L maps: Stage decompress"
 	{
@@ -414,6 +446,7 @@
 		"sv"		"Packar upp..."
 		"it"		"Decompressione..."
 		"ru"		"Распаковка..."
+		"fi"		"Puretaan..."
 	}
 	"ETF2L maps: Stage fastdl"
 	{
@@ -426,6 +459,7 @@
 		"sv"		"Kopierar till FastDL..."
 		"it"		"Copia sul FastDL..."
 		"ru"		"Копирование в FastDL..."
+		"fi"		"Kopioidaan FastDL:ään..."
 	}
 	"ETF2L maps: Cancel"
 	{
@@ -438,6 +472,7 @@
 		"sv"		"Avbryt nedladdningen"
 		"it"		"Annulla il download"
 		"ru"		"Отменить скачивание"
+		"fi"		"Peruuta lataus"
 	}
 	"ETF2L maps: Cancel all"
 	{
@@ -451,6 +486,7 @@
 		"sv"		"Avbryt alla {1} nedladdningar"
 		"it"		"Annulla tutti i {1} download"
 		"ru"		"Отменить все скачивания ({1})"
+		"fi"		"Peruuta kaikki lataukset ({1})"
 	}
 	"ETF2L maps: Invalid map name"
 	{
@@ -464,6 +500,7 @@
 		"sv"		"{1} är inget bannamn som kan laddas ner."
 		"it"		"{1} non è un nome di mappa che si può scaricare."
 		"ru"		"{1} - не имя карты, которую можно скачать."
+		"fi"		"{1} ei ole ladattavissa olevan mapin nimi."
 	}
 	"ETF2L maps: Already on server"
 	{
@@ -477,6 +514,7 @@
 		"sv"		"{1} finns redan på servern; ladda ner den igen med --force."
 		"it"		"{1} è già sul server; scaricala di nuovo con --force."
 		"ru"		"{1} уже есть на сервере; скачай её заново с --force."
+		"fi"		"{1} on jo palvelimella; lataa se uudelleen valinnalla --force."
 	}
 	"ETF2L maps: Downloads disabled"
 	{
@@ -489,6 +527,7 @@
 		"sv"		"Nedladdning av banor är avstängd."
 		"it"		"I download delle mappe sono disattivati."
 		"ru"		"Скачивание карт отключено."
+		"fi"		"Mappien lataukset ovat pois päältä."
 	}
 	"ETF2L maps: No download access"
 	{
@@ -501,6 +540,7 @@
 		"sv"		"Du får inte ladda ner banor."
 		"it"		"Non puoi scaricare mappe."
 		"ru"		"Тебе нельзя скачивать карты."
+		"fi"		"Et saa ladata mappeja."
 	}
 	"ETF2L maps: Already queued"
 	{
@@ -514,6 +554,7 @@
 		"sv"		"{1} laddas redan ner."
 		"it"		"{1} è già in download."
 		"ru"		"{1} уже скачивается."
+		"fi"		"{1} ladataan jo."
 	}
 	"ETF2L maps: Download queued"
 	{
@@ -527,6 +568,7 @@
 		"sv"		"{1} står i kö för nedladdning."
 		"it"		"{1} è in coda per il download."
 		"ru"		"{1} в очереди на скачивание."
+		"fi"		"{1} on latausjonossa."
 	}
 	"ETF2L maps: Missing, downloading"
 	{
@@ -540,6 +582,7 @@
 		"sv"		"{1} finns inte på servern; den laddas ner först."
 		"it"		"{1} non è sul server; prima viene scaricata."
 		"ru"		"Карты {1} нет на сервере; сначала она скачается."
+		"fi"		"{1} ei ole palvelimella; se ladataan ensin."
 	}
 	"ETF2L maps: Nothing to cancel"
 	{
@@ -552,6 +595,7 @@
 		"sv"		"Ingen bannedladdning pågår."
 		"it"		"Nessun download di mappe in corso."
 		"ru"		"Скачивание карт не идёт."
+		"fi"		"Mitään mapin latausta ei ole käynnissä."
 	}
 	"ETF2L maps: Fastdl finishing"
 	{
@@ -565,6 +609,7 @@
 		"sv"		"{1} är redan installerad; kopieringen till den lokala FastDL-servern slutförs."
 		"it"		"{1} è già installata; la sua copia sul FastDL locale sta terminando."
 		"ru"		"{1} уже установлена; копирование в локальный FastDL завершается."
+		"fi"		"{1} on jo asennettu; sen kopiointi paikalliseen FastDL:ään viimeistellään."
 	}
 	"ETF2L maps: Follow-up not found"
 	{
@@ -578,6 +623,7 @@
 		"sv"		"{1} laddades ner, men servern hittar den inte; kommandot körs en gång utan att hållas kvar igen."
 		"it"		"{1} è stata scaricata, ma il server non la trova; il comando viene eseguito una volta sola, senza un'ulteriore attesa."
 		"ru"		"{1} скачана, но сервер её не находит; команда выполнится один раз, без повторной задержки."
+		"fi"		"{1} ladattiin, mutta palvelin ei löydä sitä; komento suoritetaan kerran odottamatta uudelleen."
 	}
 	"ETF2L maps: Follow-up attached"
 	{
@@ -591,6 +637,7 @@
 		"sv"		"{1} laddas redan ner; banan byts till den så fort den är klar."
 		"it"		"{1} è già in download; la mappa cambia appena è pronta."
 		"ru"		"{1} уже скачивается; карта сменится на неё, когда она будет готова."
+		"fi"		"{1} ladataan jo; mappi vaihtuu siihen, kun se on valmis."
 	}
 	"ETF2L maps: Downloads queued"
 	{
@@ -604,6 +651,7 @@
 		"sv"		"{1} banor står i kö för nedladdning."
 		"it"		"Mappe in coda per il download: {1}."
 		"ru"		"Карт в очереди на скачивание: {1}."
+		"fi"		"Mappeja latausjonossa: {1}."
 	}
 	"ETF2L maps: All queued already"
 	{
@@ -616,6 +664,7 @@
 		"sv"		"De saknade banorna laddas redan ner."
 		"it"		"Le mappe mancanti sono già in download."
 		"ru"		"Недостающие карты уже скачиваются."
+		"fi"		"Puuttuvia mappeja ladataan jo."
 	}
 	"ETF2L maps: Downloads cancelled"
 	{
@@ -629,6 +678,7 @@
 		"sv"		"Bannedladdningar avbrutna: {1}."
 		"it"		"Download di mappe annullati: {1}."
 		"ru"		"Отменено скачиваний карт: {1}."
+		"fi"		"Mappien lataukset peruttu: {1}."
 	}
 	"ETF2L maps: Download done"
 	{
@@ -642,6 +692,7 @@
 		"sv"		"{1} har laddats ner."
 		"it"		"{1} è stata scaricata."
 		"ru"		"{1} скачана."
+		"fi"		"{1} on ladattu."
 	}
 	"ETF2L maps: Download done fastdl"
 	{
@@ -655,6 +706,7 @@
 		"sv"		"{1} har laddats ner och lagts på FastDL."
 		"it"		"{1} è stata scaricata e messa sul FastDL."
 		"ru"		"{1} скачана и выложена на FastDL."
+		"fi"		"{1} on ladattu ja siirretty FastDL:ään."
 	}
 	"ETF2L maps: Download done fastdl there"
 	{
@@ -668,6 +720,7 @@
 		"sv"		"{1} har laddats ner (FastDL har den redan)."
 		"it"		"{1} è stata scaricata (il FastDL ce l'ha già)."
 		"ru"		"{1} скачана (на FastDL она уже есть)."
+		"fi"		"{1} on ladattu (FastDL:ssä se on jo)."
 	}
 	"ETF2L maps: Fastdl failed"
 	{
@@ -681,6 +734,7 @@
 		"sv"		"{1} kunde inte läggas på FastDL; felloggen säger varför."
 		"it"		"Non è stato possibile mettere {1} sul FastDL; il log degli errori dice perché."
 		"ru"		"Не удалось выложить {1} на FastDL; причина в логе ошибок."
+		"fi"		"Mapin {1} siirto FastDL:ään epäonnistui; syy löytyy virhelokista."
 	}
 	"ETF2L maps: Download already there"
 	{
@@ -694,6 +748,7 @@
 		"sv"		"{1} finns redan på servern."
 		"it"		"{1} è già sul server."
 		"ru"		"{1} уже есть на сервере."
+		"fi"		"{1} on jo palvelimella."
 	}
 	"ETF2L maps: Download not replaceable"
 	{
@@ -707,6 +762,7 @@
 		"sv"		"{1} finns på servern i en workshop-, VPK- eller custom/-fil, som inte ersätts."
 		"it"		"{1} è sul server in un file del workshop, VPK o custom/, che non viene sostituito."
 		"ru"		"{1} есть на сервере в файле workshop, VPK или custom/, который не заменяется."
+		"fi"		"{1} on palvelimella workshop-, VPK- tai custom/-tiedostossa, jota ei korvata."
 	}
 	"ETF2L maps: Download is current map"
 	{
@@ -720,6 +776,7 @@
 		"sv"		"{1} är den nuvarande banan; dess fil ersätts inte medan den körs."
 		"it"		"{1} è la mappa attuale; il suo file non viene sostituito finché è in uso."
 		"ru"		"{1} - текущая карта; её файл не заменяется, пока она идёт."
+		"fi"		"{1} on nykyinen mappi; sen tiedostoa ei korvata sen ollessa käynnissä."
 	}
 	"ETF2L maps: Download not found"
 	{
@@ -733,6 +790,7 @@
 		"sv"		"Nedladdningsservern har inte {1}."
 		"it"		"Il server di download non ha {1}."
 		"ru"		"На сервере загрузки нет {1}."
+		"fi"		"Latauspalvelimella ei ole mappia {1}."
 	}
 	"ETF2L maps: Download too large"
 	{
@@ -746,6 +804,7 @@
 		"sv"		"{1} är större än {2} MB och laddades inte ner."
 		"it"		"{1} supera i {2} MB e non è stata scaricata."
 		"ru"		"{1} больше {2} МБ и не скачана."
+		"fi"		"{1} on suurempi kuin {2} Mt, eikä sitä ladattu."
 	}
 	"ETF2L maps: Download not a map"
 	{
@@ -759,6 +818,7 @@
 		"sv"		"Nedladdningen av {1} var ingen banfil och togs bort."
 		"it"		"Il download di {1} non è un file di mappa ed è stato eliminato."
 		"ru"		"Скачанный файл {1} - не файл карты; он удалён."
+		"fi"		"Mapin {1} lataus ei ole mappitiedosto, ja se poistettiin."
 	}
 	"ETF2L maps: Download failed"
 	{
@@ -772,5 +832,6 @@
 		"sv"		"Nedladdningen av {1} misslyckades; felloggen säger varför."
 		"it"		"Il download di {1} non è riuscito; il log degli errori dice perché."
 		"ru"		"Скачивание {1} не удалось; причина в логе ошибок."
+		"fi"		"Mapin {1} lataus epäonnistui; syy löytyy virhelokista."
 	}
 }

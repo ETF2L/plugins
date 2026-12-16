@@ -11,6 +11,7 @@
 		"sv"		"Ingen match pågår."
 		"it"		"Nessuna partita in corso."
 		"ru"		"Матч не идёт."
+		"fi"		"Ottelua ei ole käynnissä."
 	}
 	"Countdown"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"Matchen är i ready-up-nedräkningen."
 		"it"		"La partita è nel conto alla rovescia del ready-up."
 		"ru"		"Идёт обратный отсчёт готовности перед матчем."
+		"fi"		"Ottelun ready-up-lähtölaskenta on käynnissä."
 	}
 	"Running"
 	{
@@ -36,6 +38,7 @@
 		"sv"		"Matchen har pågått i {value}{1}{default}, {2}."
 		"it"		"Partita in corso da {value}{1}{default}, {2}."
 		"ru"		"Матч идёт {value}{1}{default}, {2}."
+		"fi"		"Ottelu käynnissä {value}{1}{default}, {2}."
 	}
 	"Running round over"
 	{
@@ -49,6 +52,7 @@
 		"sv"		"Matchen har pågått i {value}{1}{default}, rundan är slut, {2}."
 		"it"		"Partita in corso da {value}{1}{default}, round finito, {2}."
 		"ru"		"Матч идёт {value}{1}{default}, раунд окончен, {2}."
+		"fi"		"Ottelu käynnissä {value}{1}{default}, kierros ohi, {2}."
 	}
 	"One round played"
 	{
@@ -62,6 +66,7 @@
 		"sv"		"{1} runda spelad"
 		"it"		"{1} round giocato"
 		"ru"		"сыгран {1} раунд"
+		"fi"		"{1} kierros pelattu"
 	}
 	"Rounds played"
 	{
@@ -75,6 +80,7 @@
 		"sv"		"{1} rundor spelade"
 		"it"		"{1} round giocati"
 		"ru"		"сыграно раундов: {1}"
+		"fi"		"{1} kierrosta pelattu"
 	}
 	"Time left"
 	{
@@ -88,6 +94,7 @@
 		"sv"		"{value}{1}{default} kvar av tidsgränsen."
 		"it"		"Mancano {value}{1}{default} al limite di tempo."
 		"ru"		"До лимита времени осталось {value}{1}{default}."
+		"fi"		"Aikarajaa jäljellä {value}{1}{default}."
 	}
 	"No time limit"
 	{
@@ -100,6 +107,7 @@
 		"sv"		"Ingen tidsgräns."
 		"it"		"Nessun limite di tempo."
 		"ru"		"Без лимита времени."
+		"fi"		"Ei aikarajaa."
 	}
 	"Win condition met"
 	{
@@ -112,5 +120,6 @@
 		"sv"		"Ett vinstvillkor är uppfyllt: matchen tar slut efter den här rundan."
 		"it"		"Una condizione di vittoria è soddisfatta: la partita finisce dopo questo round."
 		"ru"		"Условие победы выполнено: матч закончится после этого раунда."
+		"fi"		"Voittoehto on täyttynyt: ottelu päättyy tämän kierroksen jälkeen."
 	}
 }

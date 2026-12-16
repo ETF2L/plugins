@@ -11,6 +11,7 @@
 		"sv"		"Det här menyvalet finns inte längre."
 		"it"		"Questa voce del menu non è più disponibile."
 		"ru"		"Этот пункт меню больше недоступен."
+		"fi"		"Tämä valikon kohta ei ole enää käytettävissä."
 	}
 	"No subcommands"
 	{
@@ -25,6 +26,7 @@
 		"sv"		"{1} har inga underkommandon för dig."
 		"it"		"{1} non ha sottocomandi per te."
 		"ru"		"У {1} нет доступных тебе подкоманд."
+		"fi"		"Komennolla {1} ei ole alikomentoja sinulle."
 	}
 	"No access"
 	{
@@ -37,6 +39,7 @@
 		"sv"		"Du har inte tillgång till det här underkommandot."
 		"it"		"Non hai accesso a questo sottocomando."
 		"ru"		"У тебя нет доступа к этой подкоманде."
+		"fi"		"Sinulla ei ole oikeutta tähän alikomentoon."
 	}
 	"Panel back"
 	{
@@ -49,6 +52,7 @@
 		"sv"		"Tillbaka"
 		"it"		"Indietro"
 		"ru"		"Назад"
+		"fi"		"Takaisin"
 	}
 	"Panel exit"
 	{
@@ -61,6 +65,7 @@
 		"sv"		"Avsluta"
 		"it"		"Esci"
 		"ru"		"Выход"
+		"fi"		"Poistu"
 	}
 	"Panel previous"
 	{
@@ -73,6 +78,7 @@
 		"sv"		"Föregående"
 		"it"		"Precedente"
 		"ru"		"Предыдущая"
+		"fi"		"Edellinen"
 	}
 	"Panel next"
 	{
@@ -85,5 +91,6 @@
 		"sv"		"Nästa"
 		"it"		"Avanti"
 		"ru"		"Далее"
+		"fi"		"Seuraava"
 	}
 }

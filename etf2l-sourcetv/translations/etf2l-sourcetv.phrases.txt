@@ -12,6 +12,7 @@
 		"sv"		"Inspelning startad: {1}"
 		"it"		"Registrazione avviata: {1}"
 		"ru"		"Запись начата: {1}"
+		"fi"		"Nauhoitus aloitettu: {1}"
 	}
 	"Recording stopped"
 	{
@@ -25,6 +26,7 @@
 		"sv"		"Inspelning stoppad: {1} ({2} rundor, {3})"
 		"it"		"Registrazione fermata: {1} ({2} round, {3})"
 		"ru"		"Запись остановлена: {1} (раундов: {2}, {3})"
+		"fi"		"Nauhoitus pysäytetty: {1} (kierroksia: {2}, {3})"
 	}
 	"Foreign recording stopped"
 	{
@@ -38,6 +40,7 @@
 		"sv"		"Inspelning stoppad: {1} ({2})"
 		"it"		"Registrazione fermata: {1} ({2})"
 		"ru"		"Запись остановлена: {1} ({2})"
+		"fi"		"Nauhoitus pysäytetty: {1} ({2})"
 	}
 	"Recording discarded"
 	{
@@ -51,6 +54,7 @@
 		"sv"		"Matchen återställdes, {1} kasserades (under {2} sekunder)"
 		"it"		"La partita è stata resettata, {1} scartata (meno di {2} secondi)"
 		"ru"		"Матч сброшен, демо {1} удалено (меньше {2} с)"
+		"fi"		"Ottelu nollattiin, {1} hylättiin (alle {2} sekunnin mittainen)"
 	}
 	"Recording failed"
 	{
@@ -63,6 +67,7 @@
 		"sv"		"Kunde inte starta inspelningen, se konsolen för detaljer"
 		"it"		"Impossibile avviare la registrazione, dettagli in console"
 		"ru"		"Не удалось начать запись, подробности в консоли"
+		"fi"		"Nauhoitusta ei voitu aloittaa, katso lisätiedot konsolista"
 	}
 	"SourceTV inactive"
 	{
@@ -75,6 +80,7 @@
 		"sv"		"SourceTV är inte aktivt, inget spelas in"
 		"it"		"SourceTV non è attivo, non viene registrato nulla"
 		"ru"		"SourceTV не активен, ничего не записывается"
+		"fi"		"SourceTV ei ole aktiivinen, mitään ei nauhoiteta"
 	}
 	"Match being recorded"
 	{
@@ -87,6 +93,7 @@
 		"sv"		"En match spelas in, inspelningen slutar med matchen"
 		"it"		"È in corso la registrazione di una partita, la registrazione si ferma con la partita"
 		"ru"		"Идёт запись матча, она остановится вместе с матчем"
+		"fi"		"Ottelua nauhoitetaan, nauhoitus päättyy ottelun mukana"
 	}
 	"Use record stop"
 	{
@@ -99,6 +106,7 @@
 		"sv"		"En manuell inspelning pågår, stoppa den med sm_etf2l_sourcetv stop"
 		"it"		"È in corso una registrazione manuale, fermala con sm_etf2l_sourcetv stop"
 		"ru"		"Идёт ручная запись, останови её через sm_etf2l_sourcetv stop"
+		"fi"		"Manuaalinen nauhoitus on käynnissä, pysäytä se komennolla sm_etf2l_sourcetv stop"
 	}
 	"Already recording"
 	{
@@ -112,6 +120,7 @@
 		"sv"		"Spelar redan in {1}"
 		"it"		"{1} è già in registrazione"
 		"ru"		"Уже идёт запись {1}"
+		"fi"		"Nauhoitetaan jo: {1}"
 	}
 	"Not recording"
 	{
@@ -124,6 +133,7 @@
 		"sv"		"Inget spelas in"
 		"it"		"Non si sta registrando nulla"
 		"ru"		"Сейчас ничего не записывается"
+		"fi"		"Mitään ei nauhoiteta"
 	}
 	"No access start"
 	{
@@ -136,6 +146,7 @@
 		"sv"		"Du måste vara admin för att spela in demos manuellt"
 		"it"		"Devi essere admin per registrare demo manualmente"
 		"ru"		"Нужно быть админом, чтобы записывать демо вручную"
+		"fi"		"Sinun täytyy olla admin aloittaaksesi demojen nauhoituksen manuaalisesti"
 	}
 	"No access stop"
 	{
@@ -148,6 +159,7 @@
 		"sv"		"Du måste vara admin för att stoppa demoinspelningar"
 		"it"		"Devi essere admin per fermare la registrazione delle demo"
 		"ru"		"Нужно быть админом, чтобы останавливать запись демо"
+		"fi"		"Sinun täytyy olla admin pysäyttääksesi demojen nauhoituksen"
 	}
 	"No access list"
 	{
@@ -160,6 +172,7 @@
 		"sv"		"Du måste vara admin för att lista demos"
 		"it"		"Devi essere admin per elencare le demo"
 		"ru"		"Нужно быть админом, чтобы смотреть список демо"
+		"fi"		"Sinun täytyy olla admin listataksesi demot"
 	}
 	"No access upload"
 	{
@@ -172,6 +185,7 @@
 		"sv"		"Du måste vara admin för att ladda upp demos"
 		"it"		"Devi essere admin per caricare demo"
 		"ru"		"Нужно быть админом, чтобы заливать демо"
+		"fi"		"Sinun täytyy olla admin lähettääksesi demoja"
 	}
 	"No access set uploaded"
 	{
@@ -184,6 +198,7 @@
 		"sv"		"Du måste vara admin för att markera demos som uppladdade"
 		"it"		"Devi essere admin per segnare demo come caricate"
 		"ru"		"Нужно быть админом, чтобы отмечать демо как залитые"
+		"fi"		"Sinun täytyy olla admin merkitäksesi demoja lähetetyiksi"
 	}
 	"No access set not uploaded"
 	{
@@ -196,6 +211,7 @@
 		"sv"		"Du måste vara admin för att markera demos som inte uppladdade"
 		"it"		"Devi essere admin per segnare demo come non caricate"
 		"ru"		"Нужно быть админом, чтобы отмечать демо как не залитые"
+		"fi"		"Sinun täytyy olla admin merkitäksesi demoja lähettämättömiksi"
 	}
 	"Kind match"
 	{
@@ -208,6 +224,7 @@
 		"sv"		"match"
 		"it"		"partita"
 		"ru"		"матч"
+		"fi"		"ottelu"
 	}
 	"Kind manual"
 	{
@@ -220,6 +237,7 @@
 		"sv"		"manuell"
 		"it"		"manuale"
 		"ru"		"вручную"
+		"fi"		"manuaalinen"
 	}
 	"Status recording"
 	{
@@ -233,6 +251,7 @@
 		"sv"		"Spelar in ({1}): {2}"
 		"it"		"Registrazione ({1}): {2}"
 		"ru"		"Запись ({1}): {2}"
+		"fi"		"Nauhoitetaan ({1}): {2}"
 	}
 	"Status details"
 	{
@@ -246,6 +265,7 @@
 		"sv"		"{1}, startad {2} (för {3} sedan), {4} rundor"
 		"it"		"{1}, avviata alle {2} ({3} fa), {4} round"
 		"ru"		"{1}, начата в {2} ({3} назад), раундов: {4}"
+		"fi"		"{1}, aloitettu {2} ({3} sitten), kierroksia: {4}"
 	}
 	"Status stopping"
 	{
@@ -258,6 +278,7 @@
 		"sv"		"Matchen är slut, inspelningen stoppas om en stund"
 		"it"		"La partita è finita, la registrazione si ferma tra un attimo"
 		"ru"		"Матч окончен, запись сейчас остановится"
+		"fi"		"Ottelu on ohi, nauhoitus pysähtyy hetken päästä"
 	}
 	"Status idle"
 	{
@@ -270,6 +291,7 @@
 		"sv"		"Ingen inspelning"
 		"it"		"Nessuna registrazione"
 		"ru"		"Запись не идёт"
+		"fi"		"Ei nauhoitusta"
 	}
 	"Status idle foreign"
 	{
@@ -283,6 +305,7 @@
 		"sv"		"Ingen inspelning (annan inspelning: {1})"
 		"it"		"Nessuna registrazione (registrazione esterna: {1})"
 		"ru"		"Запись не идёт (сторонняя запись: {1})"
+		"fi"		"Ei nauhoitusta (muu nauhoitus: {1})"
 	}
 	"Status last uploaded"
 	{
@@ -296,6 +319,7 @@
 		"sv"		"Senaste demo: {1}, uppladdad till {2}"
 		"it"		"Ultima demo: {1}, caricata su {2}"
 		"ru"		"Последнее демо: {1}, залито на {2}"
+		"fi"		"Viimeisin demo: {1}, lähetetty osoitteeseen {2}"
 	}
 	"Status last uploaded without url"
 	{
@@ -309,6 +333,7 @@
 		"sv"		"Senaste demo: {1}, uppladdad"
 		"it"		"Ultima demo: {1}, caricata"
 		"ru"		"Последнее демо: {1}, залито"
+		"fi"		"Viimeisin demo: {1}, lähetetty"
 	}
 	"Status last not uploaded"
 	{
@@ -322,6 +347,7 @@
 		"sv"		"Senaste demo: {1}, inte uppladdad"
 		"it"		"Ultima demo: {1}, non caricata"
 		"ru"		"Последнее демо: {1}, не залито"
+		"fi"		"Viimeisin demo: {1}, ei lähetetty"
 	}
 	"State uploaded"
 	{
@@ -335,6 +361,7 @@
 		"sv"		"[uppladdad {1}]"
 		"it"		"[caricata {1}]"
 		"ru"		"[залито {1}]"
+		"fi"		"[lähetetty {1}]"
 	}
 	"State uploaded without url"
 	{
@@ -347,6 +374,7 @@
 		"sv"		"[uppladdad]"
 		"it"		"[caricata]"
 		"ru"		"[залито]"
+		"fi"		"[lähetetty]"
 	}
 	"State recording"
 	{
@@ -359,6 +387,7 @@
 		"sv"		"[spelar in]"
 		"it"		"[in registrazione]"
 		"ru"		"[идёт запись]"
+		"fi"		"[nauhoitetaan]"
 	}
 	"State uploading"
 	{
@@ -371,6 +400,7 @@
 		"sv"		"[laddas upp]"
 		"it"		"[in caricamento]"
 		"ru"		"[заливается]"
+		"fi"		"[lähetetään]"
 	}
 	"Tag uploaded"
 	{
@@ -383,6 +413,7 @@
 		"sv"		"[up]"
 		"it"		"[up]"
 		"ru"		"[up]"
+		"fi"		"[up]"
 	}
 	"Tag compressed"
 	{
@@ -396,6 +427,7 @@
 		"sv"		"[{1}]"
 		"it"		"[{1}]"
 		"ru"		"[{1}]"
+		"fi"		"[{1}]"
 	}
 	"Tag recording"
 	{
@@ -408,6 +440,7 @@
 		"sv"		"[rec]"
 		"it"		"[rec]"
 		"ru"		"[rec]"
+		"fi"		"[rec]"
 	}
 	"Tag uploading"
 	{
@@ -420,6 +453,7 @@
 		"sv"		"[busy]"
 		"it"		"[busy]"
 		"ru"		"[busy]"
+		"fi"		"[busy]"
 	}
 	"List empty"
 	{
@@ -432,6 +466,7 @@
 		"sv"		"Inga demos hittades"
 		"it"		"Nessuna demo trovata"
 		"ru"		"Демо не найдены"
+		"fi"		"Demoja ei löytynyt"
 	}
 	"Upload menu empty"
 	{
@@ -444,6 +479,7 @@
 		"sv"		"Inga demos kvar att ladda upp"
 		"it"		"Nessuna demo rimasta da caricare"
 		"ru"		"Больше нет демо для заливки"
+		"fi"		"Lähetettäviä demoja ei ole jäljellä"
 	}
 	"Menu list title"
 	{
@@ -456,6 +492,7 @@
 		"sv"		"Demos"
 		"it"		"Demo"
 		"ru"		"Демо"
+		"fi"		"Demot"
 	}
 	"Menu upload title"
 	{
@@ -468,6 +505,7 @@
 		"sv"		"Ladda upp en demo till demos.tf"
 		"it"		"Carica una demo su demos.tf"
 		"ru"		"Залить демо на demos.tf"
+		"fi"		"Lähetä demo demos.tf:ään"
 	}
 	"Menu demo upload"
 	{
@@ -480,6 +518,7 @@
 		"sv"		"Ladda upp"
 		"it"		"Carica"
 		"ru"		"Залить"
+		"fi"		"Lähetä"
 	}
 	"Menu demo set uploaded"
 	{
@@ -492,6 +531,7 @@
 		"sv"		"Markera som uppladdad"
 		"it"		"Segna come caricata"
 		"ru"		"Отметить как залитое"
+		"fi"		"Merkitse lähetetyksi"
 	}
 	"Menu demo set not uploaded"
 	{
@@ -504,6 +544,7 @@
 		"sv"		"Markera som inte uppladdad"
 		"it"		"Segna come non caricata"
 		"ru"		"Отметить как не залитое"
+		"fi"		"Merkitse lähettämättömäksi"
 	}
 	"Uploading"
 	{
@@ -517,6 +558,7 @@
 		"sv"		"Laddar upp demon {1}"
 		"it"		"Caricamento della demo {1}"
 		"ru"		"Заливаю демо {1}"
+		"fi"		"Lähetetään demoa {1}"
 	}
 	"Uploaded"
 	{
@@ -530,6 +572,7 @@
 		"sv"		"Demo uppladdad: {1}"
 		"it"		"Demo caricata: {1}"
 		"ru"		"Демо залито: {1}"
+		"fi"		"Demo lähetetty: {1}"
 	}
 	"Upload failed"
 	{
@@ -542,6 +585,7 @@
 		"sv"		"Kunde inte ladda upp demon, se konsolen för detaljer"
 		"it"		"Impossibile caricare la demo, dettagli in console"
 		"ru"		"Не удалось залить демо, подробности в консоли"
+		"fi"		"Demoa ei voitu lähettää, katso lisätiedot konsolista"
 	}
 	"Upload hint"
 	{
@@ -555,6 +599,7 @@
 		"sv"		"Ladda upp {1} med !record upload"
 		"it"		"Carica {1} con !record upload"
 		"ru"		"Залей {1} через !record upload"
+		"fi"		"Lähetä {1} komennolla !record upload"
 	}
 	"Upload already"
 	{
@@ -568,6 +613,7 @@
 		"sv"		"{1} är redan uppladdad: {2}"
 		"it"		"{1} è già caricata: {2}"
 		"ru"		"{1} уже залито: {2}"
+		"fi"		"{1} on jo lähetetty: {2}"
 	}
 	"Upload already without url"
 	{
@@ -581,6 +627,7 @@
 		"sv"		"{1} är redan uppladdad"
 		"it"		"{1} è già caricata"
 		"ru"		"{1} уже залито"
+		"fi"		"{1} on jo lähetetty"
 	}
 	"Set uploaded"
 	{
@@ -594,6 +641,7 @@
 		"sv"		"{1} är nu markerad som uppladdad"
 		"it"		"{1} ora è segnata come caricata"
 		"ru"		"{1} теперь отмечено как залитое"
+		"fi"		"{1} on nyt merkitty lähetetyksi"
 	}
 	"Set all uploaded"
 	{
@@ -607,6 +655,7 @@
 		"sv"		"{1} demos är nu markerade som uppladdade"
 		"it"		"Demo segnate come caricate: {1}"
 		"ru"		"Отмечено как залитые демо: {1}"
+		"fi"		"Demoja merkitty lähetetyiksi: {1}"
 	}
 	"Set uploaded needs demo"
 	{
@@ -619,6 +668,7 @@
 		"sv"		"Ange en demo eller använd --all"
 		"it"		"Indica una demo o usa --all"
 		"ru"		"Укажи демо или используй --all"
+		"fi"		"Anna demon nimi tai käytä valintaa --all"
 	}
 	"Set uploaded demo and all"
 	{
@@ -631,6 +681,7 @@
 		"sv"		"Ange en demo eller använd --all, inte båda"
 		"it"		"Indica una demo o usa --all, non entrambe"
 		"ru"		"Укажи демо или используй --all, но не то и другое"
+		"fi"		"Anna demon nimi tai käytä valintaa --all, ei molempia"
 	}
 	"Set not uploaded"
 	{
@@ -644,6 +695,7 @@
 		"sv"		"{1} är inte längre markerad som uppladdad"
 		"it"		"{1} non è più segnata come caricata"
 		"ru"		"{1} больше не отмечено как залитое"
+		"fi"		"{1} ei ole enää merkitty lähetetyksi"
 	}
 	"Not uploaded"
 	{
@@ -657,6 +709,7 @@
 		"sv"		"{1} är inte uppladdad"
 		"it"		"{1} non è caricata"
 		"ru"		"{1} не залито"
+		"fi"		"{1} ei ole lähetetty"
 	}
 	"Upload busy"
 	{
@@ -670,6 +723,7 @@
 		"sv"		"{1} laddas upp just nu"
 		"it"		"{1} è in caricamento"
 		"ru"		"{1} сейчас заливается"
+		"fi"		"{1} on lähetyksessä"
 	}
 	"Upload recording"
 	{
@@ -683,6 +737,7 @@
 		"sv"		"{1} spelas fortfarande in"
 		"it"		"{1} è ancora in registrazione"
 		"ru"		"{1} ещё записывается"
+		"fi"		"{1} on vielä nauhoituksessa"
 	}
 	"Upload not found"
 	{
@@ -696,6 +751,7 @@
 		"sv"		"Ingen demo {1} i listan"
 		"it"		"Nessuna demo {1} nell'elenco"
 		"ru"		"В списке нет демо {1}"
+		"fi"		"Demoa {1} ei ole listassa"
 	}
 	"No access mapchange"
 	{
@@ -708,6 +764,7 @@
 		"sv"		"Du måste vara admin för att styra banbytet"
 		"it"		"Devi essere admin per controllare il cambio mappa"
 		"ru"		"Нужно быть админом, чтобы управлять сменой карты"
+		"fi"		"Sinun täytyy olla admin hallitaksesi mapin vaihtoa"
 	}
 	"No map change pending"
 	{
@@ -720,6 +777,7 @@
 		"sv"		"Inget banbyte väntar på SourceTV"
 		"it"		"Nessun cambio mappa è in attesa di SourceTV"
 		"ru"		"Нет смены карты, ждущей SourceTV"
+		"fi"		"Mikään mapin vaihto ei odota SourceTV:tä"
 	}
 	"Map change waiting"
 	{
@@ -733,6 +791,7 @@
 		"sv"		"Byter bana till {1} om {2} sekunder, väntar på SourceTV"
 		"it"		"Cambio mappa a {1} tra {2} secondi, in attesa di SourceTV"
 		"ru"		"Смена карты на {1} через {2} с, ждём SourceTV"
+		"fi"		"Vaihdetaan mapiksi {1} {2} sekunnin kuluttua, odotetaan SourceTV:tä"
 	}
 	"Map change replaced"
 	{
@@ -746,6 +805,7 @@
 		"sv"		"Byter till {1} i stället, om {2} sekunder"
 		"it"		"Cambio mappa a {1} invece, tra {2} secondi"
 		"ru"		"Вместо этого смена на {1} через {2} с"
+		"fi"		"Vaihdetaan sen sijaan mapiksi {1}, {2} sekunnin kuluttua"
 	}
 	"Map change cancelled"
 	{
@@ -759,6 +819,7 @@
 		"sv"		"Banbyte till {1} avbrutet"
 		"it"		"Cambio mappa a {1} annullato"
 		"ru"		"Смена карты на {1} отменена"
+		"fi"		"Mapin vaihto mapiksi {1} peruttu"
 	}
 	"Map change now"
 	{
@@ -772,6 +833,7 @@
 		"sv"		"Byter bana till {1} nu"
 		"it"		"Cambio mappa a {1} ora"
 		"ru"		"Смена карты на {1} сейчас"
+		"fi"		"Vaihdetaan mapiksi {1} nyt"
 	}
 	"Map change without viewers"
 	{
@@ -785,6 +847,7 @@
 		"sv"		"Ingen tittar på SourceTV, byter bana till {1} nu"
 		"it"		"Nessuno guarda SourceTV, cambio mappa a {1} ora"
 		"ru"		"SourceTV никто не смотрит, смена карты на {1} сейчас"
+		"fi"		"Kukaan ei katso SourceTV:tä, vaihdetaan mapiksi {1} nyt"
 	}
 	"Map change viewers left"
 	{
@@ -798,6 +861,7 @@
 		"sv"		"Den sista SourceTV-tittaren gick, byter bana till {1} nu"
 		"it"		"L'ultimo spettatore di SourceTV è uscito, cambio mappa a {1} ora"
 		"ru"		"Последний зритель SourceTV ушёл, смена карты на {1} сейчас"
+		"fi"		"Viimeinen SourceTV-katsoja lähti, vaihdetaan mapiksi {1} nyt"
 	}
 	"Map change hint"
 	{
@@ -811,6 +875,7 @@
 		"sv"		"Banbyte om {1} sekunder..."
 		"it"		"Cambio mappa tra {1} secondi..."
 		"ru"		"Смена карты через {1} с..."
+		"fi"		"Mappi vaihtuu {1} sekunnin kuluttua..."
 	}
 	"Fix slot reload"
 	{
@@ -823,6 +888,7 @@
 		"sv"		"SourceTV aktiverades, laddar om banan så att SourceTV kan ansluta"
 		"it"		"SourceTV è stato attivato, la mappa viene ricaricata perché possa entrare"
 		"ru"		"SourceTV включён, карта перезагружается, чтобы он мог подключиться"
+		"fi"		"SourceTV otettiin käyttöön, mappi ladataan uudelleen, jotta SourceTV voi liittyä"
 	}
 	"Compressed"
 	{
@@ -836,6 +902,7 @@
 		"sv"		"Demon komprimerades till {1} ({2})"
 		"it"		"Demo compressa in {1} ({2})"
 		"ru"		"Демо сжато в {1} ({2})"
+		"fi"		"Demo pakattiin: {1} ({2})"
 	}
 	"Compression failed"
 	{
@@ -848,6 +915,7 @@
 		"sv"		"Kunde inte komprimera demon, se konsolen för detaljer"
 		"it"		"Impossibile comprimere la demo, dettagli in console"
 		"ru"		"Не удалось сжать демо, подробности в консоли"
+		"fi"		"Demoa ei voitu pakata, katso lisätiedot konsolista"
 	}
 	"State compressed"
 	{
@@ -860,6 +928,7 @@
 		"sv"		"[komprimerad, smarchive inte laddat]"
 		"it"		"[compressa, smarchive non caricata]"
 		"ru"		"[сжато, smarchive не загружен]"
+		"fi"		"[pakattu, smarchive ei ladattu]"
 	}
 	"Upload compressed"
 	{
@@ -873,6 +942,7 @@
 		"sv"		"{1} är komprimerad, och tillägget smarchive, som packar upp den för demos.tf, är inte laddat"
 		"it"		"{1} è compressa, e l'estensione smarchive, che la decomprime per demos.tf, non è caricata"
 		"ru"		"{1} сжато, а расширение smarchive, которое распаковывает его для demos.tf, не загружено"
+		"fi"		"{1} on pakattu, eikä smarchive-laajennus, joka purkaa sen demos.tf:ää varten, ole ladattuna"
 	}
 	"Menu entry"
 	{
@@ -885,6 +955,7 @@
 		"sv"		"SourceTV"
 		"it"		"SourceTV"
 		"ru"		"SourceTV"
+		"fi"		"SourceTV"
 	}
 	"Menu title"
 	{
@@ -897,6 +968,7 @@
 		"sv"		"SourceTV"
 		"it"		"SourceTV"
 		"ru"		"SourceTV"
+		"fi"		"SourceTV"
 	}
 	"Menu start"
 	{
@@ -909,6 +981,7 @@
 		"sv"		"Starta en manuell inspelning"
 		"it"		"Avvia una registrazione manuale"
 		"ru"		"Начать ручную запись"
+		"fi"		"Aloita manuaalinen nauhoitus"
 	}
 	"Menu stop"
 	{
@@ -921,6 +994,7 @@
 		"sv"		"Stoppa den manuella inspelningen"
 		"it"		"Ferma la registrazione manuale"
 		"ru"		"Остановить ручную запись"
+		"fi"		"Pysäytä manuaalinen nauhoitus"
 	}
 	"Menu match recording"
 	{
@@ -933,6 +1007,7 @@
 		"sv"		"Spelar in matchen (slutar med den)"
 		"it"		"Registrazione della partita (si ferma con essa)"
 		"ru"		"Идёт запись матча (остановится вместе с ним)"
+		"fi"		"Ottelua nauhoitetaan (päättyy sen mukana)"
 	}
 	"Menu demos"
 	{
@@ -945,6 +1020,7 @@
 		"sv"		"Demos"
 		"it"		"Demo"
 		"ru"		"Демо"
+		"fi"		"Demot"
 	}
 	"Menu upload"
 	{
@@ -957,6 +1033,7 @@
 		"sv"		"Ladda upp en demo till demos.tf"
 		"it"		"Carica una demo su demos.tf"
 		"ru"		"Залить демо на demos.tf"
+		"fi"		"Lähetä demo demos.tf:ään"
 	}
 	"Menu map change now"
 	{
@@ -969,6 +1046,7 @@
 		"sv"		"Byt bana nu"
 		"it"		"Cambia mappa ora"
 		"ru"		"Сменить карту сейчас"
+		"fi"		"Vaihda mappi nyt"
 	}
 	"Menu map change cancel"
 	{
@@ -981,6 +1059,7 @@
 		"sv"		"Avbryt banbytet"
 		"it"		"Annulla il cambio mappa"
 		"ru"		"Отменить смену карты"
+		"fi"		"Peru mapin vaihto"
 	}
 	"Menu refresh"
 	{
@@ -993,6 +1072,7 @@
 		"sv"		"Uppdatera"
 		"it"		"Aggiorna"
 		"ru"		"Обновить"
+		"fi"		"Päivitä"
 	}
 	"Compression unavailable"
 	{
@@ -1005,5 +1085,6 @@
 		"sv"		"Tillägget smarchive är inte laddat, demos komprimeras inte efter uppladdningen"
 		"it"		"L'estensione smarchive non è caricata, le demo non vengono compresse dopo il caricamento"
 		"ru"		"Расширение smarchive не загружено, демо не сжимаются после заливки"
+		"fi"		"smarchive-laajennus ei ole ladattuna, demoja ei pakata lähetyksen jälkeen"
 	}
 }

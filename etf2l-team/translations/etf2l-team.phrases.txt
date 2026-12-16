@@ -12,6 +12,7 @@
 		"sv"		"Du har adminrättigheter som {1} i {2}."
 		"it"		"Hai i permessi da admin come {1} di {2}."
 		"ru"		"Ты получаешь права админа как {1} команды {2}."
+		"fi"		"Sinulla on admin-oikeudet roolissa {1} tiimissä {2}."
 	}
 	"Revoked"
 	{
@@ -24,6 +25,7 @@
 		"sv"		"Dina lagadminrättigheter togs bort."
 		"it"		"I tuoi permessi da admin della squadra sono stati rimossi."
 		"ru"		"Твои права админа команды отозваны."
+		"fi"		"Tiimiadmin-oikeutesi poistettiin."
 	}
 	"Role Leader"
 	{
@@ -36,6 +38,7 @@
 		"sv"		"Ledare"
 		"it"		"Leader"
 		"ru"		"Лидер"
+		"fi"		"Johtaja"
 	}
 	"Role Deputy"
 	{
@@ -48,6 +51,7 @@
 		"sv"		"Vice ledare"
 		"it"		"Vice"
 		"ru"		"Заместитель"
+		"fi"		"Varajohtaja"
 	}
 	"Role Member"
 	{
@@ -60,6 +64,7 @@
 		"sv"		"Medlem"
 		"it"		"Membro"
 		"ru"		"Участник"
+		"fi"		"Jäsen"
 	}
 	"Role Coach"
 	{
@@ -72,6 +77,7 @@
 		"sv"		"Coach"
 		"it"		"Coach"
 		"ru"		"Тренер"
+		"fi"		"Valmentaja"
 	}
 	"Role Buddy"
 	{
@@ -84,6 +90,7 @@
 		"sv"		"Buddy"
 		"it"		"Buddy"
 		"ru"		"Buddy"
+		"fi"		"Kaveri"
 	}
 	"Role Inactive"
 	{
@@ -96,6 +103,7 @@
 		"sv"		"Inaktiv"
 		"it"		"Inattivo"
 		"ru"		"Неактивен"
+		"fi"		"Epäaktiivinen"
 	}
 	"Level root"
 	{
@@ -108,6 +116,7 @@
 		"sv"		"root"
 		"it"		"root"
 		"ru"		"root"
+		"fi"		"root"
 	}
 	"Level admin"
 	{
@@ -120,6 +129,7 @@
 		"sv"		"admin"
 		"it"		"admin"
 		"ru"		"админ"
+		"fi"		"admin"
 	}
 	"Level none"
 	{
@@ -132,6 +142,7 @@
 		"sv"		"inga"
 		"it"		"nessuno"
 		"ru"		"нет"
+		"fi"		"ei mitään"
 	}
 	"Menu entry"
 	{
@@ -144,6 +155,7 @@
 		"sv"		"Lag"
 		"it"		"Squadra"
 		"ru"		"Команда"
+		"fi"		"Tiimi"
 	}
 	"In game only"
 	{
@@ -156,6 +168,7 @@
 		"sv"		"Lagpanelen öppnas bara i spelet."
 		"it"		"Il pannello Squadra si apre solo in gioco."
 		"ru"		"Панель команды открывается только в игре."
+		"fi"		"Tiimipaneeli aukeaa vain pelissä."
 	}
 	"No home team"
 	{
@@ -168,6 +181,7 @@
 		"sv"		"Den här servern har inget ETF2L-lag."
 		"it"		"Questo server non ha una squadra ETF2L."
 		"ru"		"У этого сервера нет команды ETF2L."
+		"fi"		"Tällä palvelimella ei ole ETF2L-tiimiä."
 	}
 	"Unknown team"
 	{
@@ -180,6 +194,7 @@
 		"sv"		"ETF2L känner inte till den här serverns lag."
 		"it"		"ETF2L non conosce la squadra di questo server."
 		"ru"		"ETF2L не знает команду этого сервера."
+		"fi"		"ETF2L ei tunne tämän palvelimen tiimiä."
 	}
 	"Not loaded"
 	{
@@ -192,6 +207,7 @@
 		"sv"		"ETF2L-laget är inte laddat än, försök igen om en stund."
 		"it"		"La squadra ETF2L non è ancora caricata, riprova tra un attimo."
 		"ru"		"Команда ETF2L ещё не загружена, попробуй чуть позже."
+		"fi"		"ETF2L-tiimiä ei ole vielä ladattu, yritä hetken päästä uudelleen."
 	}
 	"Team members"
 	{
@@ -204,6 +220,7 @@
 		"sv"		"Medlemmar"
 		"it"		"Membri"
 		"ru"		"Участники"
+		"fi"		"Jäsenet"
 	}
 	"Team results"
 	{
@@ -216,6 +233,7 @@
 		"sv"		"Resultat"
 		"it"		"Risultati"
 		"ru"		"Результаты"
+		"fi"		"Tulokset"
 	}
 	"Team fixtures"
 	{
@@ -228,6 +246,7 @@
 		"sv"		"Kommande matcher"
 		"it"		"Prossime partite"
 		"ru"		"Предстоящие матчи"
+		"fi"		"Tulevat ottelut"
 	}
 	"Team history"
 	{
@@ -240,6 +259,7 @@
 		"sv"		"Spelarhistorik"
 		"it"		"Storico giocatori"
 		"ru"		"История игроков"
+		"fi"		"Pelaajahistoria"
 	}
 	"Members title"
 	{
@@ -253,6 +273,7 @@
 		"sv"		"Medlemmar i {1} ({2}/{3} online)"
 		"it"		"Membri di {1} ({2}/{3} online)"
 		"ru"		"Участники {1} ({2}/{3} онлайн)"
+		"fi"		"Tiimin {1} jäsenet ({2}/{3} online)"
 	}
 	"No members"
 	{
@@ -265,6 +286,7 @@
 		"sv"		"Inga kända medlemmar"
 		"it"		"Nessun membro noto"
 		"ru"		"Участники неизвестны"
+		"fi"		"Ei tunnettuja jäseniä"
 	}
 	"Member role"
 	{
@@ -278,6 +300,7 @@
 		"sv"		"Roll: {1}"
 		"it"		"Ruolo: {1}"
 		"ru"		"Роль: {1}"
+		"fi"		"Rooli: {1}"
 	}
 	"Member rights"
 	{
@@ -291,6 +314,7 @@
 		"sv"		"Rättigheter: {1}"
 		"it"		"Permessi: {1}"
 		"ru"		"Права: {1}"
+		"fi"		"Oikeudet: {1}"
 	}
 	"Member in game"
 	{
@@ -304,6 +328,7 @@
 		"sv"		"I spelet: {1}"
 		"it"		"In gioco: {1}"
 		"ru"		"В игре: {1}"
+		"fi"		"Pelissä: {1}"
 	}
 	"Member offline"
 	{
@@ -316,6 +341,7 @@
 		"sv"		"Inte på servern"
 		"it"		"Non è sul server"
 		"ru"		"Нет на сервере"
+		"fi"		"Ei palvelimella"
 	}
 	"Member SteamID"
 	{
@@ -329,6 +355,7 @@
 		"sv"		"SteamID: {1}"
 		"it"		"SteamID: {1}"
 		"ru"		"SteamID: {1}"
+		"fi"		"SteamID: {1}"
 	}
 	"Results title"
 	{
@@ -341,6 +368,7 @@
 		"sv"		"Resultat"
 		"it"		"Risultati"
 		"ru"		"Результаты"
+		"fi"		"Tulokset"
 	}
 	"No results"
 	{
@@ -353,6 +381,7 @@
 		"sv"		"Inga resultat än"
 		"it"		"Ancora nessun risultato"
 		"ru"		"Результатов пока нет"
+		"fi"		"Ei vielä tuloksia"
 	}
 	"Result line"
 	{
@@ -366,6 +395,7 @@
 		"sv"		"{1} {2} vs {3} {4}:{5}"
 		"it"		"{1} {2} vs {3} {4}:{5}"
 		"ru"		"{1} {2} vs {3} {4}:{5}"
+		"fi"		"{1} {2} vs {3} {4}:{5}"
 	}
 	"Fixtures title"
 	{
@@ -378,6 +408,7 @@
 		"sv"		"Kommande matcher"
 		"it"		"Prossime partite"
 		"ru"		"Предстоящие матчи"
+		"fi"		"Tulevat ottelut"
 	}
 	"No fixtures"
 	{
@@ -390,6 +421,7 @@
 		"sv"		"Inga kommande matcher"
 		"it"		"Nessuna partita in programma"
 		"ru"		"Нет предстоящих матчей"
+		"fi"		"Ei tulevia otteluita"
 	}
 	"Next match"
 	{
@@ -403,6 +435,7 @@
 		"sv"		"Nästa: vs {1}"
 		"it"		"Prossima: vs {1}"
 		"ru"		"Следующий: vs {1}"
+		"fi"		"Seuraava: vs {1}"
 	}
 	"Next match maps"
 	{
@@ -416,6 +449,7 @@
 		"sv"		"Banor: {1}"
 		"it"		"Mappe: {1}"
 		"ru"		"Карты: {1}"
+		"fi"		"Mapit: {1}"
 	}
 	"Fixture line"
 	{
@@ -429,6 +463,7 @@
 		"sv"		"{1} vs {2}"
 		"it"		"{1} vs {2}"
 		"ru"		"{1} vs {2}"
+		"fi"		"{1} vs {2}"
 	}
 	"Not scheduled"
 	{
@@ -441,6 +476,7 @@
 		"sv"		"inte schemalagd"
 		"it"		"non programmata"
 		"ru"		"не назначен"
+		"fi"		"ei aikataulutettu"
 	}
 	"Opponent undecided"
 	{
@@ -453,6 +489,7 @@
 		"sv"		"ej klart"
 		"it"		"da definire"
 		"ru"		"уточняется"
+		"fi"		"TBA"
 	}
 	"History title"
 	{
@@ -465,6 +502,7 @@
 		"sv"		"Spelarhistorik"
 		"it"		"Storico giocatori"
 		"ru"		"История игроков"
+		"fi"		"Pelaajahistoria"
 	}
 	"No transfers"
 	{
@@ -477,6 +515,7 @@
 		"sv"		"Inga övergångar än"
 		"it"		"Ancora nessun trasferimento"
 		"ru"		"Трансферов пока нет"
+		"fi"		"Ei vielä siirtoja"
 	}
 	"Transfer joined"
 	{
@@ -490,6 +529,7 @@
 		"sv"		"{1} {2} gick med"
 		"it"		"{1} {2} è entrato"
 		"ru"		"{1} {2}: вступление в команду"
+		"fi"		"{1} {2} liittyi"
 	}
 	"Transfer left"
 	{
@@ -503,5 +543,6 @@
 		"sv"		"{1} {2} lämnade"
 		"it"		"{1} {2} è uscito"
 		"ru"		"{1} {2}: уход из команды"
+		"fi"		"{1} {2} lähti"
 	}
 }

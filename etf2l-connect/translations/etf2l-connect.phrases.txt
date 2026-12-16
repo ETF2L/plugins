@@ -11,6 +11,7 @@
 		"sv"		"SDR är inte aktiverat på den här servern."
 		"it"		"SDR non è attivo su questo server."
 		"ru"		"SDR на этом сервере не включён."
+		"fi"		"SDR ei ole käytössä tällä palvelimella."
 	}
 	"Address Pending"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"Steam har inte tilldelat serverns SDR-adress än, försök igen om en stund."
 		"it"		"Steam non ha ancora assegnato l'indirizzo SDR del server, riprova tra un attimo."
 		"ru"		"Steam ещё не выделил серверу SDR-адрес, попробуй чуть позже."
+		"fi"		"Steam ei ole vielä antanut palvelimelle SDR-osoitetta, yritä hetken päästä uudelleen."
 	}
 	"Address Unavailable"
 	{
@@ -35,6 +37,7 @@
 		"sv"		"Serverns SDR-adress kan inte läsas."
 		"it"		"Impossibile leggere l'indirizzo SDR del server."
 		"ru"		"Не удаётся прочитать SDR-адрес сервера."
+		"fi"		"Palvelimen SDR-osoitetta ei voi lukea."
 	}
 	"Address Unknown"
 	{
@@ -47,6 +50,7 @@
 		"sv"		"Serverns adress är okänd."
 		"it"		"L'indirizzo del server è sconosciuto."
 		"ru"		"Адрес сервера неизвестен."
+		"fi"		"Palvelimen osoite on tuntematon."
 	}
 	"Direct Address Fallback"
 	{
@@ -59,6 +63,7 @@
 		"sv"		"serverns adress"
 		"it"		"l'indirizzo del server"
 		"ru"		"адрес сервера"
+		"fi"		"palvelimen osoite"
 	}
 	"Sdr Command"
 	{
@@ -72,6 +77,7 @@
 		"sv"		"Via SDR: {1}"
 		"it"		"Tramite SDR: {1}"
 		"ru"		"Через SDR: {1}"
+		"fi"		"SDR:n kautta: {1}"
 	}
 	"Direct Command"
 	{
@@ -85,6 +91,7 @@
 		"sv"		"Direkt: {1}"
 		"it"		"Diretto: {1}"
 		"ru"		"Напрямую: {1}"
+		"fi"		"Suoraan: {1}"
 	}
 	"Command Too Long"
 	{
@@ -97,6 +104,7 @@
 		"sv"		"lösenordet är för långt för ett connect-kommando, fråga en admin om det"
 		"it"		"la password è troppo lunga per un comando connect, chiedila a un admin"
 		"ru"		"пароль слишком длинный для команды connect, спроси его у админа"
+		"fi"		"salasana on liian pitkä connect-komentoon, kysy sitä adminilta"
 	}
 	"Link Too Long"
 	{
@@ -109,6 +117,7 @@
 		"sv"		"Lösenordet är för långt för en steam-länk."
 		"it"		"La password è troppo lunga per un link steam."
 		"ru"		"Пароль слишком длинный для steam-ссылки."
+		"fi"		"Salasana on liian pitkä Steam-linkkiin."
 	}
 	"Vac Secured"
 	{
@@ -121,6 +130,7 @@
 		"sv"		"VAC: skyddad"
 		"it"		"VAC: protetto"
 		"ru"		"VAC: защищён"
+		"fi"		"VAC: suojattu"
 	}
 	"Vac Insecure"
 	{
@@ -133,6 +143,7 @@
 		"sv"		"VAC: oskyddad"
 		"it"		"VAC: non protetto"
 		"ru"		"VAC: не защищён"
+		"fi"		"VAC: ei suojattu"
 	}
 	"Vac Unknown"
 	{
@@ -145,6 +156,7 @@
 		"sv"		"VAC: okänt, servern är inte inloggad på Steam"
 		"it"		"VAC: sconosciuto, il server non ha effettuato l'accesso a Steam"
 		"ru"		"VAC: неизвестно, сервер не вошёл в Steam"
+		"fi"		"VAC: tuntematon, palvelin ei ole kirjautunut Steamiin"
 	}
 	"Stv Disabled"
 	{
@@ -157,6 +169,7 @@
 		"sv"		"SourceTV:s connect-kommandon är avstängda på den här servern."
 		"it"		"I comandi connect di SourceTV sono disattivati su questo server."
 		"ru"		"Команды connect для SourceTV на этом сервере отключены."
+		"fi"		"SourceTV:n connect-komennot ovat pois käytöstä tällä palvelimella."
 	}
 	"Stv Off"
 	{
@@ -169,6 +182,7 @@
 		"sv"		"SourceTV körs inte på den här servern."
 		"it"		"SourceTV non è attivo su questo server."
 		"ru"		"SourceTV на этом сервере не запущен."
+		"fi"		"SourceTV ei ole käynnissä tällä palvelimella."
 	}
 	"Stv Sdr Command"
 	{
@@ -182,6 +196,7 @@
 		"sv"		"SourceTV via SDR: {1}"
 		"it"		"SourceTV tramite SDR: {1}"
 		"ru"		"SourceTV через SDR: {1}"
+		"fi"		"SourceTV SDR:n kautta: {1}"
 	}
 	"Stv Direct Command"
 	{
@@ -195,6 +210,7 @@
 		"sv"		"SourceTV direkt: {1}"
 		"it"		"SourceTV diretto: {1}"
 		"ru"		"SourceTV напрямую: {1}"
+		"fi"		"SourceTV suoraan: {1}"
 	}
 	"Stv Unknown"
 	{
@@ -207,6 +223,7 @@
 		"sv"		"Serverns SourceTV-adress är okänd."
 		"it"		"L'indirizzo SourceTV del server è sconosciuto."
 		"ru"		"Адрес SourceTV сервера неизвестен."
+		"fi"		"Palvelimen SourceTV-osoite on tuntematon."
 	}
 	"Copy From Console"
 	{
@@ -219,6 +236,7 @@
 		"sv"		"Kommandona finns i din konsol så att du kan kopiera dem."
 		"it"		"I comandi da copiare sono nella tua console."
 		"ru"		"Команды выведены в консоль, их можно скопировать."
+		"fi"		"Komennot ovat konsolissasi kopioitavaksi."
 	}
 	"In Game Only"
 	{
@@ -231,6 +249,7 @@
 		"sv"		"Det här kommandot är för spelare i spelet."
 		"it"		"Questo comando è per i giocatori in gioco."
 		"ru"		"Эта команда для игроков в игре."
+		"fi"		"Tämä komento on pelissä oleville pelaajille."
 	}
 	"Offer Disabled"
 	{
@@ -243,6 +262,7 @@
 		"sv"		"Att återansluta via SDR är avstängt på den här servern."
 		"it"		"La riconnessione tramite SDR è disattivata su questo server."
 		"ru"		"Переподключение через SDR на этом сервере отключено."
+		"fi"		"Uudelleenyhdistäminen SDR:n kautta on pois käytöstä tällä palvelimella."
 	}
 	"Already Sdr"
 	{
@@ -255,6 +275,7 @@
 		"sv"		"Du är redan ansluten via SDR."
 		"it"		"Sei già connesso tramite SDR."
 		"ru"		"Ты уже подключён через SDR."
+		"fi"		"Yhteytesi kulkee jo SDR:n kautta."
 	}
 	"Offer Sdr"
 	{
@@ -268,6 +289,7 @@
 		"sv"		"Tryck F3 för att återansluta via SDR, eller skriv i konsolen: {1}"
 		"it"		"Premi F3 per riconnetterti tramite SDR, oppure scrivi in console: {1}"
 		"ru"		"Нажми F3, чтобы переподключиться через SDR, или введи в консоли: {1}"
+		"fi"		"Paina F3 yhdistyäksesi uudelleen SDR:n kautta, tai kirjoita konsoliisi: {1}"
 	}
 	"Dialog Hidden"
 	{
@@ -280,6 +302,7 @@
 		"sv"		"Ditt spel döljer anslutningsdialogen: skriv cl_showpluginmessages 1 i konsolen eller använd kommandot där."
 		"it"		"Il tuo gioco nasconde la finestra di connessione: imposta cl_showpluginmessages 1 in console oppure usa il comando da lì."
 		"ru"		"Твоя игра скрывает окно подключения: введи cl_showpluginmessages 1 в консоли или используй там команду."
+		"fi"		"Pelisi piilottaa connect-ikkunan: aseta konsolissa cl_showpluginmessages 1 tai käytä komentoa siellä."
 	}
 	"Joined Via Sdr"
 	{
@@ -293,6 +316,7 @@
 		"sv"		"{1} gick med i matchen via SDR"
 		"it"		"{1} si è unito alla partita tramite SDR"
 		"ru"		"{1} вступает в игру через SDR"
+		"fi"		"{1} liittyi peliin SDR:n kautta"
 	}
 	"Connected Via Sdr"
 	{
@@ -306,6 +330,7 @@
 		"sv"		"{1} har anslutits via SDR"
 		"it"		"{1} si è connesso tramite SDR"
 		"ru"		"{1} подключается через SDR"
+		"fi"		"{1} yhdistyi SDR:n kautta"
 	}
 	"Connecting Via Sdr"
 	{
@@ -319,6 +344,7 @@
 		"sv"		"{1} ansluter via SDR."
 		"it"		"{1} si sta connettendo tramite SDR."
 		"ru"		"{1} подключается через SDR."
+		"fi"		"{1} yhdistyy SDR:n kautta."
 	}
 	"See Console"
 	{
@@ -331,6 +357,7 @@
 		"sv"		"Se konsolen för utdata."
 		"it"		"Guarda la console per l'output."
 		"ru"		"Вывод смотри в консоли."
+		"fi"		"Tuloste on konsolissasi."
 	}
 	"No Access Info"
 	{
@@ -343,6 +370,7 @@
 		"sv"		"Du har inte tillgång till anslutningsinformationen."
 		"it"		"Non hai accesso alle informazioni di connessione."
 		"ru"		"У тебя нет доступа к информации о подключении."
+		"fi"		"Sinulla ei ole oikeutta connect-tietoihin."
 	}
 	"Info Logged On"
 	{
@@ -355,6 +383,7 @@
 		"sv"		"Steam: inloggad"
 		"it"		"Steam: connesso"
 		"ru"		"Steam: вход выполнен"
+		"fi"		"Steam: kirjautunut"
 	}
 	"Info Not Logged On"
 	{
@@ -367,6 +396,7 @@
 		"sv"		"Steam: inte inloggad"
 		"it"		"Steam: non connesso"
 		"ru"		"Steam: вход не выполнен"
+		"fi"		"Steam: ei kirjautunut"
 	}
 	"Info Public Ip"
 	{
@@ -380,6 +410,7 @@
 		"sv"		"Steams publika IP: {1}"
 		"it"		"IP pubblico secondo Steam: {1}"
 		"ru"		"Публичный IP по данным Steam: {1}"
+		"fi"		"Steamin julkinen IP: {1}"
 	}
 	"Info Public Ip Unknown"
 	{
@@ -392,6 +423,7 @@
 		"sv"		"Steams publika IP: okänd"
 		"it"		"IP pubblico secondo Steam: sconosciuto"
 		"ru"		"Публичный IP по данным Steam: неизвестен"
+		"fi"		"Steamin julkinen IP: tuntematon"
 	}
 	"Info Sdr Server"
 	{
@@ -404,6 +436,7 @@
 		"sv"		"SDR-server: ja, startad med -enablefakeip"
 		"it"		"Server SDR: sì, avviato con -enablefakeip"
 		"ru"		"SDR-сервер: да, запущен с -enablefakeip"
+		"fi"		"SDR-palvelin: kyllä, käynnistetty valinnalla -enablefakeip"
 	}
 	"Info Not Sdr Server"
 	{
@@ -416,6 +449,7 @@
 		"sv"		"SDR-server: nej, startad utan -enablefakeip"
 		"it"		"Server SDR: no, avviato senza -enablefakeip"
 		"ru"		"SDR-сервер: нет, запущен без -enablefakeip"
+		"fi"		"SDR-palvelin: ei, käynnistetty ilman valintaa -enablefakeip"
 	}
 	"Info Fake Addresses"
 	{
@@ -429,6 +463,7 @@
 		"sv"		"Falsk adress: {1}, SourceTV {2}"
 		"it"		"Indirizzo falso: {1}, SourceTV {2}"
 		"ru"		"Фейковый адрес: {1}, SourceTV {2}"
+		"fi"		"Fake-osoite: {1}, SourceTV {2}"
 	}
 	"Info Fake Address Without Stv"
 	{
@@ -442,6 +477,7 @@
 		"sv"		"Falsk adress: {1}, SourceTV ingen"
 		"it"		"Indirizzo falso: {1}, SourceTV nessuno"
 		"ru"		"Фейковый адрес: {1}, SourceTV нет"
+		"fi"		"Fake-osoite: {1}, SourceTV: ei mitään"
 	}
 	"Info Fake Address None"
 	{
@@ -454,6 +490,7 @@
 		"sv"		"Falsk adress: ingen"
 		"it"		"Indirizzo falso: nessuno"
 		"ru"		"Фейковый адрес: нет"
+		"fi"		"Fake-osoite: ei mitään"
 	}
 	"Info Fake Address Pending"
 	{
@@ -466,6 +503,7 @@
 		"sv"		"Falsk adress: väntar"
 		"it"		"Indirizzo falso: in attesa"
 		"ru"		"Фейковый адрес: ожидается"
+		"fi"		"Fake-osoite: odottaa"
 	}
 	"Info Fake Address Unavailable"
 	{
@@ -478,6 +516,7 @@
 		"sv"		"Falsk adress: inte tillgänglig (gamedata)"
 		"it"		"Indirizzo falso: non disponibile (gamedata)"
 		"ru"		"Фейковый адрес: недоступен (gamedata)"
+		"fi"		"Fake-osoite: ei saatavilla (gamedata)"
 	}
 	"Info Direct Address"
 	{
@@ -491,6 +530,7 @@
 		"sv"		"Direktadress: {1}"
 		"it"		"Indirizzo diretto: {1}"
 		"ru"		"Прямой адрес: {1}"
+		"fi"		"Suora osoite: {1}"
 	}
 	"Info Direct Address Unknown"
 	{
@@ -503,6 +543,7 @@
 		"sv"		"Direktadress: okänd"
 		"it"		"Indirizzo diretto: sconosciuto"
 		"ru"		"Прямой адрес: неизвестен"
+		"fi"		"Suora osoite: tuntematon"
 	}
 	"Info Direct Public"
 	{
@@ -515,6 +556,7 @@
 		"sv"		"Direktadressen offentlig: ja"
 		"it"		"Indirizzo diretto pubblico: sì"
 		"ru"		"Прямой адрес публичный: да"
+		"fi"		"Julkinen suora osoite: kyllä"
 	}
 	"Info Direct Not Public"
 	{
@@ -527,6 +569,7 @@
 		"sv"		"Direktadressen offentlig: nej"
 		"it"		"Indirizzo diretto pubblico: no"
 		"ru"		"Прямой адрес публичный: нет"
+		"fi"		"Julkinen suora osoite: ei"
 	}
 	"Info Direct Public Without Sdr Now Yes"
 	{
@@ -539,6 +582,7 @@
 		"sv"		"Direktadressen offentlig: bara utan SDR (nu: ja)"
 		"it"		"Indirizzo diretto pubblico: solo senza SDR (ora: sì)"
 		"ru"		"Прямой адрес публичный: только без SDR (сейчас: да)"
+		"fi"		"Julkinen suora osoite: vain ilman SDR:ää (nyt: kyllä)"
 	}
 	"Info Direct Public Without Sdr Now No"
 	{
@@ -551,6 +595,7 @@
 		"sv"		"Direktadressen offentlig: bara utan SDR (nu: nej)"
 		"it"		"Indirizzo diretto pubblico: solo senza SDR (ora: no)"
 		"ru"		"Прямой адрес публичный: только без SDR (сейчас: нет)"
+		"fi"		"Julkinen suora osoite: vain ilman SDR:ää (nyt: ei)"
 	}
 	"Info Blocking"
 	{
@@ -563,6 +608,7 @@
 		"sv"		"Blockerar SDR-anslutningar: ja"
 		"it"		"Blocco delle connessioni SDR: sì"
 		"ru"		"Блокировка SDR-подключений: да"
+		"fi"		"SDR-yhteyksien esto: kyllä"
 	}
 	"Info Not Blocking"
 	{
@@ -575,6 +621,7 @@
 		"sv"		"Blockerar SDR-anslutningar: nej"
 		"it"		"Blocco delle connessioni SDR: no"
 		"ru"		"Блокировка SDR-подключений: нет"
+		"fi"		"SDR-yhteyksien esto: ei"
 	}
 	"Info Sdr Lines"
 	{
@@ -587,6 +634,7 @@
 		"sv"		"SDR-rader: tillgängliga"
 		"it"		"Righe SDR: disponibili"
 		"ru"		"Строки SDR: доступны"
+		"fi"		"SDR-rivit: saatavilla"
 	}
 	"Info No Sdr Lines"
 	{
@@ -599,6 +647,7 @@
 		"sv"		"SDR-rader: inte tillgängliga, gamedatan kunde inte användas"
 		"it"		"Righe SDR: non disponibili, la gamedata non è stata risolta"
 		"ru"		"Строки SDR: недоступны, gamedata не разрешилась"
+		"fi"		"SDR-rivit: ei saatavilla, gamedataa ei saatu ratkaistua"
 	}
 	"Menu Entry"
 	{
@@ -611,6 +660,7 @@
 		"sv"		"Anslut"
 		"it"		"Connessione"
 		"ru"		"Подключение"
+		"fi"		"Yhdistä"
 	}
 	"Menu Title"
 	{
@@ -623,6 +673,7 @@
 		"sv"		"Anslut"
 		"it"		"Connessione"
 		"ru"		"Подключение"
+		"fi"		"Yhdistä"
 	}
 	"Menu Address"
 	{
@@ -635,6 +686,7 @@
 		"sv"		"Connect-kommandon"
 		"it"		"Comandi connect"
 		"ru"		"Команды connect"
+		"fi"		"Connect-komennot"
 	}
 	"Menu Reconnect"
 	{
@@ -647,6 +699,7 @@
 		"sv"		"Återanslut via SDR"
 		"it"		"Riconnettiti tramite SDR"
 		"ru"		"Переподключиться через SDR"
+		"fi"		"Yhdistä uudelleen SDR:n kautta"
 	}
 	"Menu Stv"
 	{
@@ -659,6 +712,7 @@
 		"sv"		"SourceTV:s connect-kommandon"
 		"it"		"Comandi connect di SourceTV"
 		"ru"		"Команды connect для SourceTV"
+		"fi"		"SourceTV:n connect-komennot"
 	}
 	"Menu Info"
 	{
@@ -671,5 +725,6 @@
 		"sv"		"Info (konsol)"
 		"it"		"Info (console)"
 		"ru"		"Инфо (консоль)"
+		"fi"		"Tiedot (konsoli)"
 	}
 }

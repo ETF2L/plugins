@@ -12,6 +12,7 @@
 		"sv"		"ETF2L-configarna uppdaterades {1}. Ändringar:"
 		"it"		"Le config ETF2L sono state aggiornate il {1}. Modifiche:"
 		"ru"		"Конфиги ETF2L обновлены {1}. Изменения:"
+		"fi"		"ETF2L-configit päivitettiin {1}. Muutokset:"
 	}
 	"Updated without list"
 	{
@@ -25,6 +26,7 @@
 		"sv"		"ETF2L-configarna uppdaterades {1}."
 		"it"		"Le config ETF2L sono state aggiornate il {1}."
 		"ru"		"Конфиги ETF2L обновлены {1}."
+		"fi"		"ETF2L-configit päivitettiin {1}."
 	}
 	"Repaired"
 	{
@@ -38,6 +40,7 @@
 		"sv"		"ETF2L-configar hade ändrats på servern och ersattes med ETF2L:s: {1}"
 		"it"		"Le config ETF2L erano state modificate sul server e sono state sostituite con quelle di ETF2L: {1}"
 		"ru"		"Конфиги ETF2L были изменены на сервере и заменены версиями ETF2L: {1}"
+		"fi"		"ETF2L-configeja oli muutettu palvelimella, ja ne korvattiin ETF2L:n versioilla: {1}"
 	}
 	"Status current"
 	{
@@ -52,6 +55,7 @@
 		"sv"		"ETF2L-configarna är aktuella: ändringar t.o.m. {1}, alla {2} filer stämmer (senast kollat efter uppdateringar: {3})."
 		"it"		"Le config ETF2L sono aggiornate: modifiche fino al {1}, tutti i {2} file corrispondono (ultimo controllo aggiornamenti: {3})."
 		"ru"		"Конфиги ETF2L актуальны: изменения по {1}, все файлы ({2}) совпадают (последняя проверка обновлений: {3})."
+		"fi"		"ETF2L-configit ovat ajan tasalla: muutokset {1} asti, kaikki tiedostot ({2}) täsmäävät (päivitykset tarkistettu viimeksi {3})."
 	}
 	"Status differs"
 	{
@@ -65,6 +69,7 @@
 		"sv"		"ETF2L-configarna är INTE aktuella: {1} av {2} filer skiljer sig från repositoryt: {3}."
 		"it"		"Le config ETF2L NON sono aggiornate: file diversi dal repository: {1} su {2}: {3}."
 		"ru"		"Конфиги ETF2L НЕ актуальны: файлов, отличающихся от репозитория, {1} из {2}: {3}."
+		"fi"		"ETF2L-configit EIVÄT ole ajan tasalla: repositoriosta poikkeavia tiedostoja {1}/{2}: {3}."
 	}
 	"Status waiting"
 	{
@@ -77,6 +82,7 @@
 		"sv"		"En uppdatering av ETF2L-configarna väntar på att matchen ska ta slut."
 		"it"		"Un aggiornamento delle config ETF2L aspetta la fine della partita."
 		"ru"		"Обновление конфигов ETF2L ждёт конца матча."
+		"fi"		"ETF2L-configien päivitys odottaa ottelun loppua."
 	}
 	"Restart needed"
 	{
@@ -89,6 +95,7 @@
 		"sv"		"Servern måste startas om en gång innan spelet hittar ETF2L-configarna."
 		"it"		"Il server deve essere riavviato una volta perché il gioco trovi le config ETF2L."
 		"ru"		"Сервер нужно один раз перезапустить, чтобы игра нашла конфиги ETF2L."
+		"fi"		"Palvelin on käynnistettävä kerran uudelleen, ennen kuin peli löytää ETF2L-configit."
 	}
 	"Status not deployed"
 	{
@@ -101,6 +108,7 @@
 		"sv"		"ETF2L-configarna har inte hämtats än."
 		"it"		"Le config ETF2L non sono ancora state recuperate."
 		"ru"		"Конфиги ETF2L ещё не получены."
+		"fi"		"ETF2L-configeja ei ole vielä haettu."
 	}
 	"Status failed"
 	{
@@ -113,6 +121,7 @@
 		"sv"		"ETF2L-configarna kunde inte jämföras med repositoryt, se serverns fellogg."
 		"it"		"Non è stato possibile confrontare le config ETF2L con il repository, guarda il log degli errori del server."
 		"ru"		"Не удалось сравнить конфиги ETF2L с репозиторием, смотри лог ошибок сервера."
+		"fi"		"ETF2L-configeja ei voitu verrata repositorioon, katso palvelimen virhelokista."
 	}
 	"Repository unavailable"
 	{
@@ -125,6 +134,7 @@
 		"sv"		"Repositoryt med ETF2L-configarna är inte tillgängligt än."
 		"it"		"Il repository delle config ETF2L non è ancora disponibile."
 		"ru"		"Репозиторий конфигов ETF2L пока недоступен."
+		"fi"		"ETF2L-configien repositorio ei ole vielä saatavilla."
 	}
 	"Update started"
 	{
@@ -137,6 +147,7 @@
 		"sv"		"Hämtar ETF2L-configarna..."
 		"it"		"Recupero delle config ETF2L..."
 		"ru"		"Получаю конфиги ETF2L..."
+		"fi"		"Haetaan ETF2L-configeja..."
 	}
 	"Update refused"
 	{
@@ -149,6 +160,7 @@
 		"sv"		"En match pågår: ETF2L-configarna uppdateras inte nu."
 		"it"		"C'è una partita in corso: le config ETF2L non vengono aggiornate ora."
 		"ru"		"Идёт матч: конфиги ETF2L сейчас не обновляются."
+		"fi"		"Ottelu on käynnissä: ETF2L-configeja ei päivitetä nyt."
 	}
 	"Update interrupted"
 	{
@@ -161,6 +173,7 @@
 		"sv"		"En match har börjat: uppdateringen av ETF2L-configarna väntar tills matchen är slut."
 		"it"		"È iniziata una partita: l'aggiornamento delle config ETF2L aspetta che finisca."
 		"ru"		"Начался матч: обновление конфигов ETF2L ждёт его конца."
+		"fi"		"Ottelu alkoi: ETF2L-configien päivitys odottaa sen loppua."
 	}
 	"Update busy"
 	{
@@ -173,6 +186,7 @@
 		"sv"		"ETF2L-configarna hämtas redan."
 		"it"		"Le config ETF2L sono già in fase di recupero."
 		"ru"		"Получение конфигов ETF2L уже идёт."
+		"fi"		"ETF2L-configeja haetaan jo."
 	}
 	"Update no changes"
 	{
@@ -185,6 +199,7 @@
 		"sv"		"ETF2L-configarna är aktuella, inget har ändrats."
 		"it"		"Le config ETF2L sono aggiornate, non è cambiato nulla."
 		"ru"		"Конфиги ETF2L актуальны, ничего не изменилось."
+		"fi"		"ETF2L-configit ovat ajan tasalla, mikään ei muuttunut."
 	}
 	"Update done"
 	{
@@ -198,6 +213,7 @@
 		"sv"		"ETF2L-configarna uppdaterades: {1} filer skrivna, {2} borttagna."
 		"it"		"Le config ETF2L sono state aggiornate: {1} file scritti, {2} eliminati."
 		"ru"		"Конфиги ETF2L обновлены: записано файлов: {1}, удалено: {2}."
+		"fi"		"ETF2L-configit päivitettiin: kirjoitettuja tiedostoja: {1}, poistettuja: {2}."
 	}
 	"Update failed"
 	{
@@ -211,6 +227,7 @@
 		"sv"		"ETF2L-configarna kunde inte uppdateras: {1}"
 		"it"		"Non è stato possibile aggiornare le config ETF2L: {1}"
 		"ru"		"Не удалось обновить конфиги ETF2L: {1}"
+		"fi"		"ETF2L-configeja ei voitu päivittää: {1}"
 	}
 	"Update failed no release"
 	{
@@ -223,6 +240,7 @@
 		"sv"		"ETF2L-configarna kunde inte uppdateras: repositoryt har ingen release-tagg."
 		"it"		"Non è stato possibile aggiornare le config ETF2L: il repository non ha nessun tag di release."
 		"ru"		"Не удалось обновить конфиги ETF2L: в репозитории нет тега релиза."
+		"fi"		"ETF2L-configeja ei voitu päivittää: repositoriossa ei ole release-tagia."
 	}
 	"Update failed no files"
 	{
@@ -235,6 +253,7 @@
 		"sv"		"ETF2L-configarna kunde inte uppdateras: repositoryt har ingen ETF2L-config i revisionen som pluginet följer."
 		"it"		"Non è stato possibile aggiornare le config ETF2L: il repository non contiene nessuna config ETF2L alla revisione monitorata."
 		"ru"		"Не удалось обновить конфиги ETF2L: в отслеживаемой ревизии репозитория нет конфигов ETF2L."
+		"fi"		"ETF2L-configeja ei voitu päivittää: repositoriossa ei ole yhtään ETF2L-configia sen seuraamassa revisiossa."
 	}
 	"Changelog header"
 	{
@@ -247,6 +266,7 @@
 		"sv"		"Ändringar av ETF2L-configarna på den här servern, nyast först:"
 		"it"		"Modifiche delle config ETF2L su questo server, dalla più recente:"
 		"ru"		"Изменения конфигов ETF2L на этом сервере, сначала новые:"
+		"fi"		"Tämän palvelimen ETF2L-configien muutokset, uusin ensin:"
 	}
 	"Changelog empty"
 	{
@@ -259,6 +279,7 @@
 		"sv"		"ETF2L-configarna på den här servern har inga ändringar."
 		"it"		"Le config ETF2L su questo server non hanno modifiche."
 		"ru"		"У конфигов ETF2L на этом сервере нет изменений."
+		"fi"		"Tämän palvelimen ETF2L-configeissa ei ole muutoksia."
 	}
 	"Changelog failed"
 	{
@@ -271,6 +292,7 @@
 		"sv"		"Ändringarna av ETF2L-configarna kunde inte läsas, se serverns fellogg."
 		"it"		"Non è stato possibile leggere le modifiche delle config ETF2L, guarda il log degli errori del server."
 		"ru"		"Не удалось прочитать изменения конфигов ETF2L, смотри лог ошибок сервера."
+		"fi"		"ETF2L-configien muutoksia ei voitu lukea, katso palvelimen virhelokista."
 	}
 	"Check no config"
 	{
@@ -283,6 +305,7 @@
 		"sv"		"Ingen ETF2L-config har körts på den här banan än. Ange configen som ska jämföras, t.ex. etf2l_6v6_5cp."
 		"it"		"Su questa mappa non è ancora stata eseguita nessuna config ETF2L. Indica la config da confrontare, per esempio etf2l_6v6_5cp."
 		"ru"		"На этой карте ещё не выполнялся конфиг ETF2L. Укажи конфиг для сравнения, например etf2l_6v6_5cp."
+		"fi"		"Tällä mapilla ei ole vielä ajettu yhtään ETF2L-configia. Anna vertailtavan configin nimi, esimerkiksi etf2l_6v6_5cp."
 	}
 	"Check not etf2l"
 	{
@@ -296,6 +319,7 @@
 		"sv"		"\"{1}\" är ingen ETF2L-config: bara etf2l.cfg och etf2l_*-configarna kan jämföras."
 		"it"		"\"{1}\" non è una config ETF2L: si possono confrontare solo etf2l.cfg e le config etf2l_*."
 		"ru"		"\"{1}\" не конфиг ETF2L: сравнивать можно только etf2l.cfg и конфиги etf2l_*."
+		"fi"		"\"{1}\" ei ole ETF2L-config: vain etf2l.cfg ja etf2l_*-configit voidaan verrata."
 	}
 	"Check not found"
 	{
@@ -309,6 +333,7 @@
 		"sv"		"Servern har ingen config {1}."
 		"it"		"Il server non ha la config {1}."
 		"ru"		"На сервере нет конфига {1}."
+		"fi"		"Palvelimella ei ole configia {1}."
 	}
 	"Check matches"
 	{
@@ -323,6 +348,7 @@
 		"sv"		"{1}: alla {2} värden den sätter stämmer med servern."
 		"it"		"{1}: tutti i {2} valori che imposta sono quelli del server."
 		"ru"		"{1}: все задаваемые им значения ({2}) совпадают с сервером."
+		"fi"		"{1}: kaikki sen asettamat arvot ({2}) vastaavat palvelimen arvoja."
 	}
 	"Check differs"
 	{
@@ -337,6 +363,7 @@
 		"sv"		"{1}: {2} av de {3} värden den sätter skiljer sig på servern:"
 		"it"		"{1}: valori diversi sul server: {2} su {3}:"
 		"ru"		"{1}: на сервере отличаются {2} из {3} задаваемых значений:"
+		"fi"		"{1}: sen asettamista arvoista {2}/{3} eroaa palvelimella:"
 	}
 	"Check value"
 	{
@@ -351,6 +378,7 @@
 		"sv"		"{1} är \"{2}\", configen sätter \"{3}\""
 		"it"		"{1} è \"{2}\", la config imposta \"{3}\""
 		"ru"		"{1} = \"{2}\", конфиг задаёт \"{3}\""
+		"fi"		"{1} on \"{2}\", config asettaa \"{3}\""
 	}
 	"Check value protected"
 	{
@@ -364,6 +392,7 @@
 		"sv"		"{1} skiljer sig (en skyddad eller hemlig cvar, värdena visas inte)"
 		"it"		"{1} è diverso (un cvar protetto o segreto, i valori non vengono mostrati)"
 		"ru"		"{1} отличается (защищённый или секретный cvar, значения не показываются)"
+		"fi"		"{1} eroaa (suojattu tai salainen cvar, sen arvoja ei näytetä)"
 	}
 	"Check unknown"
 	{
@@ -378,6 +407,7 @@
 		"sv"		"Cvars den sätter som servern inte har, kanske från ett saknat plugin ({1}): {2}"
 		"it"		"Cvar che imposta e che il server non ha, forse di un plugin mancante ({1}): {2}"
 		"ru"		"Задаваемые cvar, которых нет на сервере, возможно, из отсутствующего плагина ({1}): {2}"
+		"fi"		"Sen asettamat cvarit, joita palvelimella ei ole, ehkä puuttuvasta pluginista ({1}): {2}"
 	}
 	"Check missing"
 	{
@@ -391,6 +421,7 @@
 		"sv"		"Configar den kör som servern inte har: {1}"
 		"it"		"Config che esegue e che il server non ha: {1}"
 		"ru"		"Выполняемые конфиги, которых нет на сервере: {1}"
+		"fi"		"Sen suorittamat configit, joita palvelimella ei ole: {1}"
 	}
 	"Check skipped"
 	{
@@ -404,6 +435,7 @@
 		"sv"		"Configar den kör som inte är ETF2L:s och inte jämförs: {1}"
 		"it"		"Config che esegue, non di ETF2L e non confrontate: {1}"
 		"ru"		"Выполняемые конфиги не от ETF2L, не сравниваются: {1}"
+		"fi"		"Sen suorittamat configit, jotka eivät ole ETF2L:n ja joita ei verrata: {1}"
 	}
 	"Check too deep"
 	{
@@ -417,6 +449,7 @@
 		"sv"		"Configar som körs djupare än {1} nivåer jämförs inte."
 		"it"		"Le config eseguite a più di {1} livelli di profondità non vengono confrontate."
 		"ru"		"Конфиги глубже {1} уровней вложенности не сравниваются."
+		"fi"		"Yli {1} tason syvyydellä suoritettuja configeja ei verrata."
 	}
 	"Menu entry"
 	{
@@ -429,6 +462,7 @@
 		"sv"		"Configar"
 		"it"		"Config"
 		"ru"		"Конфиги"
+		"fi"		"Configit"
 	}
 	"Panel title"
 	{
@@ -441,6 +475,7 @@
 		"sv"		"ETF2L - Configar"
 		"it"		"ETF2L - Config"
 		"ru"		"ETF2L - Конфиги"
+		"fi"		"ETF2L - Configit"
 	}
 	"Panel last check"
 	{
@@ -454,6 +489,7 @@
 		"sv"		"Senast kollat: {1}"
 		"it"		"Ultimo controllo: {1}"
 		"ru"		"Последняя проверка: {1}"
+		"fi"		"Viimeisin tarkistus: {1}"
 	}
 	"Panel last update"
 	{
@@ -467,6 +503,7 @@
 		"sv"		"Senaste uppdatering: {1}"
 		"it"		"Ultimo aggiornamento: {1}"
 		"ru"		"Последнее обновление: {1}"
+		"fi"		"Viimeisin päivitys: {1}"
 	}
 	"Panel unknown"
 	{
@@ -479,6 +516,7 @@
 		"sv"		"okänt"
 		"it"		"sconosciuto"
 		"ru"		"неизвестно"
+		"fi"		"tuntematon"
 	}
 	"Panel check updates"
 	{
@@ -491,6 +529,7 @@
 		"sv"		"Sök efter uppdateringar"
 		"it"		"Cerca aggiornamenti"
 		"ru"		"Проверить обновления"
+		"fi"		"Tarkista päivitykset"
 	}
 	"Panel changelog"
 	{
@@ -503,6 +542,7 @@
 		"sv"		"Visa ändringslogg"
 		"it"		"Mostra changelog"
 		"ru"		"Показать изменения"
+		"fi"		"Näytä muutosloki"
 	}
 	"Panel verify"
 	{
@@ -515,6 +555,7 @@
 		"sv"		"Kontrollera"
 		"it"		"Verifica"
 		"ru"		"Проверить"
+		"fi"		"Tarkista configit"
 	}
 	"Panel current map"
 	{
@@ -528,6 +569,7 @@
 		"sv"		"Nuvarande bana: {1}"
 		"it"		"Mappa attuale: {1}"
 		"ru"		"Текущая карта: {1}"
+		"fi"		"Nykyinen mappi: {1}"
 	}
 	"Panel load"
 	{
@@ -541,6 +583,7 @@
 		"sv"		"Ladda: {1}"
 		"it"		"Carica: {1}"
 		"ru"		"Загрузить: {1}"
+		"fi"		"Lataa: {1}"
 	}
 	"Panel load custom"
 	{
@@ -553,6 +596,7 @@
 		"sv"		"Ladda en annan"
 		"it"		"Carica un'altra"
 		"ru"		"Загрузить другой"
+		"fi"		"Lataa muu config"
 	}
 	"Panel in game only"
 	{
@@ -565,6 +609,7 @@
 		"sv"		"Configpanelen öppnas bara i spelet."
 		"it"		"Il pannello delle config si apre solo in gioco."
 		"ru"		"Панель конфигов открывается только в игре."
+		"fi"		"Config-paneeli aukeaa vain pelissä."
 	}
 	"Panel groups title"
 	{
@@ -577,6 +622,7 @@
 		"sv"		"ETF2L - Ladda en annan config"
 		"it"		"ETF2L - Carica un'altra config"
 		"ru"		"ETF2L - Загрузить другой конфиг"
+		"fi"		"ETF2L - Lataa muu config"
 	}
 	"Group 6v6"
 	{
@@ -589,6 +635,7 @@
 		"sv"		"6v6"
 		"it"		"6v6"
 		"ru"		"6v6"
+		"fi"		"6v6"
 	}
 	"Group 9v9"
 	{
@@ -601,6 +648,7 @@
 		"sv"		"9v9 Highlander"
 		"it"		"9v9 Highlander"
 		"ru"		"9v9 Highlander"
+		"fi"		"9v9 Highlander"
 	}
 	"Group other"
 	{
@@ -613,6 +661,7 @@
 		"sv"		"Andra lägen"
 		"it"		"Altre modalità"
 		"ru"		"Другие режимы"
+		"fi"		"Muut pelimuodot"
 	}
 	"Panel list title 6v6"
 	{
@@ -625,6 +674,7 @@
 		"sv"		"ETF2L - Ladda 6v6-config"
 		"it"		"ETF2L - Carica config 6v6"
 		"ru"		"ETF2L - Загрузить конфиг 6v6"
+		"fi"		"ETF2L - Lataa 6v6-config"
 	}
 	"Panel list title 9v9"
 	{
@@ -637,6 +687,7 @@
 		"sv"		"ETF2L - Ladda 9v9-config"
 		"it"		"ETF2L - Carica config 9v9"
 		"ru"		"ETF2L - Загрузить конфиг 9v9"
+		"fi"		"ETF2L - Lataa 9v9-config"
 	}
 	"Panel list title other"
 	{
@@ -649,6 +700,7 @@
 		"sv"		"ETF2L - Ladda config för ett annat läge"
 		"it"		"ETF2L - Carica config di un'altra modalità"
 		"ru"		"ETF2L - Загрузить конфиг другого режима"
+		"fi"		"ETF2L - Lataa muun pelimuodon config"
 	}
 	"Panel list empty"
 	{
@@ -661,6 +713,7 @@
 		"sv"		"Inga configar."
 		"it"		"Nessuna config."
 		"ru"		"Нет конфигов."
+		"fi"		"Ei configeja."
 	}
 	"Format and mode"
 	{
@@ -675,6 +728,7 @@
 		"sv"		"{1} - {2}"
 		"it"		"{1} - {2}"
 		"ru"		"{1} - {2}"
+		"fi"		"{1} - {2}"
 	}
 	"Mode 5cp"
 	{
@@ -687,6 +741,7 @@
 		"sv"		"5cp"
 		"it"		"5cp"
 		"ru"		"5cp"
+		"fi"		"5cp"
 	}
 	"Mode 5cp_prog"
 	{
@@ -699,6 +754,7 @@
 		"sv"		"5cp Progressive"
 		"it"		"5cp Progressive"
 		"ru"		"5cp Progressive"
+		"fi"		"5cp Progressive"
 	}
 	"Mode ctf"
 	{
@@ -711,6 +767,7 @@
 		"sv"		"Capture the Flag"
 		"it"		"Capture the Flag"
 		"ru"		"Capture the Flag"
+		"fi"		"Capture the Flag"
 	}
 	"Mode koth"
 	{
@@ -723,6 +780,7 @@
 		"sv"		"King of the Hill"
 		"it"		"King of the Hill"
 		"ru"		"King of the Hill"
+		"fi"		"King of the Hill"
 	}
 	"Mode koth_spooky"
 	{
@@ -735,6 +793,7 @@
 		"sv"		"King of the Hill, Halloween"
 		"it"		"King of the Hill, Halloween"
 		"ru"		"King of the Hill, Halloween"
+		"fi"		"King of the Hill, Halloween"
 	}
 	"Mode koth_spooky_slasher"
 	{
@@ -747,6 +806,7 @@
 		"sv"		"King of the Hill, Halloween Slasher"
 		"it"		"King of the Hill, Halloween Slasher"
 		"ru"		"King of the Hill, Halloween Slasher"
+		"fi"		"King of the Hill, Halloween Slasher"
 	}
 	"Mode stopwatch"
 	{
@@ -759,6 +819,7 @@
 		"sv"		"Stopwatch"
 		"it"		"Stopwatch"
 		"ru"		"Stopwatch"
+		"fi"		"Stopwatch"
 	}
 	"Mode stopwatch_spooky"
 	{
@@ -771,6 +832,7 @@
 		"sv"		"Stopwatch, Halloween"
 		"it"		"Stopwatch, Halloween"
 		"ru"		"Stopwatch, Halloween"
+		"fi"		"Stopwatch, Halloween"
 	}
 	"Mode plr"
 	{
@@ -783,6 +845,7 @@
 		"sv"		"Payload Race"
 		"it"		"Payload Race"
 		"ru"		"Payload Race"
+		"fi"		"Payload Race"
 	}
 	"Mode tow"
 	{
@@ -795,6 +858,7 @@
 		"sv"		"Tug of War"
 		"it"		"Tug of War"
 		"ru"		"Tug of War"
+		"fi"		"Tug of War"
 	}
 	"Mode bball"
 	{
@@ -807,6 +871,7 @@
 		"sv"		"BBall"
 		"it"		"BBall"
 		"ru"		"BBall"
+		"fi"		"BBall"
 	}
 	"Mode golden_cap"
 	{
@@ -819,6 +884,7 @@
 		"sv"		"Golden Cap"
 		"it"		"Golden Cap"
 		"ru"		"Golden Cap"
+		"fi"		"Golden Cap"
 	}
 	"Mode passtime"
 	{
@@ -831,6 +897,7 @@
 		"sv"		"Passtime"
 		"it"		"Passtime"
 		"ru"		"Passtime"
+		"fi"		"Passtime"
 	}
 	"Mode ultiduo"
 	{
@@ -843,6 +910,7 @@
 		"sv"		"Ultiduo"
 		"it"		"Ultiduo"
 		"ru"		"Ultiduo"
+		"fi"		"Ultiduo"
 	}
 	"Mode ultitrio"
 	{
@@ -855,6 +923,7 @@
 		"sv"		"Ultitrio"
 		"it"		"Ultitrio"
 		"ru"		"Ultitrio"
+		"fi"		"Ultitrio"
 	}
 	"Load refused"
 	{
@@ -867,6 +936,7 @@
 		"sv"		"En match pågår: ingen ETF2L-config laddas nu."
 		"it"		"C'è una partita in corso: nessuna config ETF2L viene caricata ora."
 		"ru"		"Идёт матч: конфиги ETF2L сейчас не загружаются."
+		"fi"		"Ottelu on käynnissä: ETF2L-configia ei ladata nyt."
 	}
 	"Load no mode config"
 	{
@@ -881,6 +951,7 @@
 		"sv"		"Det finns ingen {1}-config från ETF2L för läget på {2}."
 		"it"		"Non c'è nessuna config ETF2L {1} per la modalità di {2}."
 		"ru"		"Для режима карты {2} нет конфига ETF2L {1}."
+		"fi"		"Mapin {2} pelimuodolle ei ole {1}-ETF2L-configia."
 	}
 	"Load unknown"
 	{
@@ -894,6 +965,7 @@
 		"sv"		"\"{1}\" är ingen ETF2L-config som kan laddas."
 		"it"		"\"{1}\" non è una config ETF2L che si può caricare."
 		"ru"		"\"{1}\" не конфиг ETF2L, который можно загрузить."
+		"fi"		"\"{1}\" ei ole ladattava ETF2L-config."
 	}
 	"Loaded"
 	{
@@ -908,6 +980,7 @@
 		"sv"		"laddade ETF2L-configen {1}."
 		"it"		"ha caricato la config ETF2L {1}."
 		"ru"		"загружен конфиг ETF2L {1}."
+		"fi"		"latasi ETF2L-configin {1}."
 	}
 	"Loaded format and mode"
 	{
@@ -922,6 +995,7 @@
 		"sv"		"laddade ETF2L-configen {1} - {2}."
 		"it"		"ha caricato la config ETF2L {1} - {2}."
 		"ru"		"загружен конфиг ETF2L {1} - {2}."
+		"fi"		"latasi ETF2L-configin {1} - {2}."
 	}
 	"Loaded mode"
 	{
@@ -936,5 +1010,6 @@
 		"sv"		"laddade ETF2L-configen {1}."
 		"it"		"ha caricato la config ETF2L {1}."
 		"ru"		"загружен конфиг ETF2L {1}."
+		"fi"		"latasi ETF2L-configin {1}."
 	}
 }

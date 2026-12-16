@@ -12,6 +12,7 @@
 		"sv"		"{1} pausade spelet."
 		"it"		"{1} ha messo in pausa la partita."
 		"ru"		"{1} ставит игру на паузу."
+		"fi"		"{1} laittoi pelin tauolle."
 	}
 	"Unpausing"
 	{
@@ -25,6 +26,7 @@
 		"sv"		"{1} återupptar spelet."
 		"it"		"{1} sta riprendendo la partita."
 		"ru"		"{1} снимает игру с паузы."
+		"fi"		"{1} jatkaa peliä."
 	}
 	"Countdown"
 	{
@@ -38,6 +40,7 @@
 		"sv"		"Återupptas om {1}..."
 		"it"		"Si riprende tra {1}..."
 		"ru"		"Снятие паузы через {1}..."
+		"fi"		"Peli jatkuu {1} sekunnin kuluttua..."
 	}
 	"Unpaused"
 	{
@@ -50,6 +53,7 @@
 		"sv"		"Spelet återupptaget."
 		"it"		"Partita ripresa."
 		"ru"		"Пауза снята."
+		"fi"		"Tauko päättyi."
 	}
 	"Cancelled"
 	{
@@ -63,6 +67,7 @@
 		"sv"		"{1} avbröt återupptagningen. Spelet förblir pausat."
 		"it"		"{1} ha annullato la ripresa. La partita resta in pausa."
 		"ru"		"{1} отменяет снятие паузы. Игра остаётся на паузе."
+		"fi"		"{1} perui pelin jatkamisen. Peli pysyy tauolla."
 	}
 	"Paused automatically"
 	{
@@ -76,6 +81,7 @@
 		"sv"		"Spelet pausades automatiskt: {1} saknar en spelare."
 		"it"		"Partita messa in pausa automaticamente: a {1} manca un giocatore."
 		"ru"		"Игра автоматически на паузе: у {1} не хватает игрока."
+		"fi"		"Peli laitettiin automaattisesti tauolle: tiimistä {1} puuttuu pelaaja."
 	}
 	"Auto cooldown"
 	{
@@ -89,6 +95,7 @@
 		"sv"		"Ingen automatisk paus för {1}: cooldown, {2} kvar."
 		"it"		"Nessuna pausa automatica per {1}: cooldown, mancano {2}."
 		"ru"		"Автопаузы для {1} не будет: кулдаун, осталось {2}."
+		"fi"		"Ei automaattista taukoa tiimille {1}: cooldown, jäljellä {2}."
 	}
 	"Paused by agreement"
 	{
@@ -102,6 +109,7 @@
 		"sv"		"{1} gick med på en paus för {2}. Spelet pausades."
 		"it"		"{1} accetta una pausa per {2}. Partita in pausa."
 		"ru"		"{1} соглашается на паузу для {2}. Игра на паузе."
+		"fi"		"{1} hyväksyi tauon tiimille {2}. Peli on tauolla."
 	}
 	"Extra available"
 	{
@@ -115,6 +123,7 @@
 		"sv"		"{1} spelat: en extrapaus på {2} finns för ett av lagen."
 		"it"		"{1} giocati: una pausa extra di {2} è disponibile per una delle due squadre."
 		"ru"		"Сыграно {1}: любой команде доступна одна доп. пауза ({2})."
+		"fi"		"{1} pelattu: kummankin tiimin käytettävissä on yksi lisätauko ({2})."
 	}
 	"Extra taken"
 	{
@@ -128,6 +137,7 @@
 		"sv"		"{1} tar extrapausen. Den är borta för båda lagen."
 		"it"		"{1} usa la pausa extra. Non è più disponibile per nessuna squadra."
 		"ru"		"{1} берёт доп. паузу. Больше её нет ни у одной команды."
+		"fi"		"{1} ottaa lisätauon. Sitä ei enää ole kummallakaan tiimillä."
 	}
 	"Manual pauses left"
 	{
@@ -141,6 +151,7 @@
 		"sv"		"{1} har {2} paus(er) kvar på den här banan."
 		"it"		"Pause rimaste a {1} su questa mappa: {2}."
 		"ru"		"У {1} осталось пауз на этой карте: {2}."
+		"fi"		"Tiimillä {1} on tällä mapilla taukoja jäljellä: {2}."
 	}
 	"Automatic pauses left"
 	{
@@ -154,6 +165,7 @@
 		"sv"		"{1} har {2} automatisk(a) paus(er) kvar på den här banan."
 		"it"		"Pause automatiche rimaste a {1} su questa mappa: {2}."
 		"ru"		"У {1} осталось автопауз на этой карте: {2}."
+		"fi"		"Tiimillä {1} on tällä mapilla automaattisia taukoja jäljellä: {2}."
 	}
 	"Pause ends"
 	{
@@ -167,6 +179,7 @@
 		"sv"		"Den här pausen tar slut senast efter {1}."
 		"it"		"Questa pausa finisce al massimo dopo {1}."
 		"ru"		"Эта пауза закончится не позже чем через {1}."
+		"fi"		"Tämä tauko päättyy viimeistään {1} kuluttua."
 	}
 	"Time is up"
 	{
@@ -179,6 +192,7 @@
 		"sv"		"Tiden för den här pausen är slut."
 		"it"		"Il tempo di questa pausa è scaduto."
 		"ru"		"Время этой паузы вышло."
+		"fi"		"Tämän tauon aika on loppunut."
 	}
 	"Time is up no cancel"
 	{
@@ -191,6 +205,7 @@
 		"sv"		"Tiden för den här pausen är slut, återupptagningen kan inte avbrytas."
 		"it"		"Il tempo di questa pausa è scaduto, la ripresa non può essere annullata."
 		"ru"		"Время этой паузы вышло, снятие паузы нельзя отменить."
+		"fi"		"Tämän tauon aika on loppunut, pelin jatkamista ei voi perua."
 	}
 	"Not in match"
 	{
@@ -203,6 +218,7 @@
 		"sv"		"Bara spelarna i de två lagen och admins pausar och återupptar den här matchen."
 		"it"		"Solo i giocatori delle due squadre e gli admin mettono in pausa e riprendono questa partita."
 		"ru"		"Ставить этот матч на паузу и снимать с неё могут только игроки обеих команд и админы."
+		"fi"		"Vain kahden tiimin pelaajat ja adminit voivat laittaa tämän ottelun tauolle ja jatkaa sitä."
 	}
 	"Not pausable"
 	{
@@ -215,6 +231,7 @@
 		"sv"		"Pausning är avstängd på den här servern (sv_pausable 0)."
 		"it"		"La pausa è disattivata su questo server (sv_pausable 0)."
 		"ru"		"Пауза на этом сервере отключена (sv_pausable 0)."
+		"fi"		"Tauot ovat pois päältä tällä palvelimella (sv_pausable 0)."
 	}
 	"No pauses left"
 	{
@@ -227,6 +244,7 @@
 		"sv"		"Ditt lag har inga pauser kvar på den här banan."
 		"it"		"La tua squadra non ha più pause su questa mappa."
 		"ru"		"У твоей команды не осталось пауз на этой карте."
+		"fi"		"Tiimilläsi ei ole enää taukoja tällä mapilla."
 	}
 	"Reset referees only"
 	{
@@ -239,6 +257,7 @@
 		"sv"		"Bara konsolen och admins som inte är med i något lag ger lagen tillbaka deras pauser."
 		"it"		"Solo la console e gli admin fuori dalle squadre restituiscono le pause alle squadre."
 		"ru"		"Вернуть командам паузы могут только консоль и админы, не играющие ни за одну команду."
+		"fi"		"Vain konsoli ja adminit, jotka eivät ole kummassakaan tiimissä, voivat palauttaa tiimien tauot."
 	}
 	"Budgets reset"
 	{
@@ -252,6 +271,7 @@
 		"sv"		"{1} gav båda lagen tillbaka alla deras pauser."
 		"it"		"{1} ha restituito tutte le pause a entrambe le squadre."
 		"ru"		"{1} возвращает обеим командам все паузы."
+		"fi"		"{1} palautti molemmille tiimeille kaikki tauot."
 	}
 	"Agree ask"
 	{
@@ -265,6 +285,7 @@
 		"sv"		"{1} har inga pauser kvar och ber {2} om en: {3} av deras spelare måste skriva !agree inom {4} sekunder."
 		"it"		"{1} non ha più pause e ne chiede una a {2}: {3} dei loro giocatori devono scrivere !agree entro {4} secondi."
 		"ru"		"У {1} не осталось пауз, и они просят паузу у {2}: за {4} с их игроки должны написать !agree (нужно: {3})."
+		"fi"		"Tiimillä {1} ei ole taukoja jäljellä, ja se pyytää taukoa tiimiltä {2}: tiimin {2} pelaajista {3} täytyy kirjoittaa !agree {4} sekunnin sisällä."
 	}
 	"Agree declined"
 	{
@@ -278,6 +299,7 @@
 		"sv"		"{1} gick inte med på en paus för {2}."
 		"it"		"{1} non ha accettato una pausa per {2}."
 		"ru"		"{1} не соглашается на паузу для {2}."
+		"fi"		"{1} ei hyväksynyt taukoa tiimille {2}."
 	}
 	"Agree running"
 	{
@@ -290,6 +312,7 @@
 		"sv"		"En omröstning om paus pågår redan."
 		"it"		"È già in corso una votazione per una pausa."
 		"ru"		"Голосование за паузу уже идёт."
+		"fi"		"Tauosta äänestetään jo."
 	}
 	"Agree wait"
 	{
@@ -303,6 +326,7 @@
 		"sv"		"Ditt lag har inga pauser kvar och kan fråga det andra laget igen om {1} sekunder."
 		"it"		"La tua squadra non ha più pause e può richiederla all'altra squadra tra {1} secondi."
 		"ru"		"У твоей команды не осталось пауз, снова попросить другую команду можно через {1} с."
+		"fi"		"Tiimilläsi ei ole taukoja jäljellä, ja se voi pyytää toiselta tiimiltä uudelleen {1} sekunnin kuluttua."
 	}
 	"Agree nobody"
 	{
@@ -315,6 +339,7 @@
 		"sv"		"Ditt lag har inga pauser kvar och det finns ingen i det andra laget att fråga."
 		"it"		"La tua squadra non ha più pause e nell'altra squadra non c'è nessuno a cui chiederla."
 		"ru"		"У твоей команды не осталось пауз, а в другой команде некого попросить."
+		"fi"		"Tiimilläsi ei ole taukoja jäljellä, eikä toisessa tiimissä ole ketään, jolta pyytää."
 	}
 	"Agree count"
 	{
@@ -328,6 +353,7 @@
 		"sv"		"{1} går med på pausen ({2} av {3})."
 		"it"		"{1} accetta la pausa ({2} su {3})."
 		"ru"		"{1} соглашается на паузу ({2} из {3})."
+		"fi"		"{1} hyväksyy tauon ({2}/{3})."
 	}
 	"Agree nothing"
 	{
@@ -340,6 +366,7 @@
 		"sv"		"Det finns ingen paus för dig att gå med på."
 		"it"		"Non hai nessuna pausa da accettare."
 		"ru"		"Нет паузы, на которую можно согласиться."
+		"fi"		"Ei ole taukoa, jonka voisit hyväksyä."
 	}
 	"Ready ask"
 	{
@@ -353,6 +380,7 @@
 		"sv"		"{1} är redo att återuppta. Alla andra: skriv !ready när ni är redo."
 		"it"		"{1} è pronto a riprendere. Tutti gli altri: scrivete !ready quando siete pronti."
 		"ru"		"{1} готов снять паузу. Остальные: напишите !ready, когда будете готовы."
+		"fi"		"{1} on valmis jatkamaan. Muut: kirjoittakaa !ready, kun olette valmiita."
 	}
 	"Ready count"
 	{
@@ -366,6 +394,7 @@
 		"sv"		"{1} är redo ({2} av {3})."
 		"it"		"{1} è pronto ({2} su {3})."
 		"ru"		"{1} готов ({2} из {3})."
+		"fi"		"{1} on valmis ({2}/{3})."
 	}
 	"Ready all"
 	{
@@ -378,6 +407,7 @@
 		"sv"		"Alla är redo."
 		"it"		"Sono tutti pronti."
 		"ru"		"Все готовы."
+		"fi"		"Kaikki ovat valmiita."
 	}
 	"Ready nothing"
 	{
@@ -390,6 +420,7 @@
 		"sv"		"Det finns inget att vara redo för."
 		"it"		"Non c'è niente per cui essere pronti."
 		"ru"		"Сейчас не к чему быть готовым."
+		"fi"		"Ei ole mitään, mihin olla valmis."
 	}
 	"Ready withdrawn"
 	{
@@ -403,6 +434,7 @@
 		"sv"		"{1} är inte redo längre ({2} av {3})."
 		"it"		"{1} non è più pronto ({2} su {3})."
 		"ru"		"{1} больше не готов ({2} из {3})."
+		"fi"		"{1} ei ole enää valmis ({2}/{3})."
 	}
 	"Budget empty"
 	{
@@ -415,6 +447,7 @@
 		"sv"		"inga pauser kvar"
 		"it"		"nessuna pausa rimasta"
 		"ru"		"пауз не осталось"
+		"fi"		"ei taukoja jäljellä"
 	}
 	"Budget manual"
 	{
@@ -428,6 +461,7 @@
 		"sv"		"{1} manuell(a)"
 		"it"		"manuali: {1}"
 		"ru"		"ручных: {1}"
+		"fi"		"manuaalisia: {1}"
 	}
 	"Budget auto"
 	{
@@ -441,6 +475,7 @@
 		"sv"		"{1} automatisk(a)"
 		"it"		"automatiche: {1}"
 		"ru"		"авто: {1}"
+		"fi"		"automaattisia: {1}"
 	}
 	"Budget pauses"
 	{
@@ -454,6 +489,7 @@
 		"sv"		"{1} paus(er)"
 		"it"		"pause: {1}"
 		"ru"		"пауз: {1}"
+		"fi"		"taukoja: {1}"
 	}
 	"Budget left"
 	{
@@ -467,6 +503,7 @@
 		"sv"		"kvar: {1}"
 		"it"		"rimaste: {1}"
 		"ru"		"осталось: {1}"
+		"fi"		"jäljellä: {1}"
 	}
 	"Budget none yet"
 	{
@@ -479,6 +516,7 @@
 		"sv"		"ingen paus än"
 		"it"		"ancora nessuna pausa"
 		"ru"		"пауз ещё не было"
+		"fi"		"ei vielä taukoja"
 	}
 	"Budget taken once"
 	{
@@ -492,6 +530,7 @@
 		"sv"		"pausat en gång ({2})"
 		"it"		"una pausa ({2})"
 		"ru"		"одна пауза ({2})"
+		"fi"		"tauolla kerran ({2})"
 	}
 	"Budget taken"
 	{
@@ -505,6 +544,7 @@
 		"sv"		"pausat {1} gånger ({2})"
 		"it"		"{1} pause ({2})"
 		"ru"		"пауз: {1} ({2})"
+		"fi"		"tauolla {1} kertaa ({2})"
 	}
 	"Panel extra after"
 	{
@@ -518,6 +558,7 @@
 		"sv"		"Extrapaus: efter {1} ({2} kvar)"
 		"it"		"Pausa extra: dopo {1} (mancano {2})"
 		"ru"		"Доп. пауза: после {1} (ещё {2})"
+		"fi"		"Lisätauko: {1} jälkeen (jäljellä {2})"
 	}
 	"Panel extra available"
 	{
@@ -530,6 +571,7 @@
 		"sv"		"Extrapaus: tillgänglig"
 		"it"		"Pausa extra: disponibile"
 		"ru"		"Доп. пауза: доступна"
+		"fi"		"Lisätauko: käytettävissä"
 	}
 	"Panel extra used"
 	{
@@ -543,6 +585,7 @@
 		"sv"		"Extrapaus: tagen av {1}"
 		"it"		"Pausa extra: usata da {1}"
 		"ru"		"Доп. пауза: взята {1}"
+		"fi"		"Lisätauko: käytetty ({1})"
 	}
 	"Panel in game only"
 	{
@@ -555,6 +598,7 @@
 		"sv"		"Pauspanelen visas bara för spelare i spelet."
 		"it"		"Il pannello della pausa viene mostrato solo ai giocatori in gioco."
 		"ru"		"Панель паузы показывается только игрокам в игре."
+		"fi"		"Taukopaneeli näytetään vain pelissä oleville pelaajille."
 	}
 	"Entry"
 	{
@@ -567,6 +611,7 @@
 		"sv"		"Paus"
 		"it"		"Pausa"
 		"ru"		"Пауза"
+		"fi"		"Tauko"
 	}
 	"Entry paused"
 	{
@@ -580,6 +625,7 @@
 		"sv"		"Paus (pausat {1})"
 		"it"		"Pausa (in pausa {1})"
 		"ru"		"Пауза (идёт {1})"
+		"fi"		"Tauko (tauolla {1})"
 	}
 	"Entry unpausing"
 	{
@@ -592,6 +638,7 @@
 		"sv"		"Paus (återupptas)"
 		"it"		"Pausa (ripresa)"
 		"ru"		"Пауза (снимается)"
+		"fi"		"Tauko (peli jatkuu)"
 	}
 	"Entry asks"
 	{
@@ -605,6 +652,7 @@
 		"sv"		"Paus ({1} frågar)"
 		"it"		"Pausa ({1} chiede)"
 		"ru"		"Пауза ({1} просит)"
+		"fi"		"Tauko ({1} pyytää)"
 	}
 	"Panel title"
 	{
@@ -617,6 +665,7 @@
 		"sv"		"Paus"
 		"it"		"Pausa"
 		"ru"		"Пауза"
+		"fi"		"Tauko"
 	}
 	"Panel title request"
 	{
@@ -629,6 +678,7 @@
 		"sv"		"Pausbegäran"
 		"it"		"Richiesta di pausa"
 		"ru"		"Запрос паузы"
+		"fi"		"Taukopyyntö"
 	}
 	"Panel title countdown"
 	{
@@ -642,6 +692,7 @@
 		"sv"		"Återupptas om {1}..."
 		"it"		"Si riprende tra {1}..."
 		"ru"		"Снятие паузы через {1}..."
+		"fi"		"Peli jatkuu {1} sekunnin kuluttua..."
 	}
 	"Panel title paused"
 	{
@@ -655,6 +706,7 @@
 		"sv"		"Pausat i {1}"
 		"it"		"In pausa: {1}"
 		"ru"		"На паузе {1}"
+		"fi"		"Tauolla: {1}"
 	}
 	"Panel title manual"
 	{
@@ -668,6 +720,7 @@
 		"sv"		"Pausat i {1} - {2}, manuell"
 		"it"		"In pausa: {1} - {2}, manuale"
 		"ru"		"На паузе {1} - {2}, ручная"
+		"fi"		"Tauolla: {1} - {2}, manuaalinen"
 	}
 	"Panel title automatic"
 	{
@@ -681,6 +734,7 @@
 		"sv"		"Pausat i {1} - {2}, automatisk"
 		"it"		"In pausa: {1} - {2}, automatica"
 		"ru"		"На паузе {1} - {2}, автоматическая"
+		"fi"		"Tauolla: {1} - {2}, automaattinen"
 	}
 	"Panel title agreed"
 	{
@@ -694,6 +748,7 @@
 		"sv"		"Pausat i {1} - godkänd för {2}"
 		"it"		"In pausa: {1} - accettata per {2}"
 		"ru"		"На паузе {1} - согласована для {2}"
+		"fi"		"Tauolla: {1} - hyväksytty tiimille {2}"
 	}
 	"Panel title extra"
 	{
@@ -707,6 +762,7 @@
 		"sv"		"Pausat i {1} - {2}, extra"
 		"it"		"In pausa: {1} - {2}, extra"
 		"ru"		"На паузе {1} - {2}, дополнительная"
+		"fi"		"Tauolla: {1} - {2}, lisätauko"
 	}
 	"Panel title referee"
 	{
@@ -720,6 +776,7 @@
 		"sv"		"Pausat i {1} - domare"
 		"it"		"In pausa: {1} - arbitro"
 		"ru"		"На паузе {1} - судья"
+		"fi"		"Tauolla: {1} - tuomari"
 	}
 	"Panel time left"
 	{
@@ -733,6 +790,7 @@
 		"sv"		"Tid kvar: {1}"
 		"it"		"Tempo rimasto: {1}"
 		"ru"		"Осталось: {1}"
+		"fi"		"Aikaa jäljellä: {1}"
 	}
 	"Panel ready"
 	{
@@ -746,6 +804,7 @@
 		"sv"		"Redo: {1} {2}, {3} {4} ({5} av {6})"
 		"it"		"Pronti: {1} {2}, {3} {4} ({5} su {6})"
 		"ru"		"Готовы: {1} {2}, {3} {4} ({5} из {6})"
+		"fi"		"Valmiina: {1} {2}, {3} {4} ({5}/{6})"
 	}
 	"Panel waiting for"
 	{
@@ -759,6 +818,7 @@
 		"sv"		"Väntar på: {1}"
 		"it"		"In attesa di: {1}"
 		"ru"		"Ждём: {1}"
+		"fi"		"Odotetaan: {1}"
 	}
 	"Panel request asked"
 	{
@@ -772,6 +832,7 @@
 		"sv"		"{1} ber om en paus!"
 		"it"		"{1} chiede una pausa!"
 		"ru"		"{1} просит паузу!"
+		"fi"		"{1} pyytää taukoa!"
 	}
 	"Panel request asking"
 	{
@@ -785,6 +846,7 @@
 		"sv"		"Bad om en paus, väntar på {1}."
 		"it"		"Pausa richiesta, in attesa di {1}."
 		"ru"		"Пауза запрошена, ждём {1}."
+		"fi"		"Taukoa pyydetty, odotetaan: {1}."
 	}
 	"Panel request others"
 	{
@@ -798,6 +860,7 @@
 		"sv"		"{1} ber {2} om en paus."
 		"it"		"{1} chiede una pausa a {2}."
 		"ru"		"{1} просит паузу у {2}."
+		"fi"		"{1} pyytää taukoa tiimiltä {2}."
 	}
 	"Panel request needed"
 	{
@@ -811,6 +874,7 @@
 		"sv"		"Minst {1} spelare till i {2} måste godkänna ({3})."
 		"it"		"Giocatori di {2} che devono ancora accettare: almeno {1} ({3})."
 		"ru"		"Нужно ещё согласий от игроков {2}: {1} ({3})."
+		"fi"		"Tiimin {2} pelaajista vielä vähintään {1} täytyy hyväksyä ({3})."
 	}
 	"Panel pause"
 	{
@@ -823,6 +887,7 @@
 		"sv"		"Pausa nu"
 		"it"		"Metti in pausa"
 		"ru"		"Поставить паузу"
+		"fi"		"Pidä tauko nyt"
 	}
 	"Panel ask"
 	{
@@ -836,6 +901,7 @@
 		"sv"		"Be {1} om en paus"
 		"it"		"Chiedi una pausa a {1}"
 		"ru"		"Попросить паузу у {1}"
+		"fi"		"Pyydä taukoa tiimiltä {1}"
 	}
 	"Panel ask later"
 	{
@@ -849,6 +915,7 @@
 		"sv"		"Fråga {1} igen om {2}"
 		"it"		"Richiedi a {1} tra {2}"
 		"ru"		"Снова спросить {1} через {2}"
+		"fi"		"Pyydä tiimiltä {1} uudelleen {2} kuluttua"
 	}
 	"Panel no pause left"
 	{
@@ -861,6 +928,7 @@
 		"sv"		"Inga pauser kvar"
 		"it"		"Nessuna pausa rimasta"
 		"ru"		"Пауз не осталось"
+		"fi"		"Ei taukoja jäljellä"
 	}
 	"Panel accept"
 	{
@@ -873,6 +941,7 @@
 		"sv"		"Godkänn"
 		"it"		"Accetta"
 		"ru"		"Принять"
+		"fi"		"Hyväksy"
 	}
 	"Panel ready item"
 	{
@@ -885,6 +954,7 @@
 		"sv"		"Redo att fortsätta"
 		"it"		"Pronto a riprendere"
 		"ru"		"Готов продолжить"
+		"fi"		"Valmis jatkamaan"
 	}
 	"Panel unpause"
 	{
@@ -897,6 +967,7 @@
 		"sv"		"Återuppta"
 		"it"		"Riprendi"
 		"ru"		"Снять паузу"
+		"fi"		"Jatka peliä"
 	}
 	"Panel cancel"
 	{
@@ -909,6 +980,7 @@
 		"sv"		"Avbryt återupptagning"
 		"it"		"Annulla ripresa"
 		"ru"		"Отменить снятие паузы"
+		"fi"		"Peru jatkaminen"
 	}
 	"Panel reset"
 	{
@@ -921,6 +993,7 @@
 		"sv"		"Återställ pauskvoter"
 		"it"		"Ripristina pause"
 		"ru"		"Сбросить лимиты пауз"
+		"fi"		"Nollaa tauot"
 	}
 	"Panel reset confirm"
 	{
@@ -933,6 +1006,7 @@
 		"sv"		"Återställ verkligen? (7 igen)"
 		"it"		"Ripristinare davvero? (di nuovo 7)"
 		"ru"		"Точно сбросить? (ещё раз 7)"
+		"fi"		"Nollataanko varmasti? (7 uudelleen)"
 	}
 	"Panel opt out"
 	{
@@ -945,5 +1019,6 @@
 		"sv"		"Automatisk paus om jag kopplas från"
 		"it"		"Pausa automatica se mi disconnetto"
 		"ru"		"Автопауза, если я отключусь"
+		"fi"		"Automaattinen tauko, jos yhteyteni katkeaa"
 	}
 }

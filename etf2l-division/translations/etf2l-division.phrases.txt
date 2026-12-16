@@ -11,6 +11,7 @@
 		"sv"		"hämtas"
 		"it"		"in attesa"
 		"ru"		"проверяется"
+		"fi"		"odottaa"
 	}
 	"Unknown"
 	{
@@ -23,6 +24,7 @@
 		"sv"		"okänd"
 		"it"		"sconosciuto"
 		"ru"		"неизвестно"
+		"fi"		"tuntematon"
 	}
 	"Unregistered"
 	{
@@ -35,6 +37,7 @@
 		"sv"		"ej registrerad"
 		"it"		"non registrato"
 		"ru"		"не зарегистрирован"
+		"fi"		"rekisteröimätön"
 	}
 	"No team"
 	{
@@ -47,6 +50,7 @@
 		"sv"		"inget lag"
 		"it"		"nessuna squadra"
 		"ru"		"без команды"
+		"fi"		"ei tiimiä"
 	}
 	"Inactive"
 	{
@@ -59,6 +63,7 @@
 		"sv"		"inaktivt"
 		"it"		"inattiva"
 		"ru"		"неактивна"
+		"fi"		"epäaktiivinen"
 	}
 	"Disabled"
 	{
@@ -71,6 +76,7 @@
 		"sv"		"Uppslag av ETF2L-divisioner är avstängda."
 		"it"		"La ricerca delle divisioni ETF2L è disattivata."
 		"ru"		"Проверка дивизионов ETF2L отключена."
+		"fi"		"ETF2L-divisioonahaut ovat pois päältä."
 	}
 	"No profile"
 	{
@@ -84,6 +90,7 @@
 		"sv"		"ETF2L känner inte till något konto för {1}."
 		"it"		"ETF2L non conosce alcun account di {1}."
 		"ru"		"ETF2L не знает аккаунта игрока {1}."
+		"fi"		"ETF2L:llä ei ole tiliä pelaajalle {1}."
 	}
 	"Profile pending"
 	{
@@ -97,6 +104,7 @@
 		"sv"		"ETF2L-uppslaget av {1} pågår fortfarande."
 		"it"		"La ricerca di {1} su ETF2L è ancora in corso."
 		"ru"		"Проверка игрока {1} в ETF2L ещё идёт."
+		"fi"		"Pelaajan {1} ETF2L-haku on vielä käynnissä."
 	}
 	"Profile unknown"
 	{
@@ -110,6 +118,7 @@
 		"sv"		"ETF2L-datan för {1} kunde inte hämtas."
 		"it"		"Non è stato possibile recuperare i dati ETF2L di {1}."
 		"ru"		"Не удалось получить данные ETF2L игрока {1}."
+		"fi"		"Pelaajan {1} ETF2L-tietoja ei voitu hakea."
 	}
 	"Profile title"
 	{
@@ -122,5 +131,6 @@
 		"sv"		"ETF2L-profil"
 		"it"		"Profilo ETF2L"
 		"ru"		"Профиль ETF2L"
+		"fi"		"ETF2L-profiili"
 	}
 }

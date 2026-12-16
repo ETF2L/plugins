@@ -12,6 +12,7 @@
 		"sv"		"Rapporten skrevs till {value}{1}{default}. Klistra in den i din buggrapport."
 		"it"		"Report scritto in {value}{1}{default}. Incollalo nella tua segnalazione del bug."
 		"ru"		"Отчёт записан в {value}{1}{default}. Вставь его в свой баг-репорт."
+		"fi"		"Raportti kirjoitettu tiedostoon {value}{1}{default}. Liitä se bugiraporttiisi."
 	}
 	"Report not written"
 	{
@@ -25,6 +26,7 @@
 		"sv"		"Rapporten kan inte skrivas till {value}{1}{default}, se felloggen."
 		"it"		"Impossibile scrivere il report in {value}{1}{default}, guarda il log degli errori."
 		"ru"		"Не удалось записать отчёт в {value}{1}{default}, смотри лог ошибок."
+		"fi"		"Raporttia ei voi kirjoittaa tiedostoon {value}{1}{default}, katso virhelokista."
 	}
 	"Report coming"
 	{
@@ -38,6 +40,7 @@
 		"sv"		"Skriver rapporten till {value}{1}{default}, den kommer om en stund."
 		"it"		"Scrittura del report in {value}{1}{default}, arriva tra un attimo."
 		"ru"		"Записываю отчёт в {value}{1}{default}, он будет готов через мгновение."
+		"fi"		"Kirjoitetaan raporttia tiedostoon {value}{1}{default}, se tulee hetken päästä."
 	}
 	"Report busy"
 	{
@@ -50,5 +53,6 @@
 		"sv"		"En rapport skrivs redan, försök igen om en stund."
 		"it"		"Un report è già in scrittura, riprova tra un attimo."
 		"ru"		"Отчёт уже записывается, попробуй ещё раз чуть позже."
+		"fi"		"Raporttia kirjoitetaan jo, yritä hetken päästä uudelleen."
 	}
 }

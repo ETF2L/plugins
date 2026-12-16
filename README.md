@@ -207,8 +207,8 @@ These hold for every plugin of this repository:
   the second (the pause panel keeps 1 to 5 free for weapon switching).
 - **Logs** go to SourceMod's logs and to the shared `addons/sourcemod/logs/etf2l_<date>.log`.
 - **Translations:** every message to players is in English, German, Polish, Spanish, French,
-  Portuguese (European), Swedish, Italian and Russian; a player reads their TF2 client's language,
-  English for any other. etf2l-api has no messages and no translations.
+  Portuguese (European), Swedish, Italian, Russian and Finnish; a player reads their TF2 client's
+  language, English for any other. etf2l-api has no messages and no translations.
 - **Config files:** each plugin except etf2l and etf2l-feedback writes
   `cfg/sourcemod/<plugin>.cfg` on its first start. Every plugin but etf2l-pause has a version cvar, such as `sm_etf2l_maps_version`; the
   plugin sets it when it loads, and it is not written to that file. The etf2l plugin's cvar `sm_etf2l_log_level`
