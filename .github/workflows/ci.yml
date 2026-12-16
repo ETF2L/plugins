@@ -73,8 +73,8 @@ permissions:
 
 env:
   # The SourceMod build whose spcomp compiles every plugin and test plugin.
-  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7265-linux.tar.gz
-  SOURCEMOD_SHA256: 10e91e2baf0417eb8ee1d2a378f2fc7e4375741fb823773f89f80ce85b277e49
+  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7266-linux.tar.gz
+  SOURCEMOD_SHA256: 00a6bc38131685b1b7c812d33800075663225451601dc9d9cc591b5cb75daea6
   # The extensions' releases, one per line: name, repository, tag, asset and
   # its SHA-256. Their includes are on every compile's include path; the
   # end-to-end tests' server gets all of them.
@@ -93,7 +93,7 @@ env:
   SMRUNNER_VERSION: 0.2.0
   # The Perl modules of etf2l-demo-additions/tools/ and of the end-to-end tests.
   PERL_MODULES: >-
-    Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.83
+    Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.85
     Feature::Compat::Try@0.05 Readonly@2.05 Test2::V0@1.302226 Capture::Tiny@0.50 Syntax::Keyword::Defer@0.11
 
 jobs:
