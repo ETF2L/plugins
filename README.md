@@ -43,6 +43,7 @@ Every plugin works on its own. Install only the ones you need.
 | [etf2l-director](etf2l-director/) | Directs SourceTV's camera instead of the engine's auto director: it uses `tv_delay` to see what happens next, and the tf2director extension decides the shots. With demoadddata the cut also goes into the demo | servers that broadcast or record matches |
 | [etf2l-feedback](etf2l-feedback/) | Writes a report about the server for bug reports: versions, plugins, extensions, cvars, the other plugins' state and the last log lines | every server, when you report a bug |
 | [etf2l-demo-additions](etf2l-demo-additions/) | Five plugins that write the players' inputs, network values and client cvars, every hitscan shot and hit, and the server's setup into SourceTV demos, with a Perl command that reads them back | servers that record matches |
+| [etf2l-branding](etf2l-branding/) | Places tournament medals of ETF2L and every other league anywhere on a map, at any size, through panels or commands; kept per map; seen by SourceTV only, or also by spectators or everyone | servers that broadcast or record matches, or show medals to players |
 
 ## How they fit together
 
@@ -63,6 +64,7 @@ flowchart TB
     preflight[etf2l-preflight]
     director[etf2l-director]
     feedback[etf2l-feedback]
+    branding[etf2l-branding]
     core[etf2l]
 
     team -- requires --> api
@@ -79,7 +81,7 @@ flowchart TB
     feedback -. "optional: their state in the report" .-> api & tstate
     preflight -. "optional: their checks" .-> configs & sourcetv
 
-    team & division & maps & sourcetv & configs & pause & connect & tstate & preflight & director & feedback -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
+    team & division & maps & sourcetv & configs & pause & connect & tstate & preflight & director & feedback & branding -. "optional: !etf2l subcommand or menu entry, prefix, log level" .-> core
     api -. "optional: log prefix, log level" .-> core
 ```
 
@@ -90,8 +92,8 @@ for SourceTV like any other, without either plugin knowing the other.
 
 The plugins also need some SourceMod extensions that are not part of this repository. Solid
 arrows are required again, dotted arrows optional. Of the extensions that ship with SourceMod the
-diagram shows only DHooks; it leaves out SDKTools, SDKHooks, TF2 Tools, clientprefs (required by
-etf2l-pause) and RegEx (required by etf2l-division):
+diagram shows only DHooks; it leaves out SDKTools, SDKHooks (required by etf2l-branding), TF2
+Tools, clientprefs (required by etf2l-pause) and RegEx (required by etf2l-division):
 
 ```mermaid
 flowchart LR
@@ -110,6 +112,7 @@ flowchart LR
         director[etf2l-director]
         feedback[etf2l-feedback]
         demoadditions[etf2l-demo-additions]
+        branding[etf2l-branding]
     end
     getopt([getopt extension])
     steamworks([SteamWorks extension])
@@ -124,7 +127,7 @@ flowchart LR
 
     api --> steamworks
     api --> jansson
-    core & team & division & maps & sourcetv & configs & connect & tstate & preflight & director & feedback --> getopt
+    core & team & division & maps & sourcetv & configs & connect & tstate & preflight & director & feedback & branding --> getopt
     maps --> steamworks
     sourcetv --> steamworks
     connect --> steamworks

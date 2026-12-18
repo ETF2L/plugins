@@ -1,0 +1,168 @@
+# Copyright 2026 ETF2L Contributors, davenonymous
+#
+# Category rules of medal-table.pl: which league, competition and picker entry label every medal look gets in
+# the etf2l-branding menus (league > competition > entry > style).
+#
+# Format
+#   # comment                          whole-line comments and blank lines are ignored
+#   [League label]                     starts a league block; blocks are tried in file order
+#   [*]                                its competition rules are tried in every league after the league's own
+#   events                             in a league block: skip the [*] rules, medals there name events
+#   match REGEX                        item names this REGEX finds belong to the league; the text it matched is
+#                                      cut from the name before the rest is read (use a lookahead to cut nothing)
+#   competition REGEX => LABEL         tried in order on the rest of the name (season or year already cut from
+#                                      its end); the first that finds something names the competition, $1 to $9
+#                                      in LABEL are its groups; the matched text is cut too
+#   look KEYREGEX league LABEL         for looks whose key KEYREGEX finds, whichever block the rule stands in
+#   look KEYREGEX competition LABEL    (first rule wins per field): the league of all their medals, the
+#   look KEYREGEX entry TEMPLATE       competition of their medals of the look's main league, or the entry
+#                                      label; {award} in TEMPLATE is the automatic entry label
+#
+# All regexes are Perl regexes, case-insensitive. Labels must fit a menu line (60 bytes).
+#
+# Every medal gets a league and competition; a look is listed under each league and competition its medals
+# have, the one with the most medals first. A medal no competition rule fits names the event its name starts
+# with (up to the first award word like 1st, Gold or Participant). Entry labels are the award words all medals
+# of the look share, with the design year of the model ("2014 design"), the seasons or the distinct words of
+# the look key added where two entries of a competition would read the same.
+# The last block must match every name.
+
+[*]
+competition \bQuadlander\b|\b(4s|4v4|4vs4)\b => 4v4
+competition \b(6s|6v6|6vs6|Sixes)\b => 6v6
+competition \b(Highlander|HL)\b => Highlander
+competition \bProlander\b => Prolander
+competition \bUltiduo\b => Ultiduo
+competition \bBBall\b => BBall
+competition \bMGE\b => MGE
+competition \b(3v3|Honorbound)\b => 3v3
+competition \bPASS Time\b => PASS Time
+
+[ETF2L]
+match       ^ETF2L\b
+match       ^(?=ETF2LHL\b)
+competition ^(6v6|Sixes)\b => 6v6
+competition ^(Highlander|HL)\b(?! Open \d| Open (1st|2nd|3rd|Participant))|^ETF2LHL\b => Highlander
+competition ^Highlander Open\b => Highlander Open Cup
+competition ^Fresh Meat Challenge\b => Fresh Meat Challenge
+competition ^Ultiduo\b => Ultiduo
+look        ^etf2l_highlander_open_ competition Highlander Open Cup
+look        ^etf2l_highlander_open_1st_place$ entry Gold
+look        ^etf2l_highlander_open_2nd_place$ entry Silver
+look        ^etf2l_highlander_open_3rd_place$ entry Bronze
+look        ^etf2l_highlander_open_participant$ entry Participation
+look        ^etf2l_highlander_medal$ entry {award} (2010 design)
+look        ^etf2l_highlander_participant$ entry Participation (2010 design)
+
+[ESH]
+match       ^ESH\b
+competition ^Ultiduo\b => Ultiduo
+
+[UGC]
+match       ^UGC\b
+match       ^(?=UGCHL)
+competition ^(6vs6|6v6)\b => 6v6
+competition ^(4vs4|4v4)\b => 4v4
+competition ^(Highlander|HL)\b|^UGCHL(Div\d)?\b => Highlander
+competition ^Ultiduo\b => Ultiduo
+competition ^Tournament\b => Tournaments
+
+[RGL]
+match       ^RGL(gg|\.gg)\b
+competition ^(6v6|Sixes)\b => 6v6
+competition ^(Highlander|HL)\b => Highlander
+competition ^(Prolander|One Day Prolander Cup|Pick Ban Prolander)\b => Prolander
+competition ^(NR6s|No Restriction Sixes)\b => No Restriction Sixes
+look        ^rglgg_medal$ competition Early seasons
+
+[ozfortress]
+match       ^ozfortress\b
+match       ^OWL\b
+competition ^\d+\b => OWL 6v6
+competition ^(Premier|Intermediate|Open|Main|High|Division \d)\b(?=.*Place|.*Participant) => 6v6
+competition ^Highlander\b => Highlander
+competition ^Summer Cup\b => Summer Cup
+competition ^Winter Cup\b => Winter Cup
+competition ^Experimental Cup\b => Experimental Cup
+
+[LBTF2]
+match       ^LBTF2\b
+competition ^(6v6)\b => 6v6
+competition ^(Highlander)\b => Highlander
+
+[FBTF]
+match       ^FBTF2?\b
+competition ^Cup 6v6\b => 6v6 Cup
+competition ^4v4\b => 4v4
+competition ^Conecta\b => Conecta
+
+[AsiaFortress]
+match       ^AsiaFortress\b
+match       ^(?=Asia BBall Cup\b)
+competition ^Cup\b => Cup
+competition ^Highlander\b => Highlander
+competition ^(Asia BBall Cup)\b => BBall Cup
+competition ^LAN\b => LAN
+
+[Brazil Fortress]
+match       ^Brazil Fortress\b
+competition ^6v6\b => 6v6
+competition \bHalloween\b => Halloween
+competition ^QEL (6v6|4v4)\b => QEL $1
+competition ^JumpCup\b => Jump Cup
+
+[Respawn League]
+match       ^Respawn League\b
+
+[MGE]
+match       ^(?=MGE\.tf\b|Classic MGE Cup\b)
+competition ^(MGE\.tf)\b => MGE.tf
+competition ^(Classic MGE Cup)\b => Classic MGE Cup
+
+[QEL]
+match       ^QEL\b
+
+[TFCL]
+match       ^TFCL\b
+
+[EBL]
+match       ^EBL\b
+
+[CLTF2]
+match       ^CLTF2\b
+
+[Chapelaria]
+match       ^Chapelaria\b
+
+[ESL]
+match       ^ESL\b
+competition ^Season \w+\b => 6v6
+
+[CappingTV]
+match       ^CappingTV\b
+
+[RETF2]
+match       ^RETF2\b
+
+[TF2Connexion]
+match       ^TF2Connexion\b
+
+[Potato MvM]
+events
+match       ^(?=(Madness|Memes) vs\.? Machines|Mashed Mediocrity|Starched Silliness|(Replica )?Titanium Tank|Hexadecimal Horrors)
+match       ^(?=Binary Blackout|Peculiar Pandemonium|Rewired Rampage|Anniversary Annihilation|Operation (?!Mooncrash))
+match       ^(?=Ghoulish Gambit|Bolted Barbecue|Holographic Harvest|Osmium Ordinance|Canteen Crasher|Potato of Labor)
+match       ^(?=Mappers vs\. Machines|Auspicious Automaton|Supreme Strategist)
+competition ^(?:Replica )?Titanium Tank\b => Titanium Tank
+competition ^(Operation (?!Mooncrash)\w+ \w+)\b => $1
+competition ^((Madness|Memes) vs\.? Machines|Mashed Mediocrity|Starched Silliness|(?:Replica )?Titanium Tank|Hexadecimal Horrors)\b => $1
+competition ^(Binary Blackout|Peculiar Pandemonium|Rewired Rampage|Anniversary Annihilation|Ghoulish Gambit)\b => $1
+competition ^(Bolted Barbecue|Holographic Harvest|Osmium Ordinance|Canteen Crasher|Mappers vs\. Machines)\b => $1
+competition ^(Potato of Labor|Auspicious Automaton|Supreme Strategist)\b => Other events
+
+[Community]
+events
+match       ^
+look        ^jingle_jam_medal$ competition Jingle Jam
+look        ^toth20\d\d_ competition Tip of the Hats
+look        ^tip_of_the_hats$ competition Tip of the Hats

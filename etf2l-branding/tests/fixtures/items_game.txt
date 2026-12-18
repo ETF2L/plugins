@@ -1,0 +1,137 @@
+// An excerpt of TF2's scripts/items/items_game.txt for the tests: medals of
+// the table, medals newer than it (one model with two skins, a per-class
+// model set, one whose model is missing, one named the old way), three
+// paint cans and other items.
+"items_game"
+{
+	"prefabs"
+	{
+		"tournament_medal"
+		{
+			"item_class"	"tf_wearable"
+		}
+	}
+	"items"
+	{
+		"496"
+		{
+			"name"	"TournamentMedal - GWJ Winners"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/player/items/all_class/weiner_bomb_medal.mdl"
+			"visuals"
+			{
+				"skin"	"0"
+			}
+		}
+		"5000"
+		{
+			"name"	"Scrap Metal"
+			"prefab"	"craft_metal"
+		}
+		"5027"
+		{
+			"name"	"Paint Can 1"
+			"prefab"	"valve paint_can"
+			"item_name"	"#TF_Tool_PaintCan_1"
+			"attributes"
+			{
+				"set item tint RGB"
+				{
+					"attribute_class"	"set_item_tint_rgb"
+					"value"	"7511618"
+				}
+			}
+		}
+		"5028"
+		{
+			"name"	"Paint Can 2"
+			"prefab"	"valve paint_can"
+			"attributes"
+			{
+				"set item tint RGB"
+				{
+					"attribute_class"	"set_item_tint_rgb"
+					"value"	"4345659"
+				}
+			}
+		}
+		"5046"
+		{
+			"name"	"Paint Can Team Color"
+			"prefab"	"valve paint_can_team_color"
+			"attributes"
+			{
+				"set item tint RGB"
+				{
+					"attribute_class"	"set_item_tint_rgb"
+					"value"	"12073019"
+				}
+				"set item tint RGB 2"
+				{
+					"attribute_class"	"set_item_tint_rgb_2"
+					"value"	"5801378"
+				}
+			}
+		}
+		"8502"
+		{
+			"name"	"ETF2L 6v6 Premier Division Gold Medal Season 18"
+			"prefab"	"tournament_medal"
+			"model_player_per_class"
+			{
+				"basename"	"models/workshop/player/items/all_class/etf2l_2014_6v6_1st_place/etf2l_2014_6v6_1st_place_%s.mdl"
+			}
+		}
+		"9001"
+		{
+			"name"	"QEL MGE 2v2 EU Invite First Place 2027"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/workshop/player/items/all_class/qel_mge_2v2_2027/qel_mge_2v2_2027.mdl"
+			"visuals"
+			{
+				"skin"	"0"
+			}
+		}
+		"9002"
+		{
+			"name"	"QEL MGE 2v2 EU Invite Second Place 2027"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/workshop/player/items/all_class/qel_mge_2v2_2027/qel_mge_2v2_2027.mdl"
+			"visuals"
+			{
+				"skin"	"1"
+			}
+		}
+		"9003"
+		{
+			"name"	"QEL MGE 2v2 Staff 2027"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/workshop/player/items/all_class/qel_mge_2v2_2027/qel_mge_2v2_2027.mdl"
+			"visuals"
+			{
+				"skin"	"1"
+			}
+		}
+		"9004"
+		{
+			"name"	"Nova Cup Winner 2027"
+			"prefab"	"etf2l_participation_styles tournament_medal"
+			"model_player_per_class"
+			{
+				"basename"	"models/workshop/player/items/all_class/nova_cup_2027/nova_cup_2027_%s.mdl"
+			}
+		}
+		"9006"
+		{
+			"name"	"TournamentMedal - Velvet Cup Winners"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/workshop/player/items/all_class/velvet_cup/velvet_cup.mdl"
+		}
+		"9005"
+		{
+			"name"	"Ghost Cup Medal 2027"
+			"prefab"	"tournament_medal"
+			"model_player"	"models/workshop/player/items/all_class/ghost_cup_2027/ghost_cup_2027.mdl"
+		}
+	}
+}

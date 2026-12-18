@@ -395,8 +395,8 @@ restricts the subcommand**. The plugins' own commands are console commands open 
 SourceMod's overrides do not restrict those. To restrict a feature completely, use the admin
 overrides each plugin's README lists for its actions.
 
-The menu entry ids are `team`, `pause`, `config`, `preflight`, `maps`, `sourcetv` and `connect`. To hide the
-Configs entry from everyone without the `i` flag:
+The menu entry ids are `team`, `pause`, `config`, `preflight`, `maps`, `sourcetv`, `connect` and
+`branding`. To hide the Configs entry from everyone without the `i` flag:
 
 ```
 "Overrides"

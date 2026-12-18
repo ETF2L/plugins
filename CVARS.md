@@ -15,6 +15,12 @@
 | `sm_etf2l_api_timeout`    | `10`                    |   1 |  120 | Seconds to wait for an answer of the ETF2L API                                                                                  |
 | *`sm_etf2l_api_url`*      | `https://api.etf2l.org` |     |      | Base URL of the ETF2L API; locked after server start                                                                            |
 
+## etf2l-branding
+
+| Name                                  | Default | Min | Max | Description                                                                                                            |
+| ------------------------------------- | ------- | --: | --: | ---------------------------------------------------------------------------------------------------------------------- |
+| `sm_etf2l_branding_medals_visibility` | `0`     |   0 |   2 | Who is sent the medals: 0 SourceTV and Replay only, 1 also spectators, 2 everyone; admins editing them always see them |
+
 ## etf2l-configs
 
 | Name                            | Default                                       | Min | Max | Description                                                                                                                                                                   |

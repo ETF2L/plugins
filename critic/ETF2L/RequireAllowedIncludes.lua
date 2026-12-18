@@ -33,6 +33,7 @@ local default_allowed = {
     "etf2l/",
     "etf2l-api",
     "etf2l-api/",
+    "etf2l-branding/",
     "etf2l-common/",
     "etf2l-configs",
     "etf2l-configs/",

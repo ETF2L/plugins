@@ -265,6 +265,16 @@ jobs:
               build/tests/other_plugin.smx
             files: etf2l-api/tests/fixtures=fixtures
             steamworks: etf2l-api/tests/fixtures
+          - plugin: etf2l-branding
+            shadow: sdktools sdkhooks
+            extensions: getopt
+            plugins: |
+              build/plugins/etf2l.smx
+              build/plugins/etf2l-branding.smx
+            files: |
+              etf2l-branding/tests/fixtures/etf2l-branding-medals.cfg=addons/sourcemod/configs/etf2l-branding-medals.cfg
+              etf2l-branding/tests/fixtures/items_game.txt=scripts/items/items_game.txt
+              etf2l-branding/tests/fixtures/models=models
           - plugin: etf2l-configs
             shadow: git sdktools
             extensions: getopt
