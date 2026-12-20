@@ -3,7 +3,9 @@
 # CI of every plugin of the repository. They share one version, the VERSION
 # file at the repository root, which the build passes to spcomp as
 # ETF2L_VERSION. It runs on pushes, pull requests, manual runs and pushed v*
-# tags.
+# tags, and ETF2L/gameserver starts it with the TF2 version (tf2_version)
+# whenever it has published a new test image, such as after a TF2 update; such
+# a run is named after that version.
 #
 # lint:     checks every SourcePawn file with pawncritic (the repository's
 #           .pawncritic.toml and critic/ policies) and pawntidy --check
@@ -32,8 +34,9 @@
 #           seed-configs).
 # e2e:      runs the end-to-end tests (<project>/t/*.t, Perl) of each project
 #           that has them, one matrix entry per project, each against its own
-#           tf2-mini-server (32-bit) with that project's command line, cfg
-#           files and test plugins (<project>/tests/):
+#           mini server (the test image ghcr.io/etf2l/gameserver:mini, 32-bit,
+#           started by ETF2L/gameserver's mini action) with that project's
+#           command line, cfg files and test plugins (<project>/tests/):
 #           - etf2l-demo-additions: every plugin of the archive and every
 #             extension of the dependencies, checked to be running; the tests
 #             read the demos through tools/, installed;
@@ -56,10 +59,11 @@
 # dependencies are not; Games::TF2::Demo is at least 0.02, which brought its
 # RCON client, and otherwise the latest).
 # Not pinned: what the runner image and apt bring (cpanminus, shellcheck),
-# the server image tf2-mini-server's action starts and the demo tools it
+# the test image the mini action starts and the demo tools it
 # installs (their latest; the tests use only its tables demo).
 
 name: CI
+run-name: ${{ inputs.tf2_version && format('CI for TF2 {0}', inputs.tf2_version) || '' }}
 
 on:
   push:
@@ -67,6 +71,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      tf2_version:
+        description: The TF2 version of the test image the run is for (empty on a manual run)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -571,7 +580,7 @@ jobs:
   e2e:
     name: End-to-end tests (${{ matrix.project }})
     needs: build
-    # The demo tools of tf2-mini-server's action need glibc 2.38.
+    # The demo tools of the mini action need glibc 2.38.
     runs-on: ubuntu-24.04
     # The longest run takes about six minutes after the server has started.
     timeout-minutes: 30
@@ -580,7 +589,7 @@ jobs:
         shell: bash
     strategy:
       fail-fast: false
-      # One tf2-mini-server (32-bit) per project, with that project's settings.
+      # One mini server (32-bit) per project, with that project's settings.
       # project:      the project whose t/*.t run.
       # prefix:       the prefix of the tests' environment variables.
       # plugins:      the archive's plugins the server loads, by name; empty:
@@ -702,7 +711,7 @@ jobs:
 
       - name: Start the server
         id: tf2
-        uses: davenonymous/tf2-mini-server@102dbfc1ee475520950641da6800db6cf2629075 # v1.0.0
+        uses: ETF2L/gameserver/mini@36105e39217d239eb1275b3b229233e6cfab2f7e
         with:
           args: ${{ matrix.args }}
           files: tf => tf
