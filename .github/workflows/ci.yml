@@ -711,7 +711,7 @@ jobs:
 
       - name: Start the server
         id: tf2
-        uses: ETF2L/gameserver/mini@36105e39217d239eb1275b3b229233e6cfab2f7e
+        uses: ETF2L/gameserver/mini@6ee486d5341f49eea0c8495adb3437e6bd9de677
         with:
           args: ${{ matrix.args }}
           files: tf => tf
