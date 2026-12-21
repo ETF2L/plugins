@@ -96,5 +96,5 @@ public void Test_ConsoleOutputOfCommandsIsCaptured() {
 	char report[REPORT_LENGTH];
 	Assert.True(ReadReportFile(report, sizeof(report)), "no report file in logs/");
 	Assert.StrContains(report, "## sm exts list\n\n```text\n[SM] Displaying");
-	Assert.StrContains(report, "Getopt (1.0.0)");
+	Assert.StrContains(report, "[01] Getopt (");
 }
