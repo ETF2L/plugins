@@ -82,28 +82,28 @@ permissions:
 
 env:
   # The SourceMod build whose spcomp compiles every plugin and test plugin.
-  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7267-linux.tar.gz
-  SOURCEMOD_SHA256: 5bd2b8401a7b9577117874e4064f514307c65dcaacde62e5ab4add786ef95eed
+  SOURCEMOD_DROP: https://sm.alliedmods.net/smdrop/1.12/sourcemod-1.12.0-git7268-linux.tar.gz
+  SOURCEMOD_SHA256: cddbf9f07df9d25d11359ea81694c3b823e9a83d67bbbb3270fb40bfcf43d9ff
   # The extensions' releases, one per line: name, repository, tag, asset and
   # its SHA-256. Their includes are on every compile's include path; the
   # end-to-end tests' server gets all of them.
   DEPENDENCIES: |
-    demoadddata ETF2L/sm-tf2-demo-add-data v1.1.0 tf2-demo-add-data-v1.1.0-linux.tar.gz 2a59d76d6a3db928a06b13508d220bc96a939bf870719e100062de783ec5b2aa
-    getopt ETF2L/sm-getopt v1.0.0 sm-getopt-v1.0.0-linux.tar.gz dac3475f2cd7aa7ded3f851e59452e04760e4d1f6bb4ebb405383a76139a98cf
-    git ETF2L/sm-git v1.0.0 sm-git-v1.0.0-linux.tar.gz fac72a6d8d8b90614831dfbaacfc0231fcb3c7ccf14be96fdeab46cd8232e69f
-    smarchive ETF2L/sm-archive v1.0.0 sm-archive-v1.0.0-linux.tar.gz 8aa8ad59f824b61f375079f95175766c5f7446a5c30e66a7974c4728dd27d5ff
+    demoadddata ETF2L/sm-tf2-demo-add-data v1.2.0 tf2-demo-add-data-v1.2.0-linux.tar.gz 204ad14d6a30772e13d64267a8c14987b0f2db084f2cbd98a2b6077824178621
+    getopt ETF2L/sm-getopt v1.1.0 sm-getopt-v1.1.0-linux.tar.gz 84dc36700af1ce7928a94820b8f67a0744ccca63ac5fa2174690bb3af3860ed5
+    git ETF2L/sm-git v1.1.0 sm-git-v1.1.0-linux.tar.gz 18f752019f7c13b59d5bec77affc0fab13600d3d2df0fd37397f8983789f80c3
+    smarchive ETF2L/sm-archive v1.1.0 sm-archive-v1.1.0-linux.tar.gz 554189176d461cb568a426b700ef400bdae9afbfade1b5fec8f344c34b0b2082
     smcrypto ETF2L/sm-crypto v1.0.0 sm-crypto-v1.0.0-linux.tar.gz a0c77802c5b82adb9067cce7eded3c6e0aeadf8b8bb8e7b9d709981c9ad4f2ef
     smjansson davenonymous/SMJansson v2.15.1-2 smjansson-v2.15.1-2-linux.tar.gz 423dfc8464c8ab46fdb1e1ef7dc5dc4e49072f1b9f331a7d6aada290711e4023
     sourcetvmanager peace-maker/sourcetvmanager v1.3-beta2 sourcetvmanager-sm1.12-linux-v1.3-beta2.tar.gz 17c4e83c2d5d8866c323814b7d8d48f94a697b806feff32ad5741cb24270dd8c
     steamworks alliedmodders/SM-SteamWorks v1.2.167 SteamWorks-1.2.167-sm1.12-linux.tar.gz af5d01b170b866f9e377d3739bded46138044cc54fb7c381ba77d34e07bb783c
-    stvcameras ETF2L/sm-stv-cameras v1.0.0 sm-stv-cameras-v1.0.0-linux.tar.gz 0c43add59b13324af37138e9ac10f20229f1e0fa6d8e50a37fa44443da330494
-    tf2director etf2l/sm-tf2-director v1.0.0 sm-tf2-director-v1.0.0-linux.tar.gz 9cb8c639d16c82fe3a994b2a3b78fa0ac01e8d6fa757cd888fcb5812dc08cc22
+    stvcameras ETF2L/sm-stv-cameras v1.1.0 sm-stv-cameras-v1.1.0-linux.tar.gz 8307ca843d99ff2915783526d6093e73d4cdd465421f7cfa2be0b98cfad4089b
+    tf2director etf2l/sm-tf2-director v1.1.0 sm-tf2-director-v1.1.0-linux.tar.gz a1841b9c1784a334727db609afee9d5ca89cf192c9ebb52aaf7c0aa9006e3f16
   # The smrunner release of the smrunner tests.
   SMRUNNER_VERSION: 0.2.0
   # The Perl modules of etf2l-demo-additions/tools/ and of the end-to-end tests.
   PERL_MODULES: >-
     Games::TF2::Demo~0.02 Object::Pad@0.825 Getopt::Pad@0.06 JSON::MaybeXS@1.004008 Cpanel::JSON::XS@4.85
-    Feature::Compat::Try@0.05 Readonly@2.05 Test2::V0@1.302226 Capture::Tiny@0.50 Syntax::Keyword::Defer@0.11
+    Feature::Compat::Try@0.05 Readonly@2.06 Test2::V0@1.302226 Capture::Tiny@0.50 Syntax::Keyword::Defer@0.11
 
 jobs:
   lint:
